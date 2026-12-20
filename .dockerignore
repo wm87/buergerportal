@@ -1,0 +1,11 @@
+.env
+.venv
+node_modules
+static/dist
+staticfiles
+media
+.git
+.idea
+.vscode
+__pycache__
+*.py[cod]

@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% load widget_tweaks humanize portal_extras %}
+{% block title %}{{ antrag.aktenzeichen }} – {{ antrag.titel|truncatechars:50 }}{% endblock %}
+{% block content %}
+<div class="page-wide">
+    <nav class="breadcrumb">
+        <a href="{% url 'portal:antraege_liste' %}">Anliegen</a>
+        <span class="sep">›</span>
+        <span>{{ antrag.get_kategorie_display }}</span>
+        <span class="sep">›</span>
+        <span>{{ antrag.aktenzeichen }}</span>
+    </nav>
+
+    <div class="detail-layout">
+        <!-- ── MAIN ── -->
+        <div class="detail-main">
+
+            <!-- Header Card -->
+            <div class="card detail-header-card">
+                <div class="detail-akz">📋 {{ antrag.aktenzeichen }}</div>
+                <h1 class="detail-title">{{ antrag.titel }}</h1>
+                <div class="detail-tags">
+                    <span class="kat-chip">{{ antrag.get_kategorie_display }}</span>
+                    <span class="status-badge {{ antrag.get_status_css }}">{{ antrag.get_status_display }}</span>
+                    <span class="prio-badge prio-{{ antrag.prioritaet }}">{{ antrag.get_prioritaet_display }}</span>
+                    {% if antrag.abstimmung_aktiv %}<span class="live-pill">LIVE Abstimmung</span>{% endif %}
+                </div>
+                <div class="detail-info-row">
+                    <span>👤 {{ antrag.ersteller.display_name }}</span>
+                    {% if antrag.standort %}<span>📍 {{ antrag.standort }}</span>{% endif %}
+                    <span>📅 {{ antrag.erstellt_am|date:"d. F Y" }}</span>
+                    {% if antrag.gesamtdeadline %}<span>⏰ Gesamtdeadline: {{ antrag.gesamtdeadline|date:"d.m.Y" }}</span>{% endif %}
+                    {% if antrag.zugewiesen_an %}<span>🏛 {{ antrag.zugewiesen_an.display_name }}</span>{% endif %}
+                </div>
+                <!-- Overall Progress -->
+                <div class="progress-bar-wrap" style="margin-top:18px">
+                    <div class="progress-bar-track" style="flex:1">
+                        <div class="progress-bar-fill" data-pct="{{ antrag.fortschritt_prozent }}"
+                             style="width:0"></div>
+                    </div>
+                    <span class="progress-label">{{ antrag.fortschritt_prozent }}% abgeschlossen</span>
+                </div>
+            </div>
+
+            <!-- Photo -->
+            {% if antrag.bild %}
+            <div class="detail-photo"><img alt="{{ antrag.titel }}" src="{{ antrag.bild.url }}"></div>
+            {% endif %}
+
+            <!-- Description -->
+            <div class="card">
+                <div class="card-header"><h2>Beschreibung</h2></div>
+                <div class="card-body" style="font-size:15px;line-height:1.8;color:var(--ink-2)">{{ antrag.beschreibung|linebreaks }}
+                </div>
+            </div>
+
+            <!-- ── WORKFLOW TIMELINE ── -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Bearbeitungsablauf</h2>
+                    <span class="badge badge-blue">{{ antrag.workflow_schritte.count }} Schritte</span>
+                </div>
+                <div class="card-body">
+                    <div class="workflow-timeline">
+                        {% for s in workflow_schritte %}
+                        <div class="wf-step {{ s.get_status_css }}">
+                            <div class="wf-node">
+                                {% if s.status == 'abgeschlossen' %}✓
+                                {% elif s.status == 'aktiv' %}{{ s.schritt_nr }}
+                                {% elif s.status == 'ueberfaellig' %}!
+                                {% else %}{{ s.schritt_nr }}{% endif %}
+                            </div>
+                            <div class="wf-body">
+                                <div class="wf-header">
+                                    <div>
+                                        <div class="wf-title">{{ s.bezeichnung }}</div>
+                                    </div>
+                                    <div class="wf-meta">
+                                        <span class="kat-chip" style="font-size:11px">{{ s.rolle_label }}</span>
+                                        {% if s.bearbeiter %}<span class="kat-chip" style="font-size:11px">👤 {{ s.bearbeiter.display_name }}</span>{% endif %}
+                                        <span class="wf-deadline {% if s.ist_ueberfaellig %}overdue{% elif s.tage_bis_deadline is not None and s.tage_bis_deadline <= 3 %}soon{% endif %}">
+                      {% if s.status == 'abgeschlossen' %}
+                        ✓ {{ s.abgeschlossen_am|date:"d.m.Y" }}
+                      {% else %}
+                        📅 {{ s.deadline|date:"d.m.Y" }}
+                        {% if s.tage_bis_deadline is not None %}
+                          ({% if s.tage_bis_deadline < 0 %}{{ s.tage_bis_deadline|abs }} Tage überfällig{% elif s.tage_bis_deadline == 0 %}heute{% else %}noch {{ s.tage_bis_deadline }} Tage{% endif %})
+                        {% endif %}
+                      {% endif %}
+                    </span>
+                                        {% if s.status == 'aktiv' or s.status == 'ausstehend' %}
+                                        <span class="badge {% if s.status == 'aktiv' %}badge-blue{% else %}badge-gray{% endif %}">{{ s.get_status_display }}</span>
+                                        {% elif s.status == 'abgeschlossen' %}
+                                        <span class="badge badge-green">{{ s.get_status_display }}</span>
+                                        {% elif s.status == 'ueberfaellig' %}
+                                        <span class="badge badge-red">{{ s.get_status_display }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="wf-detail">
+                                    <p>{{ s.beschreibung }}</p>
+                                    {% if s.notiz %}
+                                    <div class="wf-notiz">💬 {{ s.notiz }}</div>
+                                    {% endif %}
+                                    {% if s.abgeschlossen_am and s.status == 'abgeschlossen' %}
+                                    <div class="wf-done-at">✓ Abgeschlossen am {{ s.abgeschlossen_am|date:"d.m.Y, H:i" }} Uhr
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Behörden-Aktion: Schritt abschließen -->
+                                {% if user.is_authenticated and user.ist_amtstraeger and s.status == 'aktiv' %}
+                                <div class="wf-action">
+                                    <details class="action-details">
+                                        <summary>Schritt abschließen</summary>
+                                        <form class="action-form" method="post">
+                                            {% csrf_token %}
+                                            <input name="aktion" type="hidden" value="schritt_abschliessen">
+                                            <input name="schritt_id" type="hidden" value="{{ s.pk }}">
+                                            <div class="form-group">
+                                                <label class="form-label">Bearbeiter</label>
+                                                {% render_field schritt_form.bearbeiter class="input input-sm" %}
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Deadline anpassen</label>
+                                                {% render_field schritt_form.deadline class="input input-sm" %}
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Abschlussnotiz</label>
+                                                {% render_field schritt_form.notiz class="input input-sm" rows="2" %}
+                                            </div>
+                                            <div class="form-actions" style="padding-top:0">
+                                                <button class="btn btn-primary btn-sm" type="submit">✓ Schritt
+                                                    abschließen & nächsten aktivieren
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </details>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── VOTING ── -->
+            {% if antrag.abstimmung_aktiv or antrag.stimmen_gesamt > 0 %}
+            <div class="card vote-section">
+                <h3>🗳 Abstimmung
+                    {% if antrag.abstimmung_aktiv %}<span class="live-pill" style="margin-left:8px">LIVE</span>{% endif %}
+                </h3>
+                {% if antrag.abstimmung_ende %}<p class="text-muted text-sm" style="margin-bottom:14px">Abstimmung bis
+                {{ antrag.abstimmung_ende|date:"d.m.Y" }}</p>{% endif %}
+                <div class="vote-bars">
+                    <div class="vote-row">
+                        <span class="vote-row-label" style="color:var(--green)">✅ Dafür</span>
+                        <div class="vote-bar-outer">
+                            <div class="vote-bar-inner vb-yes" data-pct="{{ antrag.zustimmung_prozent }}"
+                                 style="width:0"></div>
+                        </div>
+                        <span class="vote-row-count">{{ antrag.stimmen_dafuer }}</span>
+                    </div>
+                    <div class="vote-row">
+                        <span class="vote-row-label" style="color:var(--red)">❌ Dagegen</span>
+                        {% with dpct=antrag.stimmen_dagegen|divisibleby:antrag.stimmen_gesamt %}
+                        <div class="vote-bar-outer">
+                            <div class="vote-bar-inner vb-no"
+                                 data-pct="{% if antrag.stimmen_gesamt %}{% widthratio antrag.stimmen_dagegen antrag.stimmen_gesamt 100 %}{% else %}0{% endif %}"
+                                 style="width:0"></div>
+                        </div>
+                        {% endwith %}
+                        <span class="vote-row-count">{{ antrag.stimmen_dagegen }}</span>
+                    </div>
+                    <div class="vote-row">
+                        <span class="vote-row-label">⚪ Enthalten</span>
+                        <div class="vote-bar-outer">
+                            <div class="vote-bar-inner vb-abs"
+                                 data-pct="{% if antrag.stimmen_gesamt %}{% widthratio antrag.stimmen_enthalten antrag.stimmen_gesamt 100 %}{% else %}0{% endif %}"
+                                 style="width:0"></div>
+                        </div>
+                        <span class="vote-row-count">{{ antrag.stimmen_enthalten }}</span>
+                    </div>
+                </div>
+                <div class="vote-total-text">{{ antrag.stimmen_gesamt }} Stimmen · {{ antrag.zustimmung_prozent }}%
+                    Zustimmung
+                </div>
+                {% if user.is_authenticated and antrag.abstimmung_aktiv and user.ist_buerger %}
+                <form class="vote-btns" method="post">
+                    {% csrf_token %}
+                    <input name="aktion" type="hidden" value="abstimmen">
+                    <button class="vote-btn vbtn-yes {% if user_stimme == 'dafuer' %}chosen{% endif %}" name="stimme" type="submit"
+                            value="dafuer">✅ Dafür
+                    </button>
+                    <button class="vote-btn vbtn-abs {% if user_stimme == 'enthalten' %}chosen{% endif %}" name="stimme" type="submit"
+                            value="enthalten">⚪ Enthalten
+                    </button>
+                    <button class="vote-btn vbtn-no {% if user_stimme == 'dagegen' %}chosen{% endif %}" name="stimme" type="submit"
+                            value="dagegen">❌ Dagegen
+                    </button>
+                </form>
+                {% elif not user.is_authenticated and antrag.abstimmung_aktiv %}
+                <p class="text-muted text-sm" style="margin-top:12px"><a href="{% url 'login' %}">Anmelden</a> um
+                    abzustimmen.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- ── ENTSCHEIDUNG ── -->
+            {% if antrag.entscheidung and antrag.status == 'entschieden' or antrag.entscheidung and antrag.status == 'abgeschlossen' %}
+            <div class="entscheidung-banner {{ antrag.entscheidung.get_ergebnis_css }}">
+                <div class="entscheidung-result-text">⚖ Offizielle Entscheidung: {{ antrag.entscheidung.get_ergebnis_display }}
+                </div>
+                <dl class="entscheidung-body">
+                    <dt>Begründung</dt>
+                    <dd>{{ antrag.entscheidung.begruendung }}</dd>
+                    {% if antrag.entscheidung.massnahmen %}
+                    <dt>Geplante Maßnahmen</dt>
+                    <dd>{{ antrag.entscheidung.massnahmen }}</dd>
+                    {% endif %}
+                    {% if antrag.entscheidung.frist %}
+                    <dt>Umsetzungsfrist</dt>
+                    <dd>{{ antrag.entscheidung.frist|date:"d.m.Y" }}</dd>
+                    {% endif %}
+                    {% if antrag.entscheidung.rechtsmittel %}
+                    <dt>Rechtsmittelbelehrung</dt>
+                    <dd>{{ antrag.entscheidung.rechtsmittel }}</dd>
+                    {% endif %}
+                    <dt>Entschieden durch</dt>
+                    <dd>{{ antrag.entscheidung.amtstraeger.display_name }}{% if antrag.entscheidung.amtstraeger.abteilung %}, {{ antrag.entscheidung.amtstraeger.abteilung }}{% endif %} am {{ antrag.entscheidung.erstellt_am|date:"d.m.Y" }}
+                    </dd>
+                </dl>
+            </div>
+            {% endif %}
+
+            <!-- ── COMMENTS ── -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💬 Diskussion</h2>
+                    <span class="badge badge-blue">{{ kommentare.count }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="comment-list">
+                        {% for k in kommentare %}
+                        <div class="comment {% if k.ist_behoerden_kommentar %}official{% endif %}">
+                            <div class="comment-head">
+                                <div class="comment-author">
+                                    <div class="user-avatar" style="width:28px;height:28px;font-size:11px">{{ k.autor.initials }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ k.autor.display_name }}</strong>
+                                        {% if k.ist_behoerden_kommentar %}<span class="official-label"
+                                                                                style="margin-left:6px">🏛 Behörde{% if k.autor.abteilung %} · {{ k.autor.abteilung }}{% endif %}</span>{% endif %}
+                                        <small style="display:block;color:var(--ink-3);font-size:11.5px">{{ k.autor.get_rolle_display }}</small>
+                                    </div>
+                                </div>
+                                <span class="comment-date">{{ k.erstellt_am|naturalday }}</span>
+                            </div>
+                            <div class="comment-text">{{ k.text|linebreaks }}</div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-sm" style="text-align:center;padding:20px 0">Noch keine
+                            Kommentare.</p>
+                        {% endfor %}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <div class="divider" style="margin-top:20px"></div>
+                    <form method="post" style="margin-top:16px">
+                        {% csrf_token %}
+                        <input name="aktion" type="hidden" value="kommentar">
+                        <div class="form-group">
+                            <label class="form-label">Kommentar hinzufügen{% if user.ist_amtstraeger %} <span
+                                    class="official-label">Behörden-Stellungnahme</span>{% endif %}</label>
+                            {% render_field kommentar_form.text class="input" rows="3" %}
+                        </div>
+                        <div class="form-actions" style="padding-top:8px">
+                            <button class="btn btn-primary btn-sm" type="submit">Absenden</button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <p class="text-muted text-sm" style="margin-top:16px"><a href="{% url 'login' %}">Anmelden</a> um zu
+                        kommentieren.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div><!-- end detail-main -->
+
+        <!-- ── SIDEBAR ── -->
+        <div class="detail-sidebar">
+
+            <!-- Quick Actions (Author) -->
+            {% if user.is_authenticated and user == antrag.ersteller %}
+            <div class="card">
+                <div class="card-header"><h3>Mein Anliegen</h3></div>
+                <div class="card-body sidebar-actions">
+                    <a class="btn btn-secondary btn-full" href="{% url 'portal:antrag_erstellen' %}">✏ Bearbeiten</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Behörden Actions -->
+            {% if user.is_authenticated and user.ist_amtstraeger %}
+            <div class="card" style="border-left:3px solid var(--brand)">
+                <div class="card-header"><h3>🏛 Behörden-Aktionen</h3></div>
+                <div class="card-body">
+
+                    <details class="action-details">
+                        <summary>Status & Zuweisung</summary>
+                        <form class="action-form" method="post">
+                            {% csrf_token %}
+                            <input name="aktion" type="hidden" value="status_update">
+                            {% if status_form %}
+                            {% for f in status_form %}
+                            <div class="form-group">
+                                <label class="form-label" style="font-size:12px">{{ f.label }}</label>
+                                {% render_field f class="input input-sm" %}
+                            </div>
+                            {% endfor %}
+                            <button class="btn btn-primary btn-sm" type="submit">Speichern</button>
+                            {% endif %}
+                        </form>
+                    </details>
+
+                    {% if entscheidung_form %}
+                    <div class="divider"></div>
+                    <details class="action-details">
+                        <summary>⚖ Entscheidung treffen</summary>
+                        <form class="action-form" method="post">
+                            {% csrf_token %}
+                            <input name="aktion" type="hidden" value="entscheidung">
+                            {% for f in entscheidung_form %}
+                            <div class="form-group">
+                                <label class="form-label" style="font-size:12px">{{ f.label }}</label>
+                                {% render_field f class="input input-sm" %}
+                            </div>
+                            {% endfor %}
+                            <button class="btn btn-primary btn-sm" type="submit">Entscheidung speichern</button>
+                        </form>
+                    </details>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Metadata -->
+            <div class="card">
+                <div class="card-header"><h3>Metadaten</h3></div>
+                <div class="card-body" style="display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+                    <div style="display:flex;justify-content:space-between">
+                        <span class="text-muted">Aktenzeichen</span>
+                        <span class="mono">{{ antrag.aktenzeichen }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                        <span class="text-muted">Eingereicht</span>
+                        <span>{{ antrag.erstellt_am|date:"d.m.Y" }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                        <span class="text-muted">Gesamtdeadline</span>
+                        <span>{% if antrag.gesamtdeadline %}{{ antrag.gesamtdeadline|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between">
+                        <span class="text-muted">Fortschritt</span>
+                        <span class="fw-600" style="color:var(--brand)">{{ antrag.fortschritt_prozent }}%</span>
+                    </div>
+                    {% if antrag.aktiver_schritt %}
+                    <div class="divider"></div>
+                    <div>
+                        <div class="text-muted" style="margin-bottom:4px">Aktiver Schritt</div>
+                        <div class="fw-600">{{ antrag.aktiver_schritt.bezeichnung }}</div>
+                        <div class="text-sm text-muted" style="margin-top:3px">{{ antrag.aktiver_schritt.rolle_label }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Share -->
+            <div class="card">
+                <div class="card-header"><h3>Teilen</h3></div>
+                <div class="card-body">
+                    <button class="btn btn-secondary btn-full btn-sm" id="copy-link-btn" onclick="copyLink()">🔗 Link
+                        kopieren
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

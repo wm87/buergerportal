@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}Behörden-Dashboard{% endblock %}
+{% block content %}
+<div class="page-wide">
+    <header class="page-head dashboard-header">
+        <div class="page-head-text">
+            <div class="dashboard-kicker">Verwaltungsarbeitsplatz</div>
+            <h1>Behörden-Dashboard</h1>
+            <p>{{ user.behoerde|default:"Verwaltung" }}{% if user.abteilung %} / {{ user.abteilung }}{% endif %}</p>
+        </div>
+        <div class="page-head-actions dashboard-identity">
+            <span class="role-chip role-amtstraeger">{{ user.get_rolle_display }}</span>
+            {% if user.verifiziert %}<span class="badge badge-green"><span aria-hidden="true">✓</span> Verifiziert</span>{% endif %}
+        </div>
+    </header>
+
+    <section class="kpi-grid kpi-grid-6" aria-label="Kennzahlen der Vorgangsverwaltung">
+        <div class="kpi-card kpi-accent">
+            <div class="kpi-label">Alle Anliegen</div>
+            <div class="kpi-value">{{ stats.gesamt }}</div>
+            <div class="kpi-sub">Im Portal</div>
+        </div>
+        <div class="kpi-card kpi-accent">
+            <div class="kpi-label">Neu eingegangen</div>
+            <div class="kpi-value">{{ stats.neu }}</div>
+            <div class="kpi-sub">Eingereicht</div>
+        </div>
+        <div class="kpi-card kpi-warning">
+            <div class="kpi-label">In Bearbeitung</div>
+            <div class="kpi-value">{{ stats.in_bearbeitung }}</div>
+            <div class="kpi-sub">Aktive Anliegen</div>
+        </div>
+        <div class="kpi-card kpi-success">
+            <div class="kpi-label">Entschieden</div>
+            <div class="kpi-value">{{ stats.entschieden }}</div>
+            <div class="kpi-sub">Entschieden oder abgeschlossen</div>
+        </div>
+        <div class="kpi-card kpi-accent">
+            <div class="kpi-label">Mir zugewiesen</div>
+            <div class="kpi-value">{{ stats.mir_zugewiesen }}</div>
+            <div class="kpi-sub">Eigene Vorgänge</div>
+        </div>
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-label">Frist überschritten</div>
+            <div class="kpi-value">{{ stats.overdue }}</div>
+            <div class="kpi-sub">Aktive Workflow-Schritte</div>
+        </div>
+    </section>
+
+    {% if overdue %}
+    <section class="card dashboard-alert" aria-labelledby="overdue-heading">
+        <div class="card-header dashboard-alert-header">
+            <div class="dashboard-alert-heading">
+                <span class="dashboard-alert-icon" aria-hidden="true">!</span>
+                <div>
+                    <h2 id="overdue-heading">Überfällige Workflow-Schritte</h2>
+                    <p>Diese Fristen benötigen Ihre Aufmerksamkeit.</p>
+                </div>
+            </div>
+            <span class="badge badge-red">{{ overdue|length }} von {{ stats.overdue }} angezeigt</span>
+        </div>
+        <div class="dashboard-alert-list">
+        {% for s in overdue %}
+        <article class="overdue-item">
+            <div class="overdue-info">
+                <div class="overdue-case">{{ s.antrag.aktenzeichen }} · Schritt {{ s.schritt_nr }}</div>
+                <div class="overdue-title"><a href="{% url 'portal:antrag_detail' s.antrag.pk %}">{{ s.bezeichnung }}</a></div>
+                <div class="overdue-sub">
+                    {{ s.antrag.titel|truncatechars:65 }}
+                    {% if s.bearbeiter %} · Zuständig: {{ s.bearbeiter.display_name }}{% else %} · Noch nicht zugewiesen{% endif %}
+                </div>
+            </div>
+            <div class="overdue-meta">
+                <span class="badge badge-red">Überfällig</span>
+                <time class="overdue-deadline" datetime="{{ s.deadline|date:'Y-m-d' }}">Frist {{ s.deadline|date:"d.m.Y" }}</time>
+            </div>
+        </article>
+        {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <div class="dashboard-clear" role="status">
+        <span class="dashboard-clear-mark" aria-hidden="true">✓</span>
+        <div>
+            <strong>Alle Fristen im Zeitplan</strong>
+            <p>Aktuell gibt es keine überfälligen aktiven Workflow-Schritte.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="filter-bar dashboard-filter-bar">
+        <form method="get" class="dashboard-filter-form">
+            <label class="dashboard-filter-field dashboard-filter-search">
+                <span class="dashboard-filter-label">Suche</span>
+                <span class="search-wrap">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-4-4"></path>
+                        </svg>
+                    </span>
+                    <input class="input search-input" type="search" name="q" placeholder="Aktenzeichen oder Titel" value="{{ q }}">
+                </span>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Status</span>
+                <select class="input" name="status" onchange="this.form.submit()">
+                <option value="">Alle Status</option>
+                {% for v,l in status_choices %}
+                <option value="{{ v }}" {% if status_f == v %}selected{% endif %}>{{ l }}</option>
+                {% endfor %}
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Kategorie</span>
+                <select class="input" name="kat" onchange="this.form.submit()">
+                <option value="">Alle Kategorien</option>
+                {% for v,l in kategorie_choices %}
+                <option value="{{ v }}" {% if kat_f == v %}selected{% endif %}>{{ l }}</option>
+                {% endfor %}
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Priorität</span>
+                <select class="input" name="prio" onchange="this.form.submit()">
+                <option value="">Alle Prioritäten</option>
+                {% for v,l in prioritaet_choices %}
+                <option value="{{ v }}" {% if prio_f == v %}selected{% endif %}>{{ l }}</option>
+                {% endfor %}
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Zuständigkeit</span>
+                <select class="input" name="assigned" onchange="this.form.submit()">
+                    <option value="">Alle Vorgänge</option>
+                    <option value="me" {% if assigned_f == 'me' %}selected{% endif %}>Mir zugewiesen</option>
+                </select>
+            </label>
+            <div class="dashboard-filter-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Filtern</button>
+                {% if status_f or kat_f or prio_f or assigned_f or q %}
+                <a class="btn btn-ghost btn-sm" href="{% url 'portal:behoerden_dashboard' %}">Zurücksetzen</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <section class="card dashboard-table-card">
+        <div class="card-header dashboard-table-header">
+            <div>
+                <span class="dashboard-kicker">Arbeitsliste</span>
+                <h2>Alle Anliegen</h2>
+            </div>
+            <span class="text-muted text-sm">{{ antraege.paginator.count }} Einträge</span>
+        </div>
+        <div class="dashboard-table-scroll">
+            <table class="data-table" aria-label="Alle Anliegen in der Verwaltungsübersicht">
+                <thead>
+                <tr>
+                    <th>Aktenzeichen</th>
+                    <th>Kategorie</th>
+                    <th>Titel / Standort</th>
+                    <th>Status</th>
+                    <th>Priorität</th>
+                    <th>Workflow</th>
+                    <th>Deadline</th>
+                    <th>Zugewiesen</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for a in antraege %}
+                <tr class="prio-{{ a.prioritaet }}">
+                    <td class="col-id">{{ a.aktenzeichen }}</td>
+                    <td><span class="kat-chip">{{ a.get_kategorie_display }}</span></td>
+                    <td class="col-title">
+                        <a href="{% url 'portal:antrag_detail' a.pk %}">{{ a.titel|truncatechars:55 }}</a>
+                        {% if a.standort %}
+                        <div class="col-sub">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                                <circle cx="12" cy="10" r="2.5"></circle>
+                            </svg>
+                            {{ a.standort|truncatechars:40 }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span></td>
+                    <td><span class="prio-badge prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span></td>
+                    <td>
+                        <div class="progress-bar-wrap" style="margin:0;gap:6px">
+                            <div class="progress-bar-track" style="width:64px">
+                                <div class="progress-bar-fill" data-pct="{{ a.fortschritt_prozent }}"
+                                     style="width:0"></div>
+                            </div>
+                            <span class="text-sm mono">{{ a.fortschritt_prozent }}%</span>
+                        </div>
+                    </td>
+                    <td class="text-sm mono text-muted">{% if a.gesamtdeadline %}{{ a.gesamtdeadline|date:"d.m.Y" }}{% else %}—{% endif %}
+                    </td>
+                    <td class="text-sm">{% if a.zugewiesen_an %}{{ a.zugewiesen_an.display_name }}{% else %}<span
+                            class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td><a class="btn btn-secondary btn-sm" href="{% url 'portal:antrag_detail' a.pk %}">Öffnen</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="dashboard-empty">Keine Anliegen gefunden.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if antraege.has_other_pages %}
+        <div class="card-footer">
+            <div class="pagination">
+                {% if antraege.has_previous %}<a
+                    class="page-btn"
+                    href="?page={{ antraege.previous_page_number }}&status={{ status_f|urlencode }}&kat={{ kat_f|urlencode }}&prio={{ prio_f|urlencode }}&assigned={{ assigned_f|urlencode }}&q={{ q|urlencode }}">←</a>{% endif %}
+                <span class="page-btn active">{{ antraege.number }}/{{ antraege.paginator.num_pages }}</span>
+                {% if antraege.has_next %}<a
+                    class="page-btn"
+                    href="?page={{ antraege.next_page_number }}&status={{ status_f|urlencode }}&kat={{ kat_f|urlencode }}&prio={{ prio_f|urlencode }}&assigned={{ assigned_f|urlencode }}&q={{ q|urlencode }}">→</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

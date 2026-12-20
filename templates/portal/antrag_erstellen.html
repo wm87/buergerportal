@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Anliegen einreichen{% endblock %}
+{% block content %}
+<div class="page page-narrow">
+    <div class="page-head">
+        <div class="page-head-text">
+            <h1>📝 Anliegen einreichen</h1>
+            <p>Ihr Anliegen wird einem strukturierten 7-Schritte-Workflow zugewiesen.</p>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start">
+        <div class="card form-card">
+            <form class="form-grid" enctype="multipart/form-data" method="post">
+                {% csrf_token %}
+
+                <div>
+                    <div class="form-section-title">Grunddaten</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Titel <span>*</span></label>
+                            {% render_field form.titel class="input" %}
+                            {% if form.titel.errors %}
+                            <div class="form-error">{{ form.titel.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-hint">Kurz und prägnant — mindestens 10 Zeichen</div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Kategorie <span>*</span></label>
+                                {% render_field form.kategorie class="input" %}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priorität</label>
+                                {% render_field form.prioritaet class="input" %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-section-title">Beschreibung</div>
+                    <div class="form-group">
+                        <label class="form-label">Ausführliche Beschreibung <span>*</span></label>
+                        {% render_field form.beschreibung class="input" rows="7" %}
+                        {% if form.beschreibung.errors %}
+                        <div class="form-error">{{ form.beschreibung.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-hint">Mindestens 30 Zeichen — je detaillierter, desto besser</div>
+                    </div>
+                    <div class="form-group" style="margin-top:14px">
+                        <label class="form-label">Standort / Adresse</label>
+                        {% render_field form.standort class="input" placeholder="z. B. Hauptstraße 12, 10115 Berlin" %}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-section-title">Anhang</div>
+                    <div class="file-zone" id="file-zone">
+                        <div class="file-zone-icon">📸</div>
+                        <div class="file-zone-text">Foto oder Dokument hochladen</div>
+                        <div class="file-zone-sub">JPG, PNG, PDF — max. 10 MB</div>
+                        {% render_field form.bild class="" id="file-input" %}
+                    </div>
+                </div>
+
+                <div class="checkbox-row">
+                    {% render_field form.oeffentlich %}
+                    <label class="form-label" for="{{ form.oeffentlich.id_for_label }}"
+                           style="font-weight:normal;cursor:pointer">Öffentlich sichtbar</label>
+                </div>
+
+                <div class="form-actions" style="padding-top:0">
+                    <a class="btn btn-secondary" href="{% url 'portal:antraege_liste' %}">Abbrechen</a>
+                    <button class="btn btn-primary btn-lg" type="submit">📤 Anliegen einreichen</button>
+                </div>
+            </form>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;position:sticky;top:80px">
+            <div class="card">
+                <div class="card-header"><h3>📋 Was passiert nach der Einreichung?</h3></div>
+                <div class="card-body"
+                     style="font-size:13px;color:var(--ink-3);display:flex;flex-direction:column;gap:10px">
+                    <div><strong style="color:var(--ink)">Schritt 1</strong><br>Ihr Anliegen erhält automatisch eine
+                        Aktenzeichen-Nummer.
+                    </div>
+                    <div><strong style="color:var(--ink)">Schritt 2–3</strong><br>Die Behörde prüft formal und
+                        fachlich innerhalb von 17 Werktagen.
+                    </div>
+                    <div><strong style="color:var(--ink)">Schritt 4</strong><br>Öffentliche Abstimmung für 30 Tage —
+                        Ihre Mitbürger können mitbestimmen.
+                    </div>
+                    <div><strong style="color:var(--ink)">Schritt 5–7</strong><br>Entscheidungsvorbereitung, finale
+                        Entscheidung und Bekanntmachung.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>🛡 Datenschutz</h3></div>
+                <div class="card-body" style="font-size:13px;color:var(--ink-3)">Ihre Daten werden ausschließlich für
+                    die Bearbeitung Ihres Anliegens verwendet. Es erfolgt keine Weitergabe an Dritte.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

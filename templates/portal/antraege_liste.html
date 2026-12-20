@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Alle Anliegen – BürgerPortal{% endblock %}
+{% block content %}
+
+<div class="page">
+    <div class="page-head">
+        <div>
+            <h1>Alle Anliegen</h1>
+            <p>{{ antraege.paginator.count }} Einträge gefunden</p>
+        </div>
+        <div class="page-head-actions">
+            {% if user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Anliegen einreichen</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;width:100%">
+            <div class="search-wrap">
+                <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input class="input search-input" type="text" name="q" value="{{ suche }}"
+                       placeholder="Aktenzeichen, Stichwort, Standort…">
+            </div>
+
+            <select class="input" name="kat" onchange="this.form.submit()" style="width:auto">
+                <option value="">Alle Kategorien</option>
+                {% for v, l in kategorie_choices %}
+                <option value="{{ v }}" {% if v == kategorie %}selected{% endif %}>{{ l }}</option>
+                {% endfor %}
+            </select>
+
+            <select class="input" name="status" onchange="this.form.submit()" style="width:auto">
+                <option value="">Alle Status</option>
+                {% for v, l in status_choices %}
+                <option value="{{ v }}" {% if v == status_filter %}selected{% endif %}>{{ l }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="btn btn-secondary" type="submit">🔍</button>
+            {% if suche or kategorie or status_filter %}
+            <a class="btn btn-secondary filter-reset" href="{% url 'portal:antraege_liste' %}">✕ Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="cards-grid">
+        {% for a in antraege %}
+        <a class="antrag-card" href="{% url 'portal:antrag_detail' a.pk %}">
+            {% if a.bild %}
+            <div class="card-thumb"><img alt="{{ a.titel }}" src="{{ a.bild.url }}"></div>
+            {% else %}
+            <div class="card-thumb card-thumb-placeholder">
+                {% if a.kategorie == 'mangel' %}🔧{% elif a.kategorie == 'neubau' %}🏗{% elif a.kategorie == 'anfrage' %}📋{% elif a.kategorie == 'beschwerde' %}⚠{% elif a.kategorie == 'vorschlag' %}💡{% elif a.kategorie == 'umwelt' %}🌿{% else %}📌{% endif %}
+            </div>
+            {% endif %}
+            <div class="card-content">
+                <div class="card-tags">
+                    <span class="kat-chip">{{ a.get_kategorie_display }}</span>
+                    <span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span>
+                    <span class="prio-badge prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span>
+                    {% if a.abstimmung_aktiv %}<span class="live-pill">LIVE</span>{% endif %}
+                </div>
+                <div class="card-title-text">{{ a.titel|truncatechars:75 }}</div>
+                <div class="card-excerpt">{{ a.beschreibung|truncatechars:110 }}</div>
+                {% if a.standort %}
+                <div class="card-location">📍 {{ a.standort|truncatechars:45 }}</div>
+                {% endif %}
+                <div class="card-meta-row">
+                    <div class="card-meta-stats">
+                        <span>💬 {{ a.kommentar_count }}</span>
+                        <span>🗳 {{ a.stimmen_count }}</span>
+                    </div>
+                    <span class="card-meta-date">{{ a.erstellt_am|date:"d.m.Y" }}</span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>Keine Anliegen gefunden</h3>
+            <p>Versuchen Sie andere Suchbegriffe oder <a href="{% url 'portal:antraege_liste' %}">setzen Sie die Filter zurück</a>.</p>
+            {% if user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if antraege.has_other_pages %}
+    <div class="pagination">
+        {% if antraege.has_previous %}
+        <a class="page-btn" href="?page={{ antraege.previous_page_number }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">←</a>
+        {% endif %}
+
+        {% for n in antraege.paginator.page_range %}
+            {% if n == antraege.number %}
+            <span class="page-btn active">{{ n }}</span>
+            {% elif n > antraege.number|add:"-3" and n < antraege.number|add:"3" %}
+            <a class="page-btn" href="?page={{ n }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">{{ n }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if antraege.has_next %}
+        <a class="page-btn" href="?page={{ antraege.next_page_number }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">→</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+.env
+.venv/
+node_modules/
+static/dist/
+staticfiles/
+media/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load django_vite %}
+{% block title %}BürgerPortal – Ihre Stimme zählt{% endblock %}
+{% block content %}
+<div id="home-root"></div>
+{{ homepage_data|json_script:"homepage-data" }}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% vite_hmr_client %}
+{% vite_react_refresh %}
+{% vite_asset 'src/main.tsx' %}
+{% endblock %}
