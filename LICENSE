@@ -1,18 +1,41 @@
-Copyright (c) 2026 wm87. All rights reserved.
+Private Testing License
 
-This repository and its contents are proprietary. No license or other permission
-is granted to use, reproduce, modify, distribute, publish, host, or create
-derivative works from this software, except for rights that cannot be excluded
-under applicable law or permissions expressly granted in writing by the
-rights holder.
+Copyright (c) 2026 wm87
 
-Commercial use is prohibited. No commercial license is currently offered.
-This notice does not grant a general non-commercial license. All use beyond
-rights that cannot be excluded under applicable law requires prior written
-permission from the rights holder.
+This is a custom, non-standard license for private testing only.
 
-Rights holder: wm87
-Contact: mwf102.m@gmail.com
+1. Permission
 
-Third-party components included in or used by this project may be subject to
-their own licenses and terms.
+The rights holder grants each individual recipient a personal, non-exclusive,
+non-transferable, non-sublicensable, royalty-free permission to obtain, run,
+inspect, and modify this software solely for that recipient's private,
+non-commercial evaluation and testing.
+
+2. Restrictions
+
+You may not:
+
+- use the software for any commercial or business purpose;
+- use or deploy the software in production or as a public or hosted service;
+- distribute, publish, sublicense, sell, or otherwise provide the software or
+  modified versions to another person;
+- make the software or modified versions available to others over a network.
+
+Any permission not expressly granted above is reserved by the rights holder.
+
+3. Notice
+
+You must retain this license and the copyright notice in any private copy of
+the software.
+
+4. Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-party components may be subject to their own licenses and terms.
