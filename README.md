@@ -693,6 +693,6 @@ npm run build
 
 ## Lizenz
 
-Dieses Projekt steht unter der projektspezifischen [Private Testing License](LICENSE). Sie erlaubt Einzelpersonen, die Software ausschließlich privat und nicht-kommerziell zu prüfen und zu testen. Änderungen sind nur für diesen privaten Testzweck gestattet.
+Dieses Projekt steht unter der projektspezifischen [Private Testing License](LICENSE). Der Quellcode kann aus dem offiziellen öffentlichen Repository bezogen und ausschließlich privat sowie nicht-kommerziell geprüft und getestet werden. Änderungen sind nur für diesen privaten Testzweck gestattet.
 
-Kommerzielle oder geschäftliche Nutzung, Produktiveinsatz, öffentlicher Betrieb sowie Weitergabe, Veröffentlichung und Unterlizenzierung sind nicht gestattet. Die Lizenz ist eine individuelle, nicht standardisierte Lizenz und keine Open-Source-Lizenz. Drittanbieterkomponenten können eigenen Lizenzbedingungen unterliegen.
+Kommerzielle oder geschäftliche Nutzung, Produktiveinsatz, öffentlicher Betrieb sowie Weitergabe, erneute Veröffentlichung und Unterlizenzierung sind nicht gestattet. Die Lizenz ist eine individuelle, nicht standardisierte Lizenz und keine Open-Source-Lizenz. Drittanbieterkomponenten können eigenen Lizenzbedingungen unterliegen.

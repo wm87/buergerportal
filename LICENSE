@@ -2,14 +2,15 @@ Private Testing License
 
 Copyright (c) 2026 wm87
 
-This is a custom, non-standard license for private testing only.
+This is a custom, non-standard license for private testing only. The rights
+holder may make the Software available through an official public repository.
 
 1. Permission
 
 The rights holder grants each individual recipient a personal, non-exclusive,
-non-transferable, non-sublicensable, royalty-free permission to obtain, run,
-inspect, and modify this software solely for that recipient's private,
-non-commercial evaluation and testing.
+non-transferable, non-sublicensable, royalty-free permission to obtain the
+Software from an official repository, and to run, inspect, and modify it
+solely for that recipient's private, non-commercial evaluation and testing.
 
 2. Restrictions
 
@@ -17,8 +18,8 @@ You may not:
 
 - use the software for any commercial or business purpose;
 - use or deploy the software in production or as a public or hosted service;
-- distribute, publish, sublicense, sell, or otherwise provide the software or
-  modified versions to another person;
+- distribute, republish, sublicense, sell, or otherwise provide the software
+  or modified versions to another person;
 - make the software or modified versions available to others over a network.
 
 Any permission not expressly granted above is reserved by the rights holder.
