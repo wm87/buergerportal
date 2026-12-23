@@ -83,6 +83,17 @@ def test_startseite_nennt_mittlere_dauer_bis_zur_entscheidung(client, antrag_neu
     assert startseitendaten(client)['daysToDecision'] == 15
 
 
+@pytest.mark.parametrize('kategorie', Antrag.Kategorie)
+def test_karten_nennen_das_thema_kurz(client, antrag_neu, kategorie):
+    antrag = antrag_neu(kategorie=kategorie)
+    assert antrag.kategorie_kurz in kategorie.label or kategorie == 'vorschlag'
+    assert '/' not in antrag.kategorie_kurz
+    assert startseitendaten(client)['requests'][0]['categoryLabel'] == antrag.kategorie_kurz
+    assert f'</svg>{antrag.kategorie_kurz}</span>' in re.sub(
+        r'\s*\n\s*', '', client.get(reverse(LISTE)).content.decode()
+    )
+
+
 def test_startseite_maskiert_html(client, antrag_neu):
     antrag_neu(titel='</script><script>alert(1)</script>')
     assert '<script>alert(1)' not in client.get('/').content.decode()

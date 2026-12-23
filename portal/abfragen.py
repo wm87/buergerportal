@@ -125,7 +125,7 @@ def _karte(antrag: Any) -> dict[str, Any]:
         'title': antrag.titel,
         'description': antrag.beschreibung,
         'icon': antrag.kategorie_icon,
-        'categoryLabel': antrag.get_kategorie_display(),
+        'categoryLabel': antrag.kategorie_kurz,
         'statusLabel': antrag.get_status_display(),
         'statusClass': antrag.get_status_css(),
         'location': antrag.standort,

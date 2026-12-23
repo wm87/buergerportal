@@ -55,7 +55,7 @@ const request: PublicRequest = {
   title: '<img src=x onerror=alert(1)>',
   description: 'Öffentliche Beschreibung',
   icon: 'mangel',
-  categoryLabel: 'Mangel / Infrastruktur',
+  categoryLabel: 'Mangel',
   statusLabel: 'Eingereicht',
   statusClass: 'status-new',
   location: '',

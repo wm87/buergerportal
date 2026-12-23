@@ -1886,8 +1886,25 @@ button.card-link {
     width: 100%
 }
 
+/* Die Suche behält Platz für ihren Hinweistext, die Auswahlfelder rücken sonst nach unten. */
+.filter-form .search-wrap {
+    flex: 2 1 290px
+}
+
 .filter-form select.input {
-    width: auto
+    flex: 1 1 150px;
+    width: auto;
+    min-width: 0
+}
+
+@media (max-width: 360px) {
+    .filter-form .search-icon {
+        display: none
+    }
+
+    .filter-form .search-input {
+        padding-left: 12px !important
+    }
 }
 
 .cards-grid > .empty-state {
@@ -2254,6 +2271,7 @@ button.card-link {
 }
 
 .card-kategorie {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 7px;

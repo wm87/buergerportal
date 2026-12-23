@@ -17,7 +17,7 @@
         <form class="filter-form" method="get"{% if demo %} data-demo-filter="12"{% endif %}>
             <div class="search-wrap">
                 <span class="search-icon" aria-hidden="true">{% include 'components/icon.html' with name='suche' %}</span>
-                <input class="input search-input" type="search" name="q" value="{{ suche }}" aria-label="Suche" placeholder="Aktenzeichen, Stichwort, Standort…">
+                <input class="input search-input" type="search" name="q" value="{{ suche }}" aria-label="Suche" placeholder="Ort, Stichwort, Aktenzeichen">
             </div>
             <select class="input" name="kat" aria-label="Kategorie" data-autosubmit>
                 <option value="">Alle Kategorien</option>
@@ -43,7 +43,7 @@
             {% if a.bild %}<div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>{% endif %}
             <div class="card-content">
                 <div class="card-kopf">
-                    <span class="card-kategorie">{% include 'components/icon.html' with name=a.kategorie_icon %}{{ a.get_kategorie_display }}</span>
+                    <span class="card-kategorie">{% include 'components/icon.html' with name=a.kategorie_icon %}{{ a.kategorie_kurz }}</span>
                     <span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span>
                 </div>
                 <h2 class="card-title-text">{{ a.titel|truncatechars:75 }}</h2>

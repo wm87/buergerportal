@@ -146,6 +146,16 @@ class Antrag(models.Model):
         Kategorie.UMWELT: 'umwelt',
         Kategorie.SONSTIGES: 'sonstiges',
     }
+    # Für Karten, auf denen neben dem Status kein Platz für die volle Bezeichnung ist
+    KATEGORIE_KURZ = {
+        Kategorie.MANGEL: 'Mangel',
+        Kategorie.NEUBAU: 'Neubau',
+        Kategorie.ANFRAGE: 'Anfrage',
+        Kategorie.BESCHWERDE: 'Beschwerde',
+        Kategorie.VORSCHLAG: 'Vorschlag',
+        Kategorie.UMWELT: 'Umwelt',
+        Kategorie.SONSTIGES: 'Sonstiges',
+    }
     # Noch nicht entschieden
     OFFEN = (
         Status.EINGEREICHT,
@@ -280,6 +290,10 @@ class Antrag(models.Model):
     @property
     def kategorie_icon(self) -> str:
         return self.KATEGORIE_ICONS.get(self.Kategorie(self.kategorie), 'sonstiges')
+
+    @property
+    def kategorie_kurz(self) -> str:
+        return self.KATEGORIE_KURZ[self.Kategorie(self.kategorie)]
 
     def get_status_css(self) -> str:
         return self.STATUS_CSS.get(self.Status(self.status), 'status-new')
