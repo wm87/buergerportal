@@ -3,7 +3,7 @@
         <h2 id="abstimmung-titel">{% if antrag.abstimmung_offen %}Stimmen Sie mit ab{% else %}So wurde abgestimmt{% endif %}</h2>
         {% if antrag.abstimmung_offen and antrag.abstimmung_ende %}<span>noch bis {{ antrag.abstimmung_ende|date:"j. F Y" }}</span>{% endif %}
     </div>
-    <p class="abstimmung-stand"><strong>{{ bild.dafuer_prozent }} %</strong> dafür <span>bei {{ bild.gesamt }} Stimme{{ bild.gesamt|pluralize:"n" }}</span></p>
+    <p class="abstimmung-stand"><strong>{{ bild.dafuer_prozent }}&nbsp;%</strong> dafür <span>bei {{ bild.gesamt }} Stimme{{ bild.gesamt|pluralize:"n" }}</span></p>
     <svg class="stimmbalken" aria-hidden="true">
         <rect class="stimmen-dagegen" width="100%" height="100%"/>
         <rect class="stimmen-enthalten" width="{{ bild.bis_enthalten }}%" height="100%"/>

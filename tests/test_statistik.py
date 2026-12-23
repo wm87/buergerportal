@@ -71,6 +71,8 @@ def test_seite_mit_allen_auswertungen(client, entschieden, antrag_neu, stimme_ab
     assert '<strong>52</strong> Tage' in inhalt
     assert '2 von 3</b> Entscheidungen gaben' in inhalt
     assert '2 von 2</b>' in inhalt
+    assert '%)' in inhalt
+    assert not re.search(r'\d %', inhalt), 'Zahl und Prozentzeichen könnten umbrechen'
     assert '<b>1</b> Anliegen wartet' in inhalt
     assert '?kat=umwelt' in inhalt
     assert '?status=eingereicht' in inhalt

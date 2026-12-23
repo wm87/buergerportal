@@ -1,3 +1,3 @@
 <svg class="anteile{% if gross %} anteile-gross{% endif %}" aria-hidden="true">
-    {% for a in abschnitte %}<g class="marke" data-tipp="{{ a.tipp }}"><rect class="teil teil-{{ a.art }}" x="{{ a.x }}" width="{{ a.breite }}" height="100%"/>{% if gross and a.prozent >= 6 %}<svg x="{{ a.x }}" width="{{ a.breite }}" height="100%"><text class="teil-text auf-{{ a.art }}{% if a.prozent < 14 %} teil-text-schmal{% endif %}" x="12" y="50%">{{ a.prozent }} %</text></svg>{% endif %}</g>{% endfor %}
+    {% for a in abschnitte %}<g class="marke" data-tipp="{{ a.tipp }}"><rect class="teil teil-{{ a.art }}" x="{{ a.x }}" width="{{ a.breite }}" height="100%"/>{% if gross and a.prozent >= 6 %}<svg x="{{ a.x }}" width="{{ a.breite }}" height="100%"><text class="teil-text auf-{{ a.art }}{% if a.prozent < 14 %} teil-text-schmal{% endif %}" x="12" y="50%">{{ a.prozent }}&nbsp;%</text></svg>{% endif %}</g>{% endfor %}
 </svg>

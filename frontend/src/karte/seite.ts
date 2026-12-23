@@ -222,7 +222,7 @@ export async function starteKartenseite(wurzel: HTMLElement) {
         : el(
             'div',
             { class: 'karte-blase-stimmen' },
-            el('b', {}, `${anliegen.dafuer} % dafür`),
+            el('b', {}, `${anliegen.dafuer}\u00a0% dafür`),
             el('span', {}, `${zahl(anliegen.stimmen)} Stimmen`),
             el('progress', {
               max: '100',

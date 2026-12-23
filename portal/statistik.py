@@ -243,7 +243,7 @@ def aufteilung(faelle: Sequence[Fall]) -> list[Abschnitt]:
     abschnitte, x = [], 0.0
     for art, prozent in zip(arten, prozente, strict=True):
         breite = anzahl[art] / len(faelle) * 100
-        text = f'von {len(faelle)} {_entscheidungen(len(faelle))} ({prozent} %)'
+        text = f'von {len(faelle)} {_entscheidungen(len(faelle))} ({prozent}\N{NO-BREAK SPACE}%)'
         abschnitte.append(
             Abschnitt(
                 art=art,

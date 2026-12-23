@@ -21,7 +21,7 @@
                 <h2 id="dauer-titel">Dauer bis zur Entscheidung</h2>
                 <p class="dauer-zahl"><strong>{{ dauer.median }}</strong> Tage</p>
                 <p>In dieser Zeit war die Hälfte aller Anliegen entschieden, gerechnet ab der Einreichung.</p>
-                <p>Vorgesehen sind höchstens {{ plantage }} Tage. Das gelang bei <b>{{ dauer.im_plan|intcomma }} von {{ entschieden|intcomma }}</b> Entscheidungen ({{ dauer.im_plan_prozent }} %).</p>
+                <p>Vorgesehen sind höchstens {{ plantage }} Tage. Das gelang bei <b>{{ dauer.im_plan|intcomma }} von {{ entschieden|intcomma }}</b> Entscheidungen ({{ dauer.im_plan_prozent }}&nbsp;%).</p>
             </div>
             <div class="dauer-bild">
                 <div class="diagramm" data-diagramm role="group" aria-label="Verteilung der Dauer bis zur Entscheidung">
@@ -157,7 +157,7 @@
         <div>
             <h2 id="votum-titel">Bürgervotum und Entscheidung</h2>
             {% if votum.bewertbar %}
-            <p class="tafel-aussage">In <b>{{ votum.gefolgt|intcomma }} von {{ votum.bewertbar|intcomma }}</b> Fällen ({{ votum.gefolgt_prozent }} %) entschied die Verwaltung so, wie die Mehrheit abgestimmt hatte.</p>
+            <p class="tafel-aussage">In <b>{{ votum.gefolgt|intcomma }} von {{ votum.bewertbar|intcomma }}</b> Fällen ({{ votum.gefolgt_prozent }}&nbsp;%) entschied die Verwaltung so, wie die Mehrheit abgestimmt hatte.</p>
             {% endif %}
             <dl class="beteiligung">
                 <div><dt>abgegebene Stimmen</dt><dd>{{ votum.stimmen|intcomma }}</dd></div>

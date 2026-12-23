@@ -71,7 +71,7 @@ export function CaseCard({ item, process, position, total, onStep }: Props) {
         {voting && (
           <div className="fallkarte-stimmen">
             <p>
-              <strong>{voting.approval} % dafür</strong>
+              <strong>{voting.approval}&nbsp;% dafür</strong>
               <span>
                 {voting.votes} {voting.votes === 1 ? 'Stimme' : 'Stimmen'}
                 {deadline && `, noch bis ${deadline}`}
