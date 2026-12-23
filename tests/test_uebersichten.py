@@ -216,3 +216,26 @@ def test_benachrichtigungen_zaehlen_und_nur_per_post_lesen(als, buerger, nachbar
     assert client.post(gelesen).json() == {'ok': True}
     assert client.get(anzahl).json() == {'count': 0}
     assert Benachrichtigung.objects.filter(gelesen=False).get().empfaenger == nachbarin
+
+
+def test_alle_eigenen_anliegen_sind_erreichbar(als, buerger, nachbarin, antrag_neu, settings):
+    settings.EIGENE_JE_SEITE = 2
+    for nummer in range(5):
+        antrag_neu(titel=f'Eigenes Anliegen {nummer}')
+    antrag_neu(titel='Fremdes Anliegen', ersteller=nachbarin)
+    client, adresse, gefunden = als(buerger), reverse('portal:dashboard'), []
+    while adresse:
+        seite = client.get(adresse).content.decode()
+        gefunden += re.findall(r'Eigenes Anliegen \d', seite)
+        weiter = re.search(r'href="(\?page=\d+)#meine-anliegen" rel="next"', seite)
+        adresse = reverse('portal:dashboard') + weiter[1] if weiter else None
+    assert gefunden == [f'Eigenes Anliegen {nummer}' for nummer in (4, 3, 2, 1, 0)]
+    assert '5 bis 5 von 5' in seite
+    assert 'Fremdes' not in seite
+
+
+def test_kennzahl_zaehlt_alle_laufenden_abstimmungen(als, buerger, nachbarin, antrag_neu):
+    for _ in range(7):
+        antrag_neu(abstimmung_aktiv=True, ersteller=nachbarin)
+    kontext = als(buerger).get(reverse('portal:dashboard')).context
+    assert (len(kontext['abstimmungen']), kontext['abstimmungen_gesamt']) == (5, 7)

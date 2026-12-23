@@ -14,13 +14,13 @@
     <section class="card zahlenzeile" aria-label="Kennzahlen">
         <div class="zahl"><span>Eingereicht</span><b>{{ stats.total }}</b></div>
         <div class="zahl"><span>Davon noch offen</span><b>{{ stats.laufend }}</b></div>
-        <a href="{% url 'portal:antraege_liste' %}?status=beteiligung" class="zahl"><span>Laufende Abstimmungen</span><b>{{ abstimmungen|length }}</b></a>
+        <a href="{% url 'portal:antraege_liste' %}?status=beteiligung" class="zahl"><span>Laufende Abstimmungen</span><b>{{ abstimmungen_gesamt }}</b></a>
         <a href="#benachrichtigungen-titel" class="zahl"><span>Neue Nachrichten</span><b>{{ stats.ungelesen }}</b></a>
     </section>
 
     <div class="dash-grid">
-        <section class="card dash-card-wide">
-            <div class="card-header"><h2>Meine Anliegen</h2><a class="card-link" href="{% url 'portal:antraege_liste' %}">Alle Anliegen im Portal →</a></div>
+        <section class="card dash-card-wide" id="meine-anliegen" aria-labelledby="meine-anliegen-titel">
+            <div class="card-header"><h2 id="meine-anliegen-titel">Meine Anliegen</h2><a class="card-link" href="{% url 'portal:antraege_liste' %}">Alle Anliegen im Portal →</a></div>
             {% for a in meine_antraege %}
             <div class="antrag-row-item">
                 <span class="antrag-row-akz">{{ a.aktenzeichen }}</span>
@@ -39,6 +39,12 @@
                 <a class="btn btn-primary btn-sm" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>
             </div>
             {% endfor %}
+            {% if meine_antraege.has_other_pages %}
+            <div class="card-footer liste-fuss">
+                <span>{{ meine_antraege.start_index }} bis {{ meine_antraege.end_index }} von {{ meine_antraege.paginator.count }}</span>
+                {% include 'components/seiten.html' with seite=meine_antraege anker='#meine-anliegen' %}
+            </div>
+            {% endif %}
         </section>
 
         {% include 'components/benachrichtigungen.html' with ungelesen=stats.ungelesen %}

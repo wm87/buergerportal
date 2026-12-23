@@ -160,6 +160,7 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 
 ANLIEGEN_JE_SEITE = 12
 VORGAENGE_JE_SEITE = 20
+EIGENE_JE_SEITE = 8
 
 # Demo-Konten haben öffentlich bekannte Passwörter und sind nur lokal zulässig.
 DEMO_DATEN_ERLAUBT = False

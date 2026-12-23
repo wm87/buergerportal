@@ -36,6 +36,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Behoben
 
+- „Mein Bereich“ zeigte nur die acht neuesten eigenen Anliegen; ältere waren dort nicht erreichbar
+- Die Zahl der laufenden Abstimmungen in „Mein Bereich“ blieb bei fünf stehen
 - Unter Windows bemerkte der Entwicklungsserver Änderungen am Frontend erst nach einem Neustart
 - Navigation, Verwaltungsfilter und Karten liefen bei mittleren Bildschirmbreiten über den Rand
 

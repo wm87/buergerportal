@@ -2680,21 +2680,6 @@ a.zahl:hover {
     white-space: nowrap
 }
 
-/* ── Übergang zwischen Seiten ── */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto
-    }
-
-    .navbar {
-        view-transition-name: navigation
-    }
-
-    ::view-transition-old(root), ::view-transition-new(root) {
-        animation-duration: 180ms
-    }
-}
-
 @media (max-width: 860px) {
     .zahlenzeile {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2773,6 +2758,25 @@ a.zahl:hover {
 
 .antrag-row-date {
     justify-self: end
+}
+
+/* Nach dem Blättern soll die Liste unter der festen Navigation beginnen. */
+#meine-anliegen {
+    scroll-margin-top: calc(var(--nav-h) + 16px)
+}
+
+.liste-fuss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.liste-fuss .pagination {
+    margin: 0
 }
 
 .vote-mini-fill {

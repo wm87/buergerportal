@@ -20,14 +20,20 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     if user.kann_verwalten:
         return redirect('portal:behoerden_dashboard')
     eigene = Antrag.objects.filter(ersteller=user).mit_fortschritt().order_by('-erstellt_am')
+    abstimmungen = abfragen.laufende_abstimmungen()
+    stats = abfragen.kennzahlen_buerger(user)
+    seiten = Paginator(eigene, settings.EIGENE_JE_SEITE)
+    # Die Gesamtzahl ist schon bekannt und muss nicht noch einmal gezählt werden.
+    seiten.count = stats['total']
     return render(
         request,
         'portal/dashboard.html',
         {
-            'meine_antraege': eigene[:8],
-            'abstimmungen': abfragen.laufende_abstimmungen()[:5],
+            'meine_antraege': seiten.get_page(request.GET.get('page')),
+            'abstimmungen': abstimmungen[:5],
+            'abstimmungen_gesamt': abstimmungen.count(),
             'notifs': abfragen.ungelesene(user).select_related('antrag')[:8],
-            'stats': abfragen.kennzahlen_buerger(user),
+            'stats': stats,
         },
     )
 

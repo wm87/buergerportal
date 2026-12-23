@@ -24,5 +24,5 @@ AXES_ENABLED = False
 # Statische Dateien kopiert der Export selbst.
 MIDDLEWARE.remove('whitenoise.middleware.WhiteNoiseMiddleware')
 # Suche und Blättern übernimmt der Browser, deshalb stehen alle Einträge auf einer Seite.
-ANLIEGEN_JE_SEITE = VORGAENGE_JE_SEITE = 1000
+ANLIEGEN_JE_SEITE = VORGAENGE_JE_SEITE = EIGENE_JE_SEITE = 1000
 LOGGING['root']['level'] = LOGGING['loggers']['django']['level'] = 'WARNING'

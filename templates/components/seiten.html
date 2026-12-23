@@ -1,11 +1,11 @@
 {% if seite.has_other_pages %}
 <nav class="pagination" aria-label="Seiten">
-    {% if seite.has_previous %}<a class="page-btn" href="{% querystring page=seite.previous_page_number %}" rel="prev" aria-label="Vorherige Seite">←</a>{% endif %}
+    {% if seite.has_previous %}<a class="page-btn" href="{% querystring page=seite.previous_page_number %}{{ anker }}" rel="prev" aria-label="Vorherige Seite">←</a>{% endif %}
     {% for nummer in seite.paginator.page_range %}
     {% if nummer == seite.number %}<span class="page-btn active" aria-current="page">{{ nummer }}</span>
-    {% elif nummer > seite.number|add:"-3" and nummer < seite.number|add:"3" %}<a class="page-btn" href="{% querystring page=nummer %}" aria-label="Seite {{ nummer }}">{{ nummer }}</a>
+    {% elif nummer > seite.number|add:"-3" and nummer < seite.number|add:"3" %}<a class="page-btn" href="{% querystring page=nummer %}{{ anker }}" aria-label="Seite {{ nummer }}">{{ nummer }}</a>
     {% endif %}
     {% endfor %}
-    {% if seite.has_next %}<a class="page-btn" href="{% querystring page=seite.next_page_number %}" rel="next" aria-label="Nächste Seite">→</a>{% endif %}
+    {% if seite.has_next %}<a class="page-btn" href="{% querystring page=seite.next_page_number %}{{ anker }}" rel="next" aria-label="Nächste Seite">→</a>{% endif %}
 </nav>
 {% endif %}
