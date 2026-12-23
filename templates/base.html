@@ -6,7 +6,7 @@
     <meta name="description" content="{% block beschreibung %}Anliegen einreichen, mitdiskutieren und jeden Bearbeitungsschritt bis zur Entscheidung verfolgen.{% endblock %}">
     <meta name="theme-color" content="#165D91">
     {% if demo %}{% include 'demo/kopf.html' %}{% endif %}
-    <title>{% block title %}BürgerPortal{% endblock %}</title>
+    <title>{% block title %}Bürger Portal{% endblock %}</title>
     <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
     <link href="{% static 'css/main.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
@@ -25,10 +25,7 @@
     <div class="nav-inner">
         <a class="nav-logo" href="{% url 'home' %}">
             {% include 'components/logo.html' %}
-            <span class="nav-logo-text">
-                <span class="nav-logo-name">BürgerPortal</span>
-                <span class="nav-logo-sub">Transparent · Demokratisch</span>
-            </span>
+            <span class="nav-logo-name">Bürger Portal</span>
         </a>
         <nav class="nav-links" aria-label="Hauptnavigation">
             <a class="nav-link" href="{{ url_liste }}"{% if request.path == url_liste %} aria-current="page"{% endif %}>Anliegen</a>
@@ -96,40 +93,43 @@
 
 <main id="inhalt" tabindex="-1">{% block content %}{% endblock %}</main>
 
-<footer>
-    <div class="footer-inner">
-        <div class="footer-brand">
-            <div class="nav-logo">
-                {% include 'components/logo.html' %}
-                <span class="nav-logo-name">BürgerPortal</span>
-            </div>
-            <p>Demokratische Bürgerbeteiligung — transparent, nachvollziehbar, wirksam.</p>
+<footer class="fuss">
+    <div class="fuss-inhalt">
+        <div class="fuss-marke">
+            <a class="nav-logo" href="{% url 'home' %}">{% include 'components/logo.html' %}<span class="nav-logo-name">Bürger Portal</span></a>
+            <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
         </div>
-        <div class="footer-col">
-            <h2>Portal</h2>
-            <a href="{{ url_liste }}">Alle Anliegen</a>
-            <a href="{{ url_statistik }}">Statistiken</a>
+        <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
+            <h2 id="fuss-mitmachen">Mitmachen</h2>
             <a href="{% url 'portal:antrag_erstellen' %}">Anliegen einreichen</a>
-        </div>
-        <div class="footer-col">
-            <h2>Konto</h2>
+            <a href="{{ url_liste }}?status=beteiligung">Laufende Abstimmungen</a>
+            <a href="{{ url_liste }}">Alle Anliegen</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
+            <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="{% url 'home' %}#ablauf">Ablauf und Fristen</a>
+            <a href="{{ url_statistik }}">Statistik und Quoten</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-konto">
+            <h2 id="fuss-konto">Konto</h2>
             {% if user.is_authenticated %}
             <a href="{% url 'profil' %}">Mein Profil</a>
             {% include 'components/abmelden.html' %}
             {% else %}
             <a href="{% url 'login' %}">Anmelden</a>
             <a href="{% url 'register_buerger' %}">Registrieren</a>
-            <a href="{% url 'register_amtstraeger' %}">Amtsträger</a>
+            <a href="{% url 'register_amtstraeger' %}">Zugang für die Verwaltung</a>
             {% endif %}
-        </div>
-        <div class="footer-col">
-            <h2>Rechtliches</h2>
+        </nav>
+    </div>
+    <div class="fuss-leiste">
+        <p>© {% now "Y" %} Bürger Portal{% if demo %} · Live-Demo mit erfundenen Daten, kein Angebot einer Behörde{% endif %}</p>
+        <nav aria-label="Rechtliches">
             <a href="{% url 'datenschutz' %}">Datenschutz</a>
             <a href="{% url 'impressum' %}">Impressum</a>
             <a href="{% url 'barrierefreiheit' %}">Barrierefreiheit</a>
-        </div>
+        </nav>
     </div>
-    <div class="footer-bottom">© {% now "Y" %} BürgerPortal</div>
 </footer>
 {% block extra_js %}{% endblock %}
 </body>

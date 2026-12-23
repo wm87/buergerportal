@@ -6,8 +6,19 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Neu
 
+- Startseite neu gestaltet: Suche, laufender Vorgang mit Frist und Abstimmungsstand, mittlere Dauer bis zur Entscheidung und maßstäblicher Zeitplan der sieben Schritte
+- Einheitliche Symbole statt Emojis, neuer Fußbereich, gemeinsames Gerüst für Anmelden und Registrieren
 - Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
 - Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen
+
+### Geändert
+
+- Der Name lautet jetzt „Bürger Portal“
+- Demo mit 80 zusätzlichen Stimmberechtigten und zur Kategorie passenden Zuständigkeiten
+
+### Behoben
+
+- Navigation, Verwaltungsfilter und Karten liefen bei mittleren Bildschirmbreiten über den Rand
 
 ## [2.0.0] – 2026-12-23
 

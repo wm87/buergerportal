@@ -116,14 +116,15 @@ class Antrag(models.Model):
         HOCH = 'hoch', 'Hoch'
         KRITISCH = 'kritisch', 'Kritisch'
 
+    # Namen der Symbole in static/img/icons.svg
     KATEGORIE_ICONS = {
-        Kategorie.MANGEL: '🔧',
-        Kategorie.NEUBAU: '🏗',
-        Kategorie.ANFRAGE: '📋',
-        Kategorie.BESCHWERDE: '⚠',
-        Kategorie.VORSCHLAG: '💡',
-        Kategorie.UMWELT: '🌿',
-        Kategorie.SONSTIGES: '📌',
+        Kategorie.MANGEL: 'mangel',
+        Kategorie.NEUBAU: 'neubau',
+        Kategorie.ANFRAGE: 'anfrage',
+        Kategorie.BESCHWERDE: 'beschwerde',
+        Kategorie.VORSCHLAG: 'vorschlag',
+        Kategorie.UMWELT: 'umwelt',
+        Kategorie.SONSTIGES: 'sonstiges',
     }
     STATUS_CSS = {
         Status.EINGEREICHT: 'status-new',
@@ -228,7 +229,7 @@ class Antrag(models.Model):
 
     @property
     def kategorie_icon(self) -> str:
-        return self.KATEGORIE_ICONS.get(self.Kategorie(self.kategorie), '📌')
+        return self.KATEGORIE_ICONS.get(self.Kategorie(self.kategorie), 'sonstiges')
 
     def get_status_css(self) -> str:
         return self.STATUS_CSS.get(self.Status(self.status), 'status-new')

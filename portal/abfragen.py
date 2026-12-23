@@ -3,13 +3,15 @@
 from datetime import date
 from typing import TYPE_CHECKING, Any, TypedDict
 
-from django.db.models import Count, F, Q, QuerySet
+from django.db.models import Avg, Count, F, Q, QuerySet
 from django.db.models.functions import ExtractYear
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
 from .models import Antrag, Benachrichtigung, Entscheidung, WorkflowSchritt
+from .workflow import WORKFLOW_TEMPLATE
 
 if TYPE_CHECKING:
     from accounts.models import CustomUser
@@ -48,14 +50,71 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
             abstimmung=Count('pk', filter=Q(status=Status.BETEILIGUNG)),
         ),
+        'daysToDecision': _tage_bis_entscheidung(),
+        'example': _fallbeispiel(),
+        'process': [
+            {
+                'number': schritt['nr'],
+                'name': schritt['kurzname'],
+                'text': schritt['fuer_buerger'],
+                'days': schritt['tage'],
+            }
+            for schritt in WORKFLOW_TEMPLATE
+        ],
         'requests': [_karte(antrag) for antrag in neueste],
         'authenticated': angemeldet,
+        'iconSprite': static('img/icons.svg'),
         'links': {
             'createRequest': reverse('portal:antrag_erstellen'),
             'requestList': reverse('portal:antraege_liste'),
             'registerCitizen': reverse('register_buerger'),
             'registerOfficial': reverse('register_amtstraeger'),
         },
+    }
+
+
+def _tage_bis_entscheidung() -> int | None:
+    """Mittlere Dauer von der Einreichung bis zur Entscheidung in Tagen."""
+    dauer = Entscheidung.objects.filter(antrag__oeffentlich=True).aggregate(
+        mittel=Avg(F('erstellt_am') - F('antrag__erstellt_am'))
+    )['mittel']
+    return None if dauer is None else round(dauer.total_seconds() / 86_400)
+
+
+def _fallbeispiel() -> dict[str, Any] | None:
+    """Ein laufender Vorgang, an dem die Startseite zeigt, was Bürger verfolgen können."""
+    in_arbeit = [Status.VORPRUEFUNG, Status.IN_BEARBEITUNG, Status.ENTSCHEIDUNG]
+    antrag = (
+        laufende_abstimmungen().select_related('zugewiesen_an').first()
+        or Antrag.objects.veroeffentlicht()
+        .filter(status__in=in_arbeit)
+        .select_related('zugewiesen_an')
+        .order_by('-erstellt_am')
+        .first()
+    )
+    if antrag is None:
+        return None
+    schritte = list(antrag.workflow_schritte.all())
+    aktiv = next((s for s in schritte if s.status == WorkflowSchritt.Status.AKTIV), None)
+    if aktiv is None:
+        return None
+    frist = antrag.abstimmung_ende if antrag.abstimmung_offen else aktiv.deadline
+    return {
+        'title': antrag.titel,
+        'reference': antrag.aktenzeichen,
+        'location': antrag.standort,
+        'department': antrag.zugewiesen_an.abteilung if antrag.zugewiesen_an else '',
+        'statusLabel': antrag.get_status_display(),
+        'statusClass': antrag.get_status_css(),
+        'currentStep': aktiv.schritt_nr,
+        'deadline': date_format(frist, 'd.m.Y') if frist else None,
+        'voting': {
+            'approval': antrag.stimmenbild.dafuer_prozent,
+            'votes': antrag.stimmenbild.gesamt,
+        }
+        if antrag.abstimmung_offen
+        else None,
+        'detailPath': reverse('portal:antrag_detail', args=[antrag.pk]),
     }
 
 

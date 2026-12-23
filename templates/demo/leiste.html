@@ -1,10 +1,14 @@
-<aside class="demo-leiste" aria-label="Hinweis zur Demo">
-    <p><strong>Demo</strong> mit erfundenen Daten. Kein Angebot einer Behörde, Eingaben werden nicht gespeichert.</p>
-    <nav aria-label="Ansicht wechseln">
-        <span>Ansehen als:</span>
-        {% for ansicht in demo.ansichten %}<a href="{{ ansicht.url }}"{% if ansicht.aktiv %} aria-current="true"{% endif %}>{{ ansicht.name }}</a>{% endfor %}
-        <a class="demo-quelle" href="{{ demo.quelle }}">Quellcode</a>
-    </nav>
+<aside class="demo-leiste" aria-label="Live-Demo">
+    <div class="demo-leiste-inhalt">
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Erfundene Daten, nichts wird gespeichert</span></p>
+        <nav class="demo-ansichten" aria-label="Ansicht wechseln">
+            {% for ansicht in demo.ansichten %}<a href="{{ ansicht.url }}"{% if ansicht.aktiv %} aria-current="true"{% endif %}>{{ ansicht.name }}</a>{% endfor %}
+        </nav>
+        <a class="demo-quelle" href="{{ demo.quelle }}" aria-label="Quellcode auf GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+            <span>Quellcode</span>
+        </a>
+    </div>
 </aside>
 <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-titel" data-start="{{ demo.start }}">
     <h2 id="demo-dialog-titel">In der Demo nicht verfügbar</h2>

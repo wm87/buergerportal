@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{% if antrag %}Anliegen bearbeiten{% else %}Anliegen einreichen{% endif %} – BürgerPortal{% endblock %}
+{% block title %}{% if antrag %}Anliegen bearbeiten{% else %}Anliegen einreichen{% endif %} – Bürger Portal{% endblock %}
 {% block content %}
 <div class="page page-narrow">
     <div class="page-head">
@@ -34,7 +34,7 @@
                     <div class="checkbox-row"><input type="checkbox" name="bild-clear" id="bild-clear"><label for="bild-clear">Aktuelles Foto entfernen</label></div>
                     {% endif %}
                     <div class="file-zone" data-dateiauswahl>
-                        <div class="file-zone-icon" aria-hidden="true">📸</div>
+                        {% include 'components/icon.html' with name='foto' %}
                         <label class="file-zone-text" for="{{ form.bild.id_for_label }}">Foto auswählen oder hierher ziehen</label>
                         <div class="file-zone-sub">JPG, PNG oder WebP, höchstens 10 MB. Standortdaten im Foto werden entfernt.</div>
                         {{ form.bild }}

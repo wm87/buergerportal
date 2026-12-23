@@ -189,7 +189,11 @@ def test_demo_daten_sind_plausibel_und_werden_nicht_verdoppelt():
     call_command('demo_data', stdout=ausgabe)
     anzahl = Antrag.objects.count()
     assert anzahl == 115
-    assert CustomUser.objects.count() == 8
+    assert CustomUser.objects.exclude(password__startswith='!').count() == 9
+    beteiligt = Antrag.objects.filter(status='beteiligung').first()
+    assert beteiligt.stimmenbild.gesamt >= 20
+    laternen = Antrag.objects.filter(kategorie='mangel').exclude(zugewiesen_an=None)
+    assert {a.zugewiesen_an.abteilung for a in laternen} == {'Tiefbauamt'}
     jetzt = timezone.now()
     assert not Kommentar.objects.filter(erstellt_am__gt=jetzt).exists()
     assert not Antrag.objects.filter(erstellt_am__gt=jetzt).exists()

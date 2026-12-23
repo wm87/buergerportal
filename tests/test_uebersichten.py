@@ -10,7 +10,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from portal.models import Abstimmung, Antrag, Benachrichtigung, Kommentar
+from portal.models import Abstimmung, Antrag, Benachrichtigung, Entscheidung, Kommentar
 
 LISTE = 'portal:antraege_liste'
 BEHOERDE = 'portal:behoerden_dashboard'
@@ -33,6 +33,8 @@ def test_leere_startseite(client):
     }
     assert daten['requests'] == []
     assert daten['authenticated'] is False
+    assert (daten['example'], daten['daysToDecision']) == (None, None)
+    assert [schritt['days'] for schritt in daten['process']] == [0, 3, 14, 30, 7, 5, 3]
 
 
 def test_startseite_zeigt_und_zaehlt_nur_oeffentliches(client, antrag_neu):
@@ -41,6 +43,36 @@ def test_startseite_zeigt_und_zaehlt_nur_oeffentliches(client, antrag_neu):
     daten = startseitendaten(client)
     assert daten['stats']['in_bearbeitung'] == daten['stats']['gesamt'] == 1
     assert len(daten['requests']) == 1
+
+
+def test_startseite_zeigt_die_groesste_laufende_abstimmung(client, antrag_neu, amt, nachbarin):
+    antrag_neu(titel='Nur in Prüfung', status=Antrag.Status.IN_BEARBEITUNG)
+    assert startseitendaten(client)['example']['title'] == 'Nur in Prüfung'
+    assert startseitendaten(client)['example']['voting'] is None
+
+    antrag_neu(titel='Intern', abstimmung_aktiv=True, oeffentlich=False)
+    antrag_neu(titel='Ohne Stimmen', abstimmung_aktiv=True)
+    ende = timezone.localdate() + timedelta(days=9)
+    beliebt = antrag_neu(
+        titel='Radweg', abstimmung_aktiv=True, abstimmung_ende=ende, zugewiesen_an=amt
+    )
+    Abstimmung.objects.create(antrag=beliebt, buerger=nachbarin, stimme='dafuer')
+    beispiel = startseitendaten(client)['example']
+    assert (beispiel['title'], beispiel['department']) == ('Radweg', 'Bauamt')
+    assert beispiel['voting'] == {'approval': 100, 'votes': 1}
+    assert beispiel['deadline'] == f'{ende:%d.%m.%Y}'
+    assert beispiel['currentStep'] == 2
+
+
+def test_startseite_nennt_mittlere_dauer_bis_zur_entscheidung(client, antrag_neu, amt):
+    for tage, oeffentlich in ((10, True), (20, True), (90, False)):
+        antrag = antrag_neu(oeffentlich=oeffentlich)
+        beginn = timezone.now() - timedelta(days=tage)
+        Antrag.objects.filter(pk=antrag.pk).update(erstellt_am=beginn)
+        Entscheidung.objects.create(
+            antrag=antrag, amtstraeger=amt, ergebnis='genehmigt', begruendung='x'
+        )
+    assert startseitendaten(client)['daysToDecision'] == 15
 
 
 def test_startseite_maskiert_html(client, antrag_neu):

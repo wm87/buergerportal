@@ -47,35 +47,6 @@ export function starteMeldungen() {
   }
 }
 
-/** Reiter nach dem ARIA-Muster „Tabs“ mit Pfeiltasten. */
-export function starteReiter() {
-  for (const leiste of document.querySelectorAll('[role=tablist]')) {
-    const reiter = [...leiste.querySelectorAll<HTMLElement>('[role=tab]')];
-    const waehle = (aktiv: HTMLElement) => {
-      for (const eintrag of reiter) {
-        const gewaehlt = eintrag === aktiv;
-        eintrag.classList.toggle('active', gewaehlt);
-        eintrag.setAttribute('aria-selected', String(gewaehlt));
-        eintrag.tabIndex = gewaehlt ? 0 : -1;
-        const inhalt = document.getElementById(eintrag.getAttribute('aria-controls') ?? '');
-        if (inhalt) inhalt.hidden = !gewaehlt;
-      }
-    };
-    reiter.forEach((eintrag, index) => {
-      eintrag.addEventListener('click', () => {
-        waehle(eintrag);
-      });
-      eintrag.addEventListener('keydown', (ereignis) => {
-        const schritt = { ArrowRight: 1, ArrowLeft: -1 }[ereignis.key];
-        const ziel = schritt && reiter.at((index + schritt) % reiter.length);
-        if (!ziel) return;
-        waehle(ziel);
-        ziel.focus();
-      });
-    });
-  }
-}
-
 export function starteLinkKopieren() {
   for (const knopf of document.querySelectorAll<HTMLElement>('[data-link-kopieren]')) {
     const beschriftung = knopf.textContent;

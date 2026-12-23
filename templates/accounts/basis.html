@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="konto{% block breite %}{% endblock %}">
+    <div class="konto-einleitung">{% block einleitung %}{% endblock %}</div>
+    <div class="card konto-karte">{% block karte %}{% endblock %}</div>
+</div>
+{% endblock %}

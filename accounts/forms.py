@@ -46,6 +46,17 @@ class RegistrierungForm(GestaltungMixin, UserCreationForm):
         max_length=100, widget=forms.TextInput({'autocomplete': 'family-name'})
     )
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields['username'].help_text = 'Buchstaben, Ziffern und die Zeichen . - _ @ +'
+        self.fields[
+            'password1'
+        ].help_text = 'Mindestens 12 Zeichen, nicht nur Ziffern und kein gängiges Passwort'
+        self.fields['password2'].help_text = ''
+        # Der Cursor gehört ins erste Feld, nicht zum Benutzernamen in der Mitte.
+        self.fields['username'].widget.attrs.pop('autofocus', None)
+        self.fields['vorname'].widget.attrs['autofocus'] = True
+
     def clean_email(self) -> str:
         email: str = self.cleaned_data['email']
         if CustomUser.objects.filter(email__iexact=email).exists():

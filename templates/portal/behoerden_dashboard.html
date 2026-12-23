@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Behörden-Dashboard – BürgerPortal{% endblock %}
+{% block title %}Behörden-Dashboard – Bürger Portal{% endblock %}
 {% block content %}
 <div class="page-wide">
     <header class="page-head dashboard-header">
@@ -96,10 +96,7 @@
                 <span class="dashboard-filter-label">Suche</span>
                 <span class="search-wrap">
                     <span class="search-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <path d="m20 20-4-4"></path>
-                        </svg>
+                        {% include 'components/icon.html' with name='suche' %}
                     </span>
                     <input class="input search-input" type="search" name="q" placeholder="Aktenzeichen oder Titel" value="{{ q }}">
                 </span>
@@ -180,10 +177,7 @@
                         <a href="{% url 'portal:antrag_detail' a.pk %}">{{ a.titel|truncatechars:55 }}</a>
                         {% if a.standort %}
                         <div class="col-sub">
-                            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-                                <circle cx="12" cy="10" r="2.5"></circle>
-                            </svg>
+                            {% include 'components/icon.html' with name='ort' %}
                             {{ a.standort|truncatechars:40 }}
                         </div>
                         {% endif %}

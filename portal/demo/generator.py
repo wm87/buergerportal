@@ -41,11 +41,19 @@ BUERGER = (
     ('thomas.weber', 'Thomas', 'Weber', '12345'),
     ('julia.bauer', 'Julia', 'Bauer', '12345'),
 )
+# Weitere Bürger, die nur abstimmen. Ohne Passwort, eine Anmeldung ist nicht möglich.
+VORNAMEN = ('Lena', 'Paul', 'Emine', 'Jonas', 'Sofia', 'Karl', 'Aylin', 'Felix', 'Ruth', 'Milan')
+NACHNAMEN = ('Becker', 'Yilmaz', 'Hoffmann', 'Nowak', 'Schulz', 'Wagner', 'Kaya', 'Richter')
+
 AMTSTRAEGER = (
     ('dr.fischer', 'Dr. Hans', 'Fischer', 'Baurechtsamt', 'Abteilungsleiter Städtebau'),
     ('sabine.klein', 'Sabine', 'Klein', 'Tiefbauamt', 'Sachbearbeiterin Infrastruktur'),
     ('michael.vogel', 'Michael', 'Vogel', 'Umweltamt', 'Sachbearbeiter Grünflächen'),
+    ('leyla.aydin', 'Leyla', 'Aydin', 'Bürgerservice', 'Sachbearbeiterin Bürgeranliegen'),
 )
+# Alles Übrige bearbeitet der Bürgerservice.
+ZUSTAENDIG = {'neubau': 'Baurechtsamt', 'mangel': 'Tiefbauamt', 'umwelt': 'Umweltamt'}
+
 SCHRITTNOTIZEN = (
     'Ortstermin durchgeführt, Situation bestätigt.',
     'Alle Unterlagen vollständig, Prüfung abgeschlossen.',
@@ -80,7 +88,7 @@ STATUS_NACH_ALTER: tuple[tuple[int, dict[S, int]], ...] = (
             S.EINGEREICHT: 15,
             S.VORPRUEFUNG: 15,
             S.IN_BEARBEITUNG: 25,
-            S.BETEILIGUNG: 20,
+            S.BETEILIGUNG: 35,
             S.ENTSCHEIDUNG: 10,
             S.ENTSCHIEDEN: 10,
             S.ABGESCHLOSSEN: 5,
@@ -115,6 +123,7 @@ class DemoGenerator:
     def __post_init__(self) -> None:
         self.zufall = random.Random(self.startwert)
         self.buerger: list[CustomUser] = []
+        self.stimmberechtigte: list[CustomUser] = []
         self.amtstraeger: list[CustomUser] = []
         self.nummern = iter(self.zufall.sample(range(10_000, 100_000), sum(JAHRESMENGEN)))
 
@@ -142,6 +151,7 @@ class DemoGenerator:
                     ort='Musterstadt',
                 )
             )
+        self.stimmberechtigte = [*self.buerger, *self._weitere_buerger()]
         for username, vorname, nachname, abteilung, bezeichnung in AMTSTRAEGER:
             self.amtstraeger.append(
                 self._konto(
@@ -166,6 +176,23 @@ class DemoGenerator:
         )
 
     @staticmethod
+    def _weitere_buerger() -> list[CustomUser]:
+        return CustomUser.objects.bulk_create(
+            CustomUser(
+                username=f'{vorname}.{nachname}'.lower(),
+                email=f'{vorname}.{nachname}@example.org'.lower(),
+                password=make_password(None),
+                vorname=vorname,
+                nachname=nachname,
+                first_name=vorname,
+                last_name=nachname,
+                verifiziert=True,
+            )
+            for vorname in VORNAMEN
+            for nachname in NACHNAMEN
+        )
+
+    @staticmethod
     def _konto(username: str, passwort: str, **angaben: Any) -> CustomUser:
         user, _ = CustomUser.objects.get_or_create(
             username=username,
@@ -186,14 +213,14 @@ class DemoGenerator:
         in_beteiligung = status == S.BETEILIGUNG
         antrag = Antrag.objects.create(
             aktenzeichen=f'BP-{jahr}-{next(self.nummern)}',
-            titel=f'{titel} ({jahr})',
+            titel=titel,
             beschreibung=beschreibung,
             kategorie=kategorie,
             standort=standort,
             status=status,
             prioritaet=self._gewichtet(dict(zip(Antrag.Prioritaet, (15, 45, 30, 10), strict=True))),
             ersteller=self.zufall.choice(self.buerger),
-            zugewiesen_an=None if status == S.EINGEREICHT else self.zufall.choice(self.amtstraeger),
+            zugewiesen_an=None if status == S.EINGEREICHT else self._zustaendig(kategorie),
             abstimmung_aktiv=in_beteiligung,
             abstimmung_ende=self.heute + timedelta(days=self.zufall.randint(5, 28))
             if in_beteiligung
@@ -209,6 +236,10 @@ class DemoGenerator:
         self._kommentare(antrag, eingang)
         if status in ERGEBNISSE:
             self._entscheidung(antrag, eingang)
+
+    def _zustaendig(self, kategorie: str) -> CustomUser:
+        amt = ZUSTAENDIG.get(kategorie, 'Bürgerservice')
+        return next(person for person in self.amtstraeger if person.abteilung == amt)
 
     def _status(self, alter: int) -> S:
         gewichte = next(g for mindestalter, g in STATUS_NACH_ALTER if alter >= mindestalter)
@@ -252,8 +283,11 @@ class DemoGenerator:
         return frist
 
     def _stimmen(self, antrag: Antrag) -> None:
-        teilnehmende = self.zufall.sample(self.buerger, self.zufall.randint(1, len(self.buerger)))
-        gewichte = dict(zip(Abstimmung.Stimme, (60, 25, 15), strict=True))
+        anzahl = self.zufall.randint(20, len(self.stimmberechtigte))
+        teilnehmende = self.zufall.sample(self.stimmberechtigte, anzahl)
+        # Jedes Anliegen findet unterschiedlich viel Zuspruch.
+        dafuer = self.zufall.randint(38, 86)
+        gewichte = dict(zip(Abstimmung.Stimme, (dafuer, 92 - dafuer, 8), strict=True))
         Abstimmung.objects.bulk_create(
             Abstimmung(antrag=antrag, buerger=person, stimme=self._gewichtet(gewichte))
             for person in teilnehmende

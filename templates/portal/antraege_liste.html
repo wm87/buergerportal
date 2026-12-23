@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Alle Anliegen – BürgerPortal{% endblock %}
+{% block title %}Alle Anliegen – Bürger Portal{% endblock %}
 {% block content %}
 <div class="page">
     <div class="page-head">
@@ -15,7 +15,7 @@
     <search class="filter-bar">
         <form class="filter-form" method="get"{% if demo %} data-demo-filter="12"{% endif %}>
             <div class="search-wrap">
-                <span class="search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.350-4.350"/></svg></span>
+                <span class="search-icon" aria-hidden="true">{% include 'components/icon.html' with name='suche' %}</span>
                 <input class="input search-input" type="search" name="q" value="{{ suche }}" aria-label="Suche" placeholder="Aktenzeichen, Stichwort, Standort…">
             </div>
             <select class="input" name="kat" aria-label="Kategorie" data-autosubmit>
@@ -35,25 +35,19 @@
     <div class="cards-grid" data-demo-liste>
         {% for a in antraege %}
         <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.beschreibung }}"{% endif %}>
-            {% if a.bild %}
-            <div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>
-            {% else %}
-            <div class="card-thumb card-thumb-placeholder" aria-hidden="true">{{ a.kategorie_icon }}</div>
-            {% endif %}
+            {% if a.bild %}<div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>{% endif %}
             <div class="card-content">
-                <div class="card-tags">
-                    <span class="kat-chip">{{ a.get_kategorie_display }}</span>
+                <div class="card-kopf">
+                    <span class="card-kategorie">{% include 'components/icon.html' with name=a.kategorie_icon %}{{ a.get_kategorie_display }}</span>
                     <span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span>
-                    <span class="prio-badge prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span>
-                    {% if a.abstimmung_offen %}<span class="live-pill">LIVE</span>{% endif %}
                 </div>
                 <h2 class="card-title-text">{{ a.titel|truncatechars:75 }}</h2>
-                <div class="card-excerpt">{{ a.beschreibung|truncatechars:110 }}</div>
-                {% if a.standort %}<div class="card-location"><span aria-hidden="true">📍</span> {{ a.standort|truncatechars:45 }}</div>{% endif %}
+                <p class="card-excerpt">{{ a.beschreibung|truncatechars:220 }}</p>
+                {% if a.standort %}<div class="card-location">{% include 'components/icon.html' with name='ort' %}{{ a.standort|truncatechars:45 }}</div>{% endif %}
                 <div class="card-meta-row">
                     <div class="card-meta-stats">
-                        <span><span aria-hidden="true">💬</span> {{ a.kommentar_count }}<span class="sr-only"> Kommentare</span></span>
-                        <span><span aria-hidden="true">🗳</span> {{ a.stimmen_count }}<span class="sr-only"> Stimmen</span></span>
+                        <span>{% include 'components/icon.html' with name='kommentar' %} {{ a.kommentar_count }}<span class="sr-only"> Kommentare</span></span>
+                        {% if a.stimmen_count %}<span>{% include 'components/icon.html' with name='stimme' %} {{ a.stimmen_count }}<span class="sr-only"> Stimmen</span></span>{% endif %}
                     </div>
                     <span class="card-meta-date">{{ a.erstellt_am|date:"d.m.Y" }}</span>
                 </div>
@@ -61,7 +55,7 @@
         </a>
         {% empty %}
         <div class="empty-state">
-            <div class="empty-icon" aria-hidden="true">📭</div>
+            {% include 'components/icon.html' with name='leer' %}
             <h2>Keine Anliegen gefunden</h2>
             <p>Versuchen Sie andere Suchbegriffe oder <a href="{% url 'portal:antraege_liste' %}">setzen Sie die Filter zurück</a>.</p>
             {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>{% endif %}

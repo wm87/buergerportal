@@ -7,7 +7,7 @@ const rootElement = document.getElementById('home-root');
 const dataElement = document.getElementById('homepage-data');
 
 if (!rootElement || !dataElement?.textContent) {
-  throw new Error('Die BürgerPortal-Startseite konnte nicht initialisiert werden.');
+  throw new Error('Die Startseite konnte nicht initialisiert werden.');
 }
 
 const pageData = JSON.parse(dataElement.textContent) as HomePageData;

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Mein Bereich – BürgerPortal{% endblock %}
+{% block title %}Mein Bereich – Bürger Portal{% endblock %}
 {% block content %}
 <div class="page">
     <div class="page-head">
@@ -33,7 +33,7 @@
             </div>
             {% empty %}
             <div class="empty-state">
-                <div class="empty-icon" aria-hidden="true">📋</div>
+                {% include 'components/icon.html' with name='leer' %}
                 <h3>Noch keine Anliegen</h3>
                 <p>Reichen Sie Ihr erstes Anliegen ein.</p>
                 <a class="btn btn-primary btn-sm" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>

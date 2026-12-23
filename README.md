@@ -1,6 +1,6 @@
 <div align="center">
 
-# BürgerPortal
+# Bürger Portal
 
 **Digitale Bürgerbeteiligung mit nachvollziehbarem Ablauf, von der Einreichung bis zur Entscheidung.**
 
@@ -15,14 +15,14 @@
 
 [Als Bürger ansehen](https://wm87.github.io/buergerportal/buerger/portal/) · [Als Verwaltung ansehen](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik ansehen](https://wm87.github.io/buergerportal/portal/statistiken/)
 
-[![Startseite des BürgerPortals mit Kennzahlen und Einstieg in die Anliegen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
+[![Startseite des Bürger Portals mit Kennzahlen und Einstieg in die Anliegen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
 
 </div>
 
 Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, was daraus geworden ist.
 
 > [!NOTE]
-> BürgerPortal ist eine Referenzanwendung, kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
+> Bürger Portal ist eine Referenzanwendung, kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
 
 **Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Betrieb](#betrieb) · [Sicherheit](#sicherheit) · [Grenzen](#grenzen) · [Lizenz](#lizenz)
 

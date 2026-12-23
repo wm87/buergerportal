@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { starteLinkKopieren, starteMenues, starteMeldungen, starteReiter } from './navigation';
+import { starteLinkKopieren, starteMenues, starteMeldungen } from './navigation';
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -52,31 +52,6 @@ describe('Meldungen', () => {
     fireEvent.click(screen.getByRole('button'));
     vi.advanceTimersByTime(500);
     expect(screen.queryByText('Fehler')).toBeNull();
-  });
-});
-
-describe('Reiter', () => {
-  it('wechselt per Klick und Pfeiltaste und läuft am Ende um', () => {
-    document.body.innerHTML = `
-      <div role="tablist">
-        <button role="tab" aria-controls="a" aria-selected="true">A</button>
-        <button role="tab" aria-controls="b" aria-selected="false">B</button>
-      </div><div id="a">Inhalt A</div><div id="b" hidden>Inhalt B</div>`;
-    starteReiter();
-    const [a, b] = screen.getAllByRole('tab') as [HTMLElement, HTMLElement];
-
-    fireEvent.click(b);
-    expect(screen.getByText('Inhalt B')).toBeVisible();
-    expect(screen.getByText('Inhalt A')).not.toBeVisible();
-
-    fireEvent.keyDown(b, { key: 'ArrowRight' });
-    expect(a).toHaveAttribute('aria-selected', 'true');
-    expect(a).toHaveFocus();
-
-    fireEvent.keyDown(a, { key: 'ArrowLeft' });
-    expect(b).toHaveAttribute('aria-selected', 'true');
-    fireEvent.keyDown(b, { key: 'x' });
-    expect(b).toHaveAttribute('aria-selected', 'true');
   });
 });
 

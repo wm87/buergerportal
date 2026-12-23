@@ -1,34 +1,26 @@
-{% extends 'base.html' %}
-{% block title %}Anmelden – BürgerPortal{% endblock %}
-{% block content %}
-<div class="auth-shell">
-    <div class="auth-card">
-        <div class="auth-top">
-            <div class="auth-mark" aria-hidden="true">⚖</div>
-            <h1>Willkommen zurück</h1>
-            <p>Melden Sie sich mit Ihrem BürgerPortal-Konto an.</p>
-        </div>
-        <div class="auth-tabs" role="tablist" aria-label="Anmelden oder registrieren">
-            <button class="auth-tab active" type="button" role="tab" id="reiter-login" aria-controls="tab-login" aria-selected="true">Anmelden</button>
-            <button class="auth-tab" type="button" role="tab" id="reiter-register" aria-controls="tab-register" aria-selected="false" tabindex="-1">Registrieren</button>
-        </div>
-        <div class="auth-body">
-            <div class="auth-tab-panel" id="tab-login" role="tabpanel" aria-labelledby="reiter-login">
-                <form class="form-grid" method="post">
-                    {% csrf_token %}
-                    {{ form.non_field_errors }}
-                    {{ form.username.as_field_group }}
-                    {{ form.password.as_field_group }}
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button class="btn btn-primary btn-full btn-lg" type="submit">Anmelden</button>
-                </form>
-            </div>
-            <div class="auth-tab-panel" id="tab-register" role="tabpanel" aria-labelledby="reiter-register" hidden>
-                <p class="auth-hinweis">Wählen Sie Ihren Kontotyp. Amtsträger-Konten werden nach Prüfung durch die Administration freigeschaltet.</p>
-                <a class="btn btn-primary btn-full btn-lg" href="{% url 'register_buerger' %}">Als Bürger/in registrieren</a>
-                <a class="btn btn-secondary btn-full btn-lg" href="{% url 'register_amtstraeger' %}">Als Amtsträger/in registrieren</a>
-            </div>
-        </div>
+{% extends 'accounts/basis.html' %}
+{% block title %}Anmelden – Bürger Portal{% endblock %}
+{% block einleitung %}
+    <h1>Anmelden</h1>
+    <p>Mit Ihrem Konto behalten Sie im Blick, was aus Ihren Anliegen wird.</p>
+    <ul class="konto-vorteile">
+        <li>{% include 'components/icon.html' with name='frist' %}Fristen und Zuständige Ihrer Anliegen</li>
+        <li>{% include 'components/icon.html' with name='stimme' %}Abstimmungen in Ihrer Stadt</li>
+        <li>{% include 'components/icon.html' with name='glocke' %}Nachricht bei jeder Änderung</li>
+    </ul>
+{% endblock %}
+{% block karte %}
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.username.as_field_group }}
+        {{ form.password.as_field_group }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Anmelden</button>
+    </form>
+    <div class="konto-wechsel">
+        <h2>Noch kein Konto?</h2>
+        <a class="btn btn-secondary btn-full" href="{% url 'register_buerger' %}">Als Bürger/in registrieren</a>
+        <p>Sie arbeiten in der Verwaltung? <a href="{% url 'register_amtstraeger' %}">Dienstkonto beantragen</a></p>
     </div>
-</div>
 {% endblock %}
