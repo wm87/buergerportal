@@ -127,6 +127,7 @@ def kennzahlen_verwaltung(user: CustomUser) -> dict[str, int]:
             mir_zugewiesen=Count('pk', filter=Q(zugewiesen_an=user)),
         ),
         'overdue': ueberfaellige_schritte().count(),
+        'ungelesen': ungelesene(user).count(),
     }
 
 

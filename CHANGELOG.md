@@ -6,6 +6,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Neu
 
+- Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
 - Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen
 
 ## [2.0.0] – 2026-12-23

@@ -217,14 +217,17 @@ def test_demo_benachrichtigungen_passen_zu_den_vorgaengen(client):
         if 'BP-' in meldung.text:
             assert meldung.antrag.aktenzeichen in meldung.text
 
-    ungelesen = meldungen.filter(gelesen=False)
-    assert not ungelesen.exclude(empfaenger__rolle='buerger').exists()
-    max_mueller = CustomUser.objects.get(username='max.mueller')
-    anzahl = ungelesen.filter(empfaenger=max_mueller).count()
-    assert anzahl > 0
-    client.force_login(max_mueller)
-    kontext = client.get(reverse('portal:dashboard')).context
-    assert (kontext['stats']['ungelesen'], len(kontext['notifs'])) == (anzahl, min(anzahl, 8))
+    for username, seite, hoechstens in (
+        ('max.mueller', 'portal:dashboard', 8),
+        ('dr.fischer', 'portal:behoerden_dashboard', 5),
+    ):
+        person = CustomUser.objects.get(username=username)
+        anzahl = meldungen.filter(gelesen=False, empfaenger=person).count()
+        assert anzahl > 0
+        client.force_login(person)
+        kontext = client.get(reverse(seite)).context
+        gezeigt = (kontext['stats']['ungelesen'], len(kontext['notifs']))
+        assert gezeigt == (anzahl, min(anzahl, hoechstens))
 
 
 @pytest.mark.django_db

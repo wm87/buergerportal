@@ -301,10 +301,12 @@ class DemoGenerator:
                 for person in (antrag.ersteller, antrag.zugewiesen_an):
                     if person is None or person == ausloeser:
                         continue
-                    # Die Verwaltungsübersicht hat keine Liste, ungelesene wären dort unerreichbar.
-                    gelesen = alter > UNGELESEN_TAGE or person.ist_amtstraeger
                     meldung = Benachrichtigung(
-                        empfaenger=person, typ=typ, antrag=antrag, text=text, gelesen=gelesen
+                        empfaenger=person,
+                        typ=typ,
+                        antrag=antrag,
+                        text=text,
+                        gelesen=alter > UNGELESEN_TAGE,
                     )
                     paare.append((meldung, zeitpunkt))
 

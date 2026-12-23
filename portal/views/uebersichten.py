@@ -62,6 +62,7 @@ def behoerden_dashboard(request: HttpRequest) -> HttpResponse:
             ),
             'stats': abfragen.kennzahlen_verwaltung(user),
             'overdue': abfragen.ueberfaellige_schritte()[:10],
+            'notifs': abfragen.ungelesene(user).select_related('antrag')[:5],
             'status_choices': Antrag.Status.choices,
             'kategorie_choices': Antrag.Kategorie.choices,
             'prioritaet_choices': Antrag.Prioritaet.choices,

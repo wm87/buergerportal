@@ -83,7 +83,7 @@ def test_listen_brauchen_konstant_viele_abfragen(
     with django_assert_max_num_queries(3):
         client.get(reverse(LISTE))
     verwaltung = als(amt)
-    with django_assert_max_num_queries(8):
+    with django_assert_max_num_queries(10):
         verwaltung.get(reverse(BEHOERDE))
     person = als(buerger)
     with django_assert_max_num_queries(8):
@@ -134,6 +134,25 @@ def test_persoenliche_uebersicht_zaehlt_alle_ungelesenen(als, buerger, antrag_ne
     assert kontext['stats']['ungelesen'] == 11
     assert len(kontext['notifs']) == 8
     assert list(kontext['abstimmungen']) == [laufend]
+
+
+def test_verwaltung_liest_eigene_benachrichtigungen_in_der_uebersicht(als, amt, buerger, antrag):
+    client, ziel = als(amt), reverse(BEHOERDE)
+    assert 'benachrichtigungen-titel' not in client.get(ziel).content.decode()
+
+    Benachrichtigung.objects.create(empfaenger=buerger, typ='status', text='Für Max', antrag=antrag)
+    Benachrichtigung.objects.bulk_create(
+        Benachrichtigung(empfaenger=amt, typ='zuweisung', text=f'Meldung {nr}', antrag=antrag)
+        for nr in range(7)
+    )
+    seite = client.get(ziel).content.decode()
+    assert seite.count('class="notif-item"') == 5
+    assert '5 von 7 ungelesenen angezeigt' in seite
+    assert f'{antrag.titel} →' in seite
+    assert 'Für Max' not in seite
+
+    client.post(reverse('portal:notifs_gelesen'))
+    assert 'benachrichtigungen-titel' not in client.get(ziel).content.decode()
 
 
 def test_benachrichtigungen_zaehlen_und_nur_per_post_lesen(als, buerger, nachbarin):

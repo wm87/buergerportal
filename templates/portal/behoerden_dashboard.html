@@ -88,6 +88,8 @@
     </div>
     {% endif %}
 
+    {% if notifs %}{% include 'components/benachrichtigungen.html' with ungelesen=stats.ungelesen klasse='dashboard-meldungen' %}{% endif %}
+
     <div class="filter-bar dashboard-filter-bar">
         <form method="get" class="dashboard-filter-form"{% if demo %} data-demo-filter="20"{% endif %}>
             <label class="dashboard-filter-field dashboard-filter-search">
