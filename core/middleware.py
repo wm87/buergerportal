@@ -5,6 +5,7 @@ import re
 import uuid
 from collections.abc import Callable
 
+from django.core.exceptions import BadRequest
 from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
 
@@ -67,6 +68,22 @@ class RequestIdMiddleware:
             request_id_var.reset(token)
         response.headers['X-Request-ID'] = request_id
         return response
+
+
+class NullzeichenMiddleware:
+    """Weist Adressen mit Nullzeichen ab.
+
+    PostgreSQL kann sie nicht speichern oder vergleichen. Ohne diese Prüfung endete jede
+    Suche danach als Serverfehler.
+    """
+
+    def __init__(self, get_response: GetResponse) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        if '\0' in request.path or '%00' in request.META.get('QUERY_STRING', ''):
+            raise BadRequest('Die Adresse enthält ein Nullzeichen.')
+        return self.get_response(request)
 
 
 class PermissionsPolicyMiddleware:

@@ -1,6 +1,6 @@
 {% load humanize %}
 <section class="card akte-teil" id="diskussion" aria-labelledby="diskussion-titel">
-    <h2 id="diskussion-titel">Diskussion{% if kommentare %} <span>{{ kommentare|length }}</span>{% endif %}</h2>
+    <h2 id="diskussion-titel">Diskussion{% if kommentare.paginator.count %} <span>{{ kommentare.paginator.count }}</span>{% endif %}</h2>
     <div class="beitraege">
         {% for k in kommentare %}
         <article class="beitrag{% if k.ist_behoerden_kommentar %} beitrag-amt{% endif %}">
@@ -14,6 +14,7 @@
         <p class="beitrag-leer">Noch hat niemand etwas geschrieben.</p>
         {% endfor %}
     </div>
+    {% include 'components/seiten.html' with seite=kommentare anker='#diskussion' %}
     {% if kommentar_form %}
     <form class="comment-form" action="{% url 'portal:kommentieren' antrag.pk %}" method="post">
         {% csrf_token %}

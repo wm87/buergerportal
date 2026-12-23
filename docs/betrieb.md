@@ -13,7 +13,7 @@ Alle Werte kommen aus Umgebungsvariablen oder `.env`. Fett gedruckte sind in Pro
 | `DB_POOL_MAX`          | `6`                   | Verbindungen je Prozess; sollte über `WEB_THREADS` liegen              |
 | `CSRF_TRUSTED_ORIGINS` | leer                  | Zum Beispiel `https://portal.example.org`                              |
 | `HINTER_PROXY`         | `false`               | Wertet `X-Forwarded-Proto` und `X-Forwarded-For` aus                   |
-| `PROXY_ANZAHL`         | `1`                   | Zahl der Proxys vor der Anwendung                                      |
+| `PROXY_ANZAHL`         | `1`                   | Eigene Proxys, die einen Eintrag an `X-Forwarded-For` anhängen         |
 | `HTTPS_AKTIV`          | `true`                | HTTPS-Umleitung, sichere Cookies, HSTS; nur für lokale Probeläufe aus  |
 | `HSTS_SEKUNDEN`        | `31536000`            | Gültigkeit von HSTS                                                    |
 | `HSTS_SUBDOMAINS`      | `false`               | HSTS auch für alle Subdomains                                          |
@@ -42,7 +42,7 @@ Ein Probelauf ohne TLS ist mit `HTTPS_AKTIV=false` und `ALLOWED_HOSTS=localhost`
 
 ## Reverse Proxy
 
-Der Stack lauscht nur auf `127.0.0.1` und erwartet davor einen Proxy, der TLS beendet. Der Proxy muss die `X-Forwarded-*`-Header selbst setzen, sonst könnten Clients ihre Adresse fälschen und die Anmeldesperre umgehen. Beispiel für nginx mit `HINTER_PROXY=true`:
+Der Stack lauscht nur auf `127.0.0.1` und erwartet davor einen Proxy, der TLS beendet. Der Proxy muss die `X-Forwarded-*`-Header selbst setzen, sonst könnten Clients ihre Adresse fälschen und die Anmeldesperre umgehen. Bei mehreren Proxys hintereinander nennt `PROXY_ANZAHL` ihre Zahl; die Anwendung verwendet dann den Eintrag des äußersten. Beispiel für nginx mit `HINTER_PROXY=true`:
 
 ```nginx
 location / {

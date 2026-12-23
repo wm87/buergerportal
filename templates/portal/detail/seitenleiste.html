@@ -7,16 +7,17 @@
     </div>
     {% endif %}
 
-    {% if status_form %}
+    {% if vorgang_form %}
     <div class="card karte-verwaltung">
         <div class="card-header"><h2>Behörden-Aktionen</h2></div>
         <div class="card-body">
-            <details class="action-details"{% if status_form.errors %} open{% endif %}>
-                <summary>Status und Zuweisung</summary>
+            <details class="action-details"{% if vorgang_form.errors %} open{% endif %}>
+                <summary>Zuweisung und Frist</summary>
                 <form class="action-form" action="{% url 'portal:vorgang_aktualisieren' antrag.pk %}" method="post">
                     {% csrf_token %}
-                    {{ status_form.non_field_errors }}
-                    {% for feld in status_form %}{{ feld.as_field_group }}{% endfor %}
+                    {{ vorgang_form.non_field_errors }}
+                    {% for feld in vorgang_form.hidden_fields %}{{ feld }}{% endfor %}
+                    {% for feld in vorgang_form.visible_fields %}{{ feld.as_field_group }}{% endfor %}
                     <button class="btn btn-primary btn-sm" type="submit">Speichern</button>
                 </form>
             </details>
@@ -40,11 +41,11 @@
         {% if antrag.punkt %}
         <div class="akte-karte">
             <div class="kleine-karte" data-kleine-karte data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-symbole="{% static 'img/icons.svg' %}" data-symbol="{{ antrag.kategorie_icon }}" data-stand="{{ antrag.karten_stand }}" data-punkt="{{ antrag.laengengrad|unlocalize }} {{ antrag.breitengrad|unlocalize }}"></div>
-            <a href="{% url 'portal:karte' %}?fall={{ antrag.pk }}">{% include 'components/icon.html' with name='karte' %}Große Karte</a>
+            {% if antrag.oeffentlich %}<a href="{% url 'portal:karte' %}?fall={{ antrag.pk }}">{% include 'components/icon.html' with name='karte' %}Große Karte</a>{% endif %}
         </div>
         {% endif %}
         <div>
-            <h2 id="lage-titel">{{ antrag.standort|default:"Ohne festen Ort" }}</h2>
+            <h2 id="lage-titel">{% if antrag.standort %}{{ antrag.standort }}{% elif antrag.punkt %}Auf der Karte markiert{% else %}Ohne festen Ort{% endif %}</h2>
             {% if antrag.stadtbezirk %}<p>Stadtbezirk {{ antrag.stadtbezirk }}</p>{% endif %}
         </div>
     </section>

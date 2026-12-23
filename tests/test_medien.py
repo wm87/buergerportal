@@ -43,6 +43,18 @@ def test_erlaubte_formate_behalten_ihr_format(bilddatei, bildformat, endung):
     assert Image.open(sauber).format == bildformat
 
 
+def test_smartphone_foto_mit_mehreren_bildern():
+    """Pillow meldet solche JPEG-Dateien als eigenes Format MPO."""
+    puffer = BytesIO()
+    zweites = Image.new('RGB', (40, 30), 'white')
+    Image.new('RGB', (40, 30), 'steelblue').save(
+        puffer, 'MPO', save_all=True, append_images=[zweites]
+    )
+    sauber = bereinige_bild(SimpleUploadedFile('IMG_1.jpg', puffer.getvalue(), 'image/jpeg'))
+    assert sauber.name.endswith('.jpg')
+    assert Image.open(sauber).format == 'JPEG'
+
+
 def test_unzulaessige_uploads(bilddatei, settings):
     for upload in (bilddatei('GIF'), SimpleUploadedFile('x.jpg', b'<script>alert(1)</script>')):
         with pytest.raises(ValidationError, match='gültiges Bild'):
@@ -107,7 +119,8 @@ def test_foto_ersetzen_und_entfernen(als, buerger, mit_bild):
 def test_profilbild_nur_fuer_die_person_und_verwaltung(
     client, als, buerger, nachbarin, amt, bilddatei
 ):
-    daten = {'vorname': 'Max', 'nachname': 'Müller', 'profilbild': bilddatei('PNG')}
+    daten = {'vorname': 'Max', 'nachname': 'Müller', 'email': buerger.email}
+    daten['profilbild'] = bilddatei('PNG')
     als(buerger).post(reverse('profil'), daten)
     buerger.refresh_from_db()
     url = buerger.profilbild.url

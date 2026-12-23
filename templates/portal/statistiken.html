@@ -20,7 +20,7 @@
             <div class="dauer-text">
                 <h2 id="dauer-titel">Dauer bis zur Entscheidung</h2>
                 <p class="dauer-zahl"><strong>{{ dauer.median }}</strong> Tage</p>
-                <p>In dieser Zeit war die Hälfte aller Anliegen entschieden, gerechnet ab der Einreichung.</p>
+                <p>Die Hälfte aller Entscheidungen fiel innerhalb dieser Zeit, gerechnet ab der Einreichung.</p>
                 <p>Vorgesehen sind höchstens {{ plantage }} Tage. Das gelang bei <b>{{ dauer.im_plan|intcomma }} von {{ entschieden|intcomma }}</b> Entscheidungen ({{ dauer.im_plan_prozent }}&nbsp;%).</p>
             </div>
             <div class="dauer-bild">
@@ -183,7 +183,7 @@
     {% endif %}
 
     <section class="card tafel" aria-labelledby="tabelle-titel">
-        <h2 id="tabelle-titel">Alle Jahre im Vergleich</h2>
+        <h2 id="tabelle-titel">Die letzten {{ jahre|length }} Jahre im Vergleich</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Jahrestabelle, seitlich verschiebbar">
             <table class="zahlen">
                 <thead>

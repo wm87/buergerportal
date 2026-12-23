@@ -14,7 +14,7 @@
     <section class="card zahlenzeile" aria-label="Kennzahlen">
         <div class="zahl"><span>Eingereicht</span><b>{{ stats.total }}</b></div>
         <div class="zahl"><span>Davon noch offen</span><b>{{ stats.laufend }}</b></div>
-        <a href="{% url 'portal:antraege_liste' %}?status=beteiligung" class="zahl"><span>Laufende Abstimmungen</span><b>{{ abstimmungen_gesamt }}</b></a>
+        <a href="{% url 'portal:antraege_liste' %}?status=abstimmung" class="zahl"><span>Laufende Abstimmungen</span><b>{{ abstimmungen_gesamt }}</b></a>
         <a href="#benachrichtigungen-titel" class="zahl"><span>Neue Nachrichten</span><b>{{ stats.ungelesen }}</b></a>
     </section>
 
@@ -50,13 +50,13 @@
         {% include 'components/benachrichtigungen.html' with ungelesen=stats.ungelesen %}
 
         <section class="card">
-            <div class="card-header"><h2>Laufende Abstimmungen</h2><span class="badge badge-blue">Jetzt abstimmen</span></div>
+            <div class="card-header"><h2>Laufende Abstimmungen</h2>{% if abstimmungen %}<span class="badge badge-blue">Jetzt abstimmen</span>{% endif %}</div>
             <div class="vote-mini">
                 {% for a in abstimmungen %}
                 <a class="vote-mini-item" href="{% url 'portal:antrag_detail' a.pk %}">
                     <div class="vote-mini-title">{{ a.titel|truncatechars:55 }}</div>
                     <div class="vote-mini-bar" aria-hidden="true"><div class="vote-mini-fill" data-pct="{{ a.stimmenbild.dafuer_prozent }}"></div></div>
-                    <div class="vote-mini-pct">{{ a.stimmenbild.dafuer_prozent }}%<span class="sr-only"> Zustimmung</span></div>
+                    <div class="vote-mini-pct">{{ a.stimmenbild.dafuer_prozent }}&nbsp;%<span class="sr-only"> Zustimmung</span></div>
                 </a>
                 {% empty %}
                 <div class="empty-state empty-state-kompakt"><p>Keine laufenden Abstimmungen.</p></div>

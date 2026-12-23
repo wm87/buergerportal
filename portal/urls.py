@@ -27,6 +27,7 @@ urlpatterns = [
     path('antraege/<int:pk>/entscheidung/', vorgang.entscheiden, name='entscheiden'),
     path('antraege/<int:pk>/vorgang/', vorgang.vorgang_aktualisieren, name='vorgang_aktualisieren'),
     # Benachrichtigungen
+    path('nachrichten/', uebersichten.benachrichtigungen, name='benachrichtigungen'),
     path('notifs/gelesen/', uebersichten.notifs_gelesen, name='notifs_gelesen'),
     path('notifs/count/', uebersichten.notifs_count, name='notifs_count'),
 ]

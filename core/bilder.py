@@ -11,6 +11,8 @@ from django.template.defaultfilters import filesizeformat
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 ERLAUBTE_FORMATE = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
+# JPEG mit weiteren eingebetteten Bildern, wie es viele Smartphones speichern
+MEHRFACH_JPEG = 'MPO'
 
 
 def bereinige_bild(upload: UploadedFile) -> ContentFile[bytes]:
@@ -28,6 +30,8 @@ def bereinige_bild(upload: UploadedFile) -> ContentFile[bytes]:
         upload.seek(0)
         with Image.open(upload, formats=list(ERLAUBTE_FORMATE)) as original:
             bildformat = original.format or ''
+            if bildformat == MEHRFACH_JPEG:
+                bildformat = 'JPEG'
             if original.width * original.height > settings.UPLOAD_BILD_MAX_PIXEL:
                 raise ValidationError('Die Auflösung des Bildes ist zu hoch.', code='zu_gross')
             bild = ImageOps.exif_transpose(original)

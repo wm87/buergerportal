@@ -30,7 +30,10 @@ def test_verwaltungsaktionen_ohne_freigabe_verboten(request, als, antrag, name, 
 def test_aktionen_erfordern_anmeldung_und_post(client, als, amt, antrag, name):
     ziel = pfad(name, antrag)
     assert client.post(ziel).url == f'{reverse("login")}?next={ziel}'
-    assert als(amt).get(ziel).status_code == 405
+    # Die Anmeldung ruft die Adresse danach mit GET auf; sie führt zurück zum Anliegen.
+    antwort = als(amt).get(ziel, follow=True)
+    assert antwort.redirect_chain == [(pfad('antrag_detail', antrag), 302)]
+    assert 'noch einmal ab' in antwort.content.decode()
 
 
 @pytest.mark.parametrize(
@@ -59,7 +62,9 @@ def test_entzogene_freigabe_wirkt_in_laufender_sitzung(als, amt):
 
 def test_verwaltungsformulare_nur_fuer_verwaltung_sichtbar(client, als, amt, buerger, antrag):
     ziel = pfad('antrag_detail', antrag)
-    assert 'Behörden-Aktionen' in als(amt).get(ziel).content.decode()
+    seite = als(amt).get(ziel).content.decode()
+    assert 'Behörden-Aktionen' in seite
+    assert 'for="id_stand"' not in seite, 'Verstecktes Feld trägt eine Beschriftung'
     for ohne_recht in (client, als(buerger)):
         assert 'Behörden-Aktionen' not in ohne_recht.get(ziel).content.decode()
 

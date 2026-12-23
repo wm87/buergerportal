@@ -166,6 +166,12 @@ def test_offene_anliegen_je_station_und_verspaetung(antrag_neu, entschieden):
     }
 
 
+def test_vertagung_ist_noch_keine_entscheidung(client, entschieden):
+    entschieden('vertagt', status=Antrag.Status.ENTSCHEIDUNG)
+    assert statistik.bericht(HEUTE)['entschieden'] == 0
+    assert 'Vertagt' not in client.get(reverse('portal:statistik_csv')).content.decode()
+
+
 def test_votum_vergleicht_mehrheit_und_entscheidung(entschieden, stimme_ab):
     stimme_ab(entschieden('genehmigt'), dafuer=2, dagegen=1)
     stimme_ab(entschieden('abgelehnt'), dafuer=2, enthalten=3)

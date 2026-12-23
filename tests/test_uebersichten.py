@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 from html import unescape
 from urllib.parse import parse_qs
 
@@ -74,7 +74,7 @@ def test_startseite_zeigt_laufende_vorgaenge_mit_ort(client, antrag_neu, amt, na
 
 def test_startseite_nennt_mittlere_dauer_bis_zur_entscheidung(client, antrag_neu, amt):
     for tage, oeffentlich in ((10, True), (20, True), (90, False)):
-        antrag = antrag_neu(oeffentlich=oeffentlich)
+        antrag = antrag_neu(oeffentlich=oeffentlich, status='abgeschlossen')
         beginn = timezone.now() - timedelta(days=tage)
         Antrag.objects.filter(pk=antrag.pk).update(erstellt_am=beginn)
         Entscheidung.objects.create(
@@ -116,12 +116,15 @@ def test_zaehler_vervielfachen_sich_nicht(client, antrag, buerger, nachbarin, am
         ({'kat': 'umwelt'}, ['Spielplatz']),
         ({'status': 'vorpruefung'}, ['Laterne']),
         ({'kat': 'umwelt', 'status': 'vorpruefung'}, []),
+        ({'status': 'abstimmung'}, ['Spielplatz']),
         ({'page': '999'}, ['Laterne', 'Spielplatz']),
     ],
 )
 def test_liste_filtern(client, antrag_neu, anfrage, erwartet):
-    antrag_neu(titel='Laterne', standort='Parkweg 3', status='vorpruefung')
-    antrag_neu(titel='Spielplatz', kategorie='umwelt')
+    gestern = timezone.localdate() - timedelta(days=1)
+    abgelaufen = {'abstimmung_aktiv': True, 'abstimmung_ende': gestern}
+    antrag_neu(titel='Laterne', standort='Parkweg 3', status='vorpruefung', **abgelaufen)
+    antrag_neu(titel='Spielplatz', kategorie='umwelt', abstimmung_aktiv=True)
     treffer = client.get(reverse(LISTE), anfrage).context['antraege']
     assert sorted(a.titel for a in treffer) == erwartet
 
@@ -166,12 +169,28 @@ def test_blaettern_behaelt_filter(als, amt, antrag_neu):
         assert f'<option value="{option}" selected>' in seite
 
 
-def test_ueberfaellige_schritte_mit_datum(als, amt, antrag):
+def test_datum_gilt_in_ortszeit(client, antrag_neu):
+    """Kurz nach Mitternacht ist in der Datenbank (UTC) noch der Vortag."""
+    antrag = antrag_neu(breitengrad=51.3265, laengengrad=12.3330)
+    neujahr = datetime(2026, 1, 1, 0, 30, tzinfo=timezone.get_default_timezone())
+    Antrag.objects.filter(pk=antrag.pk).update(erstellt_am=neujahr)
+    assert startseitendaten(client)['requests'][0]['createdAt'] == '01.01.2026'
+    punkt = client.get(reverse('portal:kartendaten')).json()['anliegen'][0]
+    assert (punkt['datum'], punkt['jahr']) == ('1. Januar 2026', 2026)
+
+
+def test_ueberfaellige_schritte_mit_datum(als, amt, antrag_neu):
+    antrag = antrag_neu(zugewiesen_an=amt)
+    antrag_neu(titel='Pünktlich')
     frist = timezone.localdate() - timedelta(days=5)
     antrag.workflow_schritte.filter(schritt_nr=2).update(deadline=frist)
     response = als(amt).get(reverse(BEHOERDE))
     assert response.context['stats']['overdue'] == 1
-    assert f'Frist {frist:%d.%m.%Y}' in response.content.decode()
+    seite = response.content.decode()
+    assert f'Frist {frist:%d.%m.%Y}' in seite
+    assert f'Zuständig: {amt.display_name}' in seite
+    gefiltert = als(amt).get(reverse(BEHOERDE), {'frist': 'ueberschritten'})
+    assert list(gefiltert.context['antraege']) == [antrag]
 
 
 def test_persoenliche_uebersicht_zaehlt_alle_ungelesenen(als, buerger, antrag_neu):
@@ -198,7 +217,7 @@ def test_verwaltung_liest_eigene_benachrichtigungen_in_der_uebersicht(als, amt, 
     )
     seite = client.get(ziel).content.decode()
     assert seite.count('class="notif-item"') == 5
-    assert '5 von 7 ungelesenen angezeigt' in seite
+    assert 'Alle Nachrichten (7 ungelesen)' in seite
     assert f'{antrag.titel} →' in seite
     assert 'Für Max' not in seite
 
@@ -211,11 +230,30 @@ def test_benachrichtigungen_zaehlen_und_nur_per_post_lesen(als, buerger, nachbar
         Benachrichtigung.objects.create(empfaenger=person, typ='status', text='x')
     client = als(buerger)
     anzahl, gelesen = reverse('portal:notifs_count'), reverse('portal:notifs_gelesen')
-    assert client.get(gelesen).status_code == 405
+    client.get(gelesen)
     assert client.get(anzahl).json() == {'count': 2}
-    assert client.post(gelesen).json() == {'ok': True}
+    assert client.post(gelesen).url == reverse('portal:dashboard')
     assert client.get(anzahl).json() == {'count': 0}
     assert Benachrichtigung.objects.filter(gelesen=False).get().empfaenger == nachbarin
+
+
+def test_alle_nachrichten_bleiben_nachlesbar(als, buerger, nachbarin, antrag, settings):
+    settings.NACHRICHTEN_JE_SEITE = 3
+    Benachrichtigung.objects.create(empfaenger=nachbarin, typ='status', text='Für Anna')
+    for nummer in range(4):
+        Benachrichtigung.objects.create(
+            empfaenger=buerger, typ='status', text=f'Meldung {nummer}', antrag=antrag
+        )
+    client, ziel = als(buerger), reverse('portal:benachrichtigungen')
+    assert '4 ungelesen' in client.get(ziel).content.decode()
+    assert client.post(reverse('portal:notifs_gelesen'), {'von': 'liste'}).url == ziel
+    seiten = [client.get(ziel, {'page': nr}).content.decode() for nr in (1, 2)]
+    assert [re.findall(r'Meldung \d', seite) for seite in seiten] == [
+        ['Meldung 3', 'Meldung 2', 'Meldung 1'],
+        ['Meldung 0'],
+    ]
+    assert 'Alles gelesen' in seiten[0]
+    assert 'Für Anna' not in ''.join(seiten)
 
 
 def test_alle_eigenen_anliegen_sind_erreichbar(als, buerger, nachbarin, antrag_neu, settings):

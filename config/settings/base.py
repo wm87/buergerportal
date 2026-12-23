@@ -35,6 +35,7 @@ MIDDLEWARE = [
     # Muss vor Host-Prüfung und HTTPS-Umleitung stehen, damit Orchestratoren prüfen können.
     'core.middleware.HealthCheckMiddleware',
     'core.middleware.RequestIdMiddleware',
+    'core.middleware.NullzeichenMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.csp.ContentSecurityPolicyMiddleware',
@@ -106,6 +107,9 @@ LOGOUT_REDIRECT_URL = 'home'
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_CLIENT_IP_CALLABLE = 'core.netz.besucheradresse'
+# Reverse Proxys, deren X-Forwarded-For-Einträge glaubwürdig sind
+PROXY_ANZAHL = 0
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_CALLABLE = 'accounts.views.anmeldung_gesperrt'
 AXES_VERBOSE = False
@@ -161,6 +165,8 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 ANLIEGEN_JE_SEITE = 12
 VORGAENGE_JE_SEITE = 20
 EIGENE_JE_SEITE = 8
+KOMMENTARE_JE_SEITE = 50
+NACHRICHTEN_JE_SEITE = 25
 
 # Demo-Konten haben öffentlich bekannte Passwörter und sind nur lokal zulässig.
 DEMO_DATEN_ERLAUBT = False

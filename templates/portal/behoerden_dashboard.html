@@ -12,7 +12,7 @@
 
     {% url 'portal:behoerden_dashboard' as url_liste %}
     <section class="card zahlenzeile" aria-label="Kennzahlen der Vorgangsverwaltung">
-        <div class="zahl{% if stats.overdue %} zahl-warnung{% endif %}"><span>Frist überschritten</span><b>{{ stats.overdue }}</b></div>
+        <a href="{{ url_liste }}?frist=ueberschritten" class="zahl{% if stats.overdue %} zahl-warnung{% endif %}"><span>Frist überschritten</span><b>{{ stats.overdue }}</b></a>
         <a href="{{ url_liste }}?assigned=me" class="zahl"><span>Mir zugewiesen</span><b>{{ stats.mir_zugewiesen }}</b></a>
         <a href="{{ url_liste }}?status=eingereicht" class="zahl"><span>Neu eingegangen</span><b>{{ stats.neu }}</b></a>
         <a href="{{ url_liste }}?status=in_bearbeitung" class="zahl"><span>In Bearbeitung</span><b>{{ stats.in_bearbeitung }}</b></a>
@@ -31,7 +31,7 @@
                     <p>Diese Fristen benötigen Ihre Aufmerksamkeit.</p>
                 </div>
             </div>
-            {% if stats.overdue > overdue|length %}<span class="badge badge-red">{{ overdue|length }} von {{ stats.overdue }}</span>{% endif %}
+            {% if stats.overdue > overdue|length %}<a class="card-link" href="{{ url_liste }}?frist=ueberschritten">Alle {{ stats.overdue }} anzeigen →</a>{% endif %}
         </div>
         <div class="dashboard-alert-list">
         {% for s in overdue %}
@@ -41,7 +41,7 @@
                 <div class="overdue-title"><a href="{% url 'portal:antrag_detail' s.antrag.pk %}">{{ s.bezeichnung }}</a></div>
                 <div class="overdue-sub">
                     {{ s.antrag.titel|truncatechars:65 }}
-                    {% if s.bearbeiter %} · Zuständig: {{ s.bearbeiter.display_name }}{% else %} · Noch nicht zugewiesen{% endif %}
+                    {% if s.antrag.zugewiesen_an %} · Zuständig: {{ s.antrag.zugewiesen_an.display_name }}{% else %} · Noch nicht zugewiesen{% endif %}
                 </div>
             </div>
             <div class="overdue-meta">
@@ -78,7 +78,7 @@
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Status</span>
-                <select class="input" name="status" data-autosubmit>
+                <select class="input" name="status">
                 <option value="">Alle Status</option>
                 {% for v,l in status_choices %}
                 <option value="{{ v }}"{% if status_f == v %} selected{% endif %}>{{ l }}</option>
@@ -87,7 +87,7 @@
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Kategorie</span>
-                <select class="input" name="kat" data-autosubmit>
+                <select class="input" name="kat">
                 <option value="">Alle Kategorien</option>
                 {% for v,l in kategorie_choices %}
                 <option value="{{ v }}"{% if kat_f == v %} selected{% endif %}>{{ l }}</option>
@@ -96,7 +96,7 @@
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Priorität</span>
-                <select class="input" name="prio" data-autosubmit>
+                <select class="input" name="prio">
                 <option value="">Alle Prioritäten</option>
                 {% for v,l in prioritaet_choices %}
                 <option value="{{ v }}"{% if prio_f == v %} selected{% endif %}>{{ l }}</option>
@@ -105,15 +105,22 @@
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Zuständigkeit</span>
-                <select class="input" name="assigned" data-autosubmit>
+                <select class="input" name="assigned">
                     <option value="">Alle Vorgänge</option>
                     <option value="me" {% if assigned_f == 'me' %}selected{% endif %}>Mir zugewiesen</option>
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Frist</span>
+                <select class="input" name="frist">
+                    <option value="">Alle Fristen</option>
+                    <option value="ueberschritten"{% if frist_f == 'ueberschritten' %} selected{% endif %}>Überschritten</option>
                 </select>
             </label>
             <div class="dashboard-filter-actions">
                 <button class="btn btn-primary btn-sm" type="submit">Filtern</button>
                 {% if demo %}<button class="btn btn-ghost btn-sm" type="reset">Zurücksetzen</button>{% endif %}
-                {% if status_f or kat_f or prio_f or assigned_f or q %}
+                {% if status_f or kat_f or prio_f or assigned_f or frist_f or q %}
                 <a class="btn btn-ghost btn-sm" href="{% url 'portal:behoerden_dashboard' %}">Zurücksetzen</a>
                 {% endif %}
             </div>
@@ -123,7 +130,7 @@
     <section class="card arbeitsliste" aria-labelledby="arbeitsliste-titel">
         <div class="card-header">
             <h2 id="arbeitsliste-titel">Alle Anliegen</h2>
-            <span class="text-muted text-sm"><span data-demo-anzahl>{{ antraege.paginator.count }}</span> Einträge</span>
+            <span class="text-muted text-sm"><span data-demo-anzahl>{{ antraege.paginator.count }}</span> {{ antraege.paginator.count|pluralize:"Eintrag,Einträge" }}</span>
         </div>
         <div class="dashboard-table-scroll">
             <table class="data-table">
@@ -140,7 +147,7 @@
                 </thead>
                 <tbody data-demo-liste>
                 {% for a in antraege %}
-                <tr{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-prio="{{ a.prioritaet }}" data-assigned="{% if a.zugewiesen_an == user %}me{% endif %}" data-q="{{ a.aktenzeichen }} {{ a.titel }}"{% endif %}>
+                <tr{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-prio="{{ a.prioritaet }}" data-assigned="{% if a.zugewiesen_an == user %}me{% endif %}" data-frist="{% if a.ueberfaellig %}ueberschritten{% endif %}" data-q="{{ a.aktenzeichen }} {{ a.titel }}"{% endif %}>
                     <td class="col-title">
                         <a href="{% url 'portal:antrag_detail' a.pk %}">{{ a.titel|truncatechars:70 }}</a>
                         <div class="col-sub">{{ a.aktenzeichen }}{% if a.stadtbezirk %}, {{ a.stadtbezirk }}{% endif %}</div>
@@ -149,7 +156,7 @@
                     <td><span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span></td>
                     <td><span class="prio prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span></td>
                     <td>{% include 'components/fortschritt.html' with antrag=a %}</td>
-                    <td class="col-frist">{{ a.gesamtdeadline|date:"d.m.Y"|default:"–" }}</td>
+                    <td class="col-frist">{{ a.gesamtdeadline|date:"d.m.Y"|default:"–" }}{% if a.ueberfaellig %}<div class="col-sub col-warnung">Schritt überfällig</div>{% endif %}</td>
                     <td>{{ a.zugewiesen_an.display_name|default:"–" }}</td>
                 </tr>
                 {% empty %}

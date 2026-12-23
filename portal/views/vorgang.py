@@ -2,23 +2,27 @@
 
 from typing import Any
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_POST
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 
 from portal import abfragen, services
 from portal.forms import (
     AntragForm,
-    AntragStatusForm,
     EntscheidungForm,
     KommentarForm,
+    VorgangForm,
     WorkflowSchrittForm,
 )
 from portal.models import Abstimmung, Antrag, WorkflowSchritt
+from portal.workflow import SCHRITT_ENTSCHEIDUNG
 
-from .zugriff import konto, nur_verwaltung, sichtbarer_antrag
+from .zugriff import fallaktion, konto, nur_verwaltung, sichtbarer_antrag
 
 
 def detailseite(request: HttpRequest, antrag: Antrag, **formulare: Any) -> HttpResponse:
@@ -26,12 +30,17 @@ def detailseite(request: HttpRequest, antrag: Antrag, **formulare: Any) -> HttpR
     user = request.user
     schritte = list(antrag.workflow_schritte.select_related('bearbeiter'))
     aktiv = WorkflowSchritt.Status.AKTIV
+    kommentare = antrag.kommentare.filter(oeffentlich=True).select_related('autor')
+    entscheidung = getattr(antrag, 'entscheidung', None)
     kontext: dict[str, Any] = {
         'antrag': antrag,
-        'kommentare': antrag.kommentare.filter(oeffentlich=True).select_related('autor'),
+        'kommentare': Paginator(kommentare, settings.KOMMENTARE_JE_SEITE).get_page(
+            request.GET.get('page')
+        ),
         'workflow_schritte': schritte,
+        'schritt_entscheidung': SCHRITT_ENTSCHEIDUNG,
         'aktiver_schritt': next((s for s in schritte if s.status == aktiv), None),
-        'entscheidung': getattr(antrag, 'entscheidung', None),
+        'entscheidung': entscheidung,
         'user_stimme': None,
         'in_der_naehe': abfragen.in_der_naehe(antrag),
     }
@@ -44,8 +53,8 @@ def detailseite(request: HttpRequest, antrag: Antrag, **formulare: Any) -> HttpR
         )
         if user.kann_verwalten:
             kontext['schritt_form'] = WorkflowSchrittForm()
-            kontext['status_form'] = AntragStatusForm(instance=antrag)
-            if kontext['entscheidung'] is None:
+            kontext['vorgang_form'] = VorgangForm(antrag=antrag)
+            if antrag.status in Antrag.OFFEN:
                 kontext['entscheidung_form'] = EntscheidungForm()
     kontext |= formulare
     status = 422 if formulare else 200
@@ -68,20 +77,22 @@ def antrag_erstellen(request: HttpRequest) -> HttpResponse:
 def antrag_bearbeiten(request: HttpRequest, pk: int) -> HttpResponse:
     antrag = get_object_or_404(Antrag, pk=pk, ersteller=konto(request))
     if not antrag.bearbeitbar:
-        messages.error(
-            request, 'Die Prüfung hat bereits begonnen. Das Anliegen ist nicht mehr änderbar.'
-        )
+        messages.error(request, services.NICHT_MEHR_AENDERBAR)
         return redirect('portal:antrag_detail', pk=pk)
     form = AntragForm(request.POST or None, request.FILES or None, instance=antrag)
     if form.is_valid():
-        form.save()
-        messages.success(request, 'Ihre Änderungen wurden gespeichert.')
+        try:
+            services.aendere_anliegen(form.save(commit=False), list(form.fields))
+        except services.VorgangsFehler as fehler:
+            messages.error(request, str(fehler))
+        else:
+            messages.success(request, 'Ihre Änderungen wurden gespeichert.')
         return redirect('portal:antrag_detail', pk=pk)
     return render(request, 'portal/antrag_formular.html', {'form': form, 'antrag': antrag})
 
 
 @login_required
-@require_POST
+@fallaktion
 def kommentieren(request: HttpRequest, pk: int) -> HttpResponse:
     antrag = sichtbarer_antrag(request, pk)
     form = KommentarForm(request.POST)
@@ -89,11 +100,14 @@ def kommentieren(request: HttpRequest, pk: int) -> HttpResponse:
         return detailseite(request, antrag, kommentar_form=form)
     services.kommentiere(antrag, konto(request), form.cleaned_data['text'])
     messages.success(request, 'Kommentar hinzugefügt.')
-    return redirect('portal:antrag_detail', pk=pk)
+    kommentare = antrag.kommentare.filter(oeffentlich=True)
+    letzte = Paginator(kommentare, settings.KOMMENTARE_JE_SEITE).num_pages
+    ziel = reverse('portal:antrag_detail', args=[pk])
+    return redirect(f'{ziel}?page={letzte}#diskussion' if letzte > 1 else ziel)
 
 
 @login_required
-@require_POST
+@fallaktion
 def abstimmen(request: HttpRequest, pk: int) -> HttpResponse:
     antrag = sichtbarer_antrag(request, pk)
     try:
@@ -106,7 +120,7 @@ def abstimmen(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 @nur_verwaltung
-@require_POST
+@fallaktion
 def schritt_abschliessen(request: HttpRequest, pk: int, schritt_pk: int) -> HttpResponse:
     antrag = sichtbarer_antrag(request, pk)
     schritt = get_object_or_404(WorkflowSchritt, pk=schritt_pk, antrag=antrag)
@@ -123,7 +137,7 @@ def schritt_abschliessen(request: HttpRequest, pk: int, schritt_pk: int) -> Http
 
 
 @nur_verwaltung
-@require_POST
+@fallaktion
 def entscheiden(request: HttpRequest, pk: int) -> HttpResponse:
     antrag = sichtbarer_antrag(request, pk)
     form = EntscheidungForm(request.POST)
@@ -139,12 +153,17 @@ def entscheiden(request: HttpRequest, pk: int) -> HttpResponse:
 
 
 @nur_verwaltung
-@require_POST
+@fallaktion
 def vorgang_aktualisieren(request: HttpRequest, pk: int) -> HttpResponse:
-    form = AntragStatusForm(request.POST, instance=sichtbarer_antrag(request, pk))
+    antrag = sichtbarer_antrag(request, pk)
+    form = VorgangForm(request.POST, antrag=antrag)
     if not form.is_valid():
-        # Frisch laden, damit ungültige Eingaben nicht als aktueller Stand erscheinen.
-        return detailseite(request, sichtbarer_antrag(request, pk), status_form=form)
-    services.aktualisiere_vorgang(form.save(commit=False), konto(request))
-    messages.success(request, 'Vorgang aktualisiert.')
+        return detailseite(request, antrag, vorgang_form=form)
+    angaben = services.Vorgangsangaben(**form.cleaned_data)
+    try:
+        services.aktualisiere_vorgang(antrag, konto(request), angaben)
+    except services.VorgangsFehler as fehler:
+        messages.error(request, str(fehler))
+    else:
+        messages.success(request, 'Vorgang aktualisiert.')
     return redirect('portal:antrag_detail', pk=pk)

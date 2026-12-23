@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -19,6 +20,21 @@ from .forms import (
 from .models import CustomUser
 
 _MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
+
+
+def _speichere(form: Any) -> CustomUser | None:
+    """Speichert ein geprüftes Kontoformular.
+
+    Belegt eine gleichzeitige Anfrage Name oder E-Mail zuerst, ist das Ergebnis leer und das
+    Formular trägt den passenden Eingabefehler.
+    """
+    try:
+        with transaction.atomic():
+            konto: CustomUser = form.save()
+    except IntegrityError:
+        form.full_clean()
+        return None
+    return konto
 
 
 class AnmeldenView(LoginView):
@@ -62,8 +78,7 @@ def buerger_registrieren(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect('portal:dashboard')
     form = BuergerRegistrierungForm(request.POST or None)
-    if form.is_valid():
-        user = form.save()
+    if form.is_valid() and (user := _speichere(form)):
         login(request, user, backend=_MODEL_BACKEND)
         messages.success(request, f'Willkommen, {user.vorname}! Ihr Konto wurde erstellt.')
         return redirect('portal:dashboard')
@@ -76,8 +91,7 @@ def amtstraeger_registrieren(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect('portal:dashboard')
     form = AmtstraegerRegistrierungForm(request.POST or None)
-    if form.is_valid():
-        form.save()
+    if form.is_valid() and _speichere(form):
         messages.success(
             request, 'Registrierung erfolgreich. Ihr Konto wird nach Prüfung freigeschaltet.'
         )
@@ -91,8 +105,7 @@ def profil(request: HttpRequest) -> HttpResponse:
     # Eigene Instanz: Ungültige Eingaben dürfen request.user und damit die Navigation nicht ändern.
     konto = get_object_or_404(CustomUser, username=request.user.get_username())
     form = ProfilForm(request.POST or None, request.FILES or None, instance=konto)
-    if form.is_valid():
-        form.save()
+    if form.is_valid() and _speichere(form):
         messages.success(request, 'Profil gespeichert.')
         return redirect(reverse('profil'))
     return render(request, 'accounts/profil.html', {'form': form})

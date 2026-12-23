@@ -1,0 +1,9 @@
+{% load humanize %}
+<div class="notif-item">
+    <div class="notif-dot{% if n.gelesen %} read{% endif %}" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text">{% if not n.gelesen %}<span class="sr-only">Neu: </span>{% endif %}{{ n.text }}</div>
+        {% if n.antrag %}<a class="notif-link" href="{% url 'portal:antrag_detail' n.antrag_id %}">{{ n.antrag.titel|truncatechars:60 }} →</a>{% endif %}
+    </div>
+    <div class="notif-time">{{ n.erstellt_am|naturalday }}</div>
+</div>

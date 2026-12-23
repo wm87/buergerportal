@@ -5,10 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_http_methods, require_safe
 
 from portal import abfragen
-from portal.models import Antrag
+from portal.models import Antrag, Benachrichtigung
 
 from .zugriff import konto, nur_verwaltung
 
@@ -47,6 +47,7 @@ def behoerden_dashboard(request: HttpRequest) -> HttpResponse:
         'kat_f': request.GET.get('kat', ''),
         'prio_f': request.GET.get('prio', ''),
         'assigned_f': request.GET.get('assigned', ''),
+        'frist_f': request.GET.get('frist', ''),
         'q': request.GET.get('q', '').strip(),
     }
     antraege = abfragen.filtere(
@@ -58,14 +59,17 @@ def behoerden_dashboard(request: HttpRequest) -> HttpResponse:
     ).order_by('-erstellt_am')
     if filter_werte['assigned_f'] == 'me':
         antraege = antraege.filter(zugewiesen_an=user)
+    if filter_werte['frist_f'] == 'ueberschritten':
+        antraege = antraege.filter(abfragen.frist_ueberschritten())
     return render(
         request,
         'portal/behoerden_dashboard.html',
         {
             **filter_werte,
-            'antraege': Paginator(antraege, settings.VORGAENGE_JE_SEITE).get_page(
-                request.GET.get('page')
-            ),
+            'antraege': Paginator(
+                antraege.annotate(ueberfaellig=abfragen.frist_ueberschritten()),
+                settings.VORGAENGE_JE_SEITE,
+            ).get_page(request.GET.get('page')),
             'stats': abfragen.kennzahlen_verwaltung(user),
             'overdue': abfragen.ueberfaellige_schritte()[:10],
             'notifs': abfragen.ungelesene(user).select_related('antrag')[:5],
@@ -77,10 +81,23 @@ def behoerden_dashboard(request: HttpRequest) -> HttpResponse:
 
 
 @login_required
-@require_POST
-def notifs_gelesen(request: HttpRequest) -> JsonResponse:
-    abfragen.ungelesene(konto(request)).update(gelesen=True)
-    return JsonResponse({'ok': True})
+@require_safe
+def benachrichtigungen(request: HttpRequest) -> HttpResponse:
+    """Alle Nachrichten, auch die gelesenen."""
+    user = konto(request)
+    alle = Benachrichtigung.objects.filter(empfaenger=user).select_related('antrag')
+    seite = Paginator(alle, settings.NACHRICHTEN_JE_SEITE).get_page(request.GET.get('page'))
+    kontext = {'nachrichten': seite, 'ungelesen': abfragen.ungelesene(user).count()}
+    return render(request, 'portal/benachrichtigungen.html', kontext)
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def notifs_gelesen(request: HttpRequest) -> HttpResponse:
+    if request.method == 'POST':
+        abfragen.ungelesene(konto(request)).update(gelesen=True)
+    ziel = 'benachrichtigungen' if request.POST.get('von') == 'liste' else 'dashboard'
+    return redirect(f'portal:{ziel}')
 
 
 @login_required

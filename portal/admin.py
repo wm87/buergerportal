@@ -1,6 +1,16 @@
+from typing import Any
+
 from django.contrib import admin
+from django.http import HttpRequest
 
 from .models import Abstimmung, Antrag, Benachrichtigung, Entscheidung, Kommentar, WorkflowSchritt
+
+
+class NurKorrektur(admin.ModelAdmin):
+    """Neue Einträge entstehen nur im Portal, dort gelten die Regeln des Ablaufs."""
+
+    def has_add_permission(self, _request: HttpRequest, *_args: Any) -> bool:
+        return False
 
 
 class WorkflowSchrittInline(admin.TabularInline):
@@ -29,7 +39,7 @@ class WorkflowSchrittInline(admin.TabularInline):
 
 
 @admin.register(Antrag)
-class AntragAdmin(admin.ModelAdmin):
+class AntragAdmin(NurKorrektur):
     list_display = [
         'aktenzeichen',
         'titel',
@@ -43,20 +53,30 @@ class AntragAdmin(admin.ModelAdmin):
     list_filter = ['kategorie', 'status', 'stadtbezirk', 'prioritaet', 'oeffentlich']
     list_select_related = ['ersteller']
     search_fields = ['titel', 'aktenzeichen', 'beschreibung']
-    list_editable = ['status', 'prioritaet']
+    list_editable = ['prioritaet']
     autocomplete_fields = ['ersteller', 'zugewiesen_an']
-    readonly_fields = ['aktenzeichen', 'erstellt_am', 'aktualisiert_am', 'fortschritt_prozent']
+    readonly_fields = [
+        'aktenzeichen',
+        'status',
+        'abstimmung_aktiv',
+        'abstimmung_ende',
+        'gesamtdeadline',
+        'erstellt_am',
+        'aktualisiert_am',
+        'fortschritt_prozent',
+    ]
     inlines = [WorkflowSchrittInline]
     date_hierarchy = 'erstellt_am'
 
 
 @admin.register(WorkflowSchritt)
-class WorkflowSchrittAdmin(admin.ModelAdmin):
+class WorkflowSchrittAdmin(NurKorrektur):
     list_display = ['antrag', 'schritt_nr', 'bezeichnung', 'status', 'bearbeiter', 'deadline']
     list_filter = ['status']
     list_select_related = ['antrag', 'bearbeiter']
     search_fields = ['antrag__aktenzeichen', 'bezeichnung']
-    autocomplete_fields = ['antrag', 'bearbeiter']
+    readonly_fields = ['antrag', 'schritt_nr', 'status', 'abgeschlossen_am']
+    autocomplete_fields = ['bearbeiter']
 
 
 @admin.register(Kommentar)
@@ -69,19 +89,19 @@ class KommentarAdmin(admin.ModelAdmin):
 
 
 @admin.register(Abstimmung)
-class AbstimmungAdmin(admin.ModelAdmin):
+class AbstimmungAdmin(NurKorrektur):
     list_display = ['buerger', 'antrag', 'stimme', 'erstellt_am']
     list_filter = ['stimme']
     list_select_related = ['antrag', 'buerger']
-    autocomplete_fields = ['antrag', 'buerger']
+    readonly_fields = ['antrag', 'buerger', 'stimme']
 
 
 @admin.register(Entscheidung)
-class EntscheidungAdmin(admin.ModelAdmin):
+class EntscheidungAdmin(NurKorrektur):
     list_display = ['antrag', 'amtstraeger', 'ergebnis', 'erstellt_am']
     list_filter = ['ergebnis']
     list_select_related = ['antrag', 'amtstraeger']
-    autocomplete_fields = ['antrag', 'amtstraeger']
+    readonly_fields = ['antrag', 'amtstraeger', 'ergebnis']
 
 
 @admin.register(Benachrichtigung)

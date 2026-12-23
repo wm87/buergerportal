@@ -89,10 +89,10 @@ class AntragQuerySet(models.QuerySet['Antrag']):
         return self.filter(breitengrad__isnull=False, laengengrad__isnull=False)
 
     def mit_fortschritt(self) -> Self:
-        fertig = WorkflowSchritt.Status.ABGESCHLOSSEN
+        fertig = WorkflowSchritt.objects.filter(status__in=WorkflowSchritt.ERLEDIGT)
         return self.annotate(
             schritte_gesamt=_anzahl(WorkflowSchritt.objects.all()),
-            schritte_fertig=_anzahl(WorkflowSchritt.objects.filter(status=fertig)),
+            schritte_fertig=_anzahl(fertig),
         )
 
 
@@ -279,7 +279,7 @@ class Antrag(models.Model):
         if gesamt is None or fertig is None:
             status = [s.status for s in self.workflow_schritte.all()]
             gesamt = len(status)
-            fertig = status.count(WorkflowSchritt.Status.ABGESCHLOSSEN)
+            fertig = sum(s in WorkflowSchritt.ERLEDIGT for s in status)
         return round(fertig / gesamt * 100) if gesamt else 0
 
     @property
@@ -304,14 +304,13 @@ class WorkflowSchritt(models.Model):
         AUSSTEHEND = 'ausstehend', 'Ausstehend'
         AKTIV = 'aktiv', 'Aktiv'
         ABGESCHLOSSEN = 'abgeschlossen', 'Abgeschlossen'
-        UEBERFAELLIG = 'ueberfaellig', 'Überfällig'
         UEBERSPRUNGEN = 'uebersprungen', 'Übersprungen'
 
+    ERLEDIGT = (Status.ABGESCHLOSSEN, Status.UEBERSPRUNGEN)
     STATUS_CSS = {
         Status.AUSSTEHEND: 'step-pending',
         Status.AKTIV: 'step-active',
         Status.ABGESCHLOSSEN: 'step-done',
-        Status.UEBERFAELLIG: 'step-overdue',
         Status.UEBERSPRUNGEN: 'step-skipped',
     }
     BALD_FAELLIG_TAGE = 3

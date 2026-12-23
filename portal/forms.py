@@ -1,9 +1,11 @@
+from datetime import date
 from typing import Any
 
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import MinLengthValidator
 from django.db.models import QuerySet
+from django.utils import timezone
 
 from accounts.models import CustomUser
 from core.bilder import bereinige_bild
@@ -126,7 +128,10 @@ class WorkflowSchrittForm(GestaltungMixin, forms.Form):
         help_text='Leer lassen, um die bisherige Frist zu behalten',
     )
     notiz = forms.CharField(
-        label='Abschlussnotiz', required=False, widget=forms.Textarea({'rows': 2})
+        label='Abschlussnotiz',
+        required=False,
+        widget=forms.Textarea({'rows': 2}),
+        help_text='Bei öffentlichen Anliegen für alle sichtbar',
     )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -134,17 +139,37 @@ class WorkflowSchrittForm(GestaltungMixin, forms.Form):
         self.fields['bearbeiter'].queryset = _verwaltungskonten()  # type: ignore[attr-defined]
 
 
-class AntragStatusForm(GestaltungMixin, forms.ModelForm):
+class VorgangForm(GestaltungMixin, forms.Form):
+    """Angaben der Verwaltung. Den Status bestimmt der Ablauf, nicht dieses Formular."""
+
     kompakt = True
 
+    stand = forms.CharField(widget=forms.HiddenInput)
+    prioritaet = forms.ChoiceField(label='Priorität', choices=Antrag.Prioritaet.choices)
     zugewiesen_an = PersonenFeld(queryset=CustomUser.objects.none(), required=False)
+    abstimmung_ende = forms.DateField(
+        label='Abstimmung bis',
+        widget=DatumsFeld(),
+        help_text='Spätere Fristen verschieben sich mit.',
+    )
+    zurueckgezogen = forms.BooleanField(
+        label='Anliegen wurde zurückgezogen, Vorgang beenden', required=False
+    )
 
-    class Meta:
-        model = Antrag
-        fields = ['status', 'prioritaet', 'zugewiesen_an', 'abstimmung_aktiv', 'abstimmung_ende']
-        labels = {'abstimmung_aktiv': 'Abstimmung geöffnet', 'abstimmung_ende': 'Abstimmung bis'}
-        widgets = {'abstimmung_ende': DatumsFeld()}
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, antrag: Antrag, **kwargs: Any) -> None:
+        angaben = ('prioritaet', 'zugewiesen_an', 'abstimmung_ende')
+        kwargs['initial'] = {feld: getattr(antrag, feld) for feld in angaben} | {
+            'stand': antrag.aktualisiert_am.isoformat()
+        }
         super().__init__(*args, **kwargs)
+        if not antrag.abstimmung_offen:
+            del self.fields['abstimmung_ende']
+        if antrag.status not in Antrag.OFFEN:
+            del self.fields['zurueckgezogen']
         self.fields['zugewiesen_an'].queryset = _verwaltungskonten()  # type: ignore[attr-defined]
+
+    def clean_abstimmung_ende(self) -> date:
+        ende: date = self.cleaned_data['abstimmung_ende']
+        if ende < timezone.localdate():
+            raise forms.ValidationError('Das Ende darf nicht in der Vergangenheit liegen.')
+        return ende

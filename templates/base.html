@@ -52,6 +52,7 @@
                         <div class="dropdown-name">{{ user.display_name }}</div>
                         <div class="dropdown-role">{{ user.get_rolle_display }}{% if user.ist_amtstraeger and user.abteilung %} · {{ user.abteilung }}{% endif %}</div>
                     </div>
+                    <a href="{% url 'portal:benachrichtigungen' %}">Nachrichten</a>
                     <a href="{% url 'profil' %}">Profil</a>
                     <a href="{{ url_liste }}">Alle Anliegen</a>
                     {% if user.kann_verwalten %}<a href="{{ url_behoerden }}">Dashboard</a>{% endif %}
@@ -74,6 +75,7 @@
         {% if user.is_authenticated %}
         <a href="{% url 'portal:antrag_erstellen' %}">Anliegen einreichen</a>
         {% if user.kann_verwalten %}<a href="{{ url_behoerden }}">Behörden-Dashboard</a>{% else %}<a href="{{ url_dashboard }}">Mein Bereich</a>{% endif %}
+        <a href="{% url 'portal:benachrichtigungen' %}">Nachrichten</a>
         <a href="{% url 'profil' %}">Profil</a>
         {% include 'components/abmelden.html' %}
         {% else %}
@@ -105,7 +107,7 @@
         <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
             <h2 id="fuss-mitmachen">Mitmachen</h2>
             <a href="{% url 'portal:antrag_erstellen' %}">Anliegen einreichen</a>
-            <a href="{{ url_liste }}?status=beteiligung">Laufende Abstimmungen</a>
+            <a href="{{ url_liste }}?status=abstimmung">Laufende Abstimmungen</a>
             <a href="{{ url_liste }}">Alle Anliegen</a>
         </nav>
         <nav class="fuss-spalte" aria-labelledby="fuss-einblick">

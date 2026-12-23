@@ -5,7 +5,7 @@
     <div class="page-head">
         <div class="page-head-text">
             <h1>Alle Anliegen</h1>
-            <p><span data-demo-anzahl>{{ antraege.paginator.count }}</span> Einträge gefunden</p>
+            <p><span data-demo-anzahl>{{ antraege.paginator.count }}</span> {{ antraege.paginator.count|pluralize:"Eintrag,Einträge" }} gefunden</p>
         </div>
         <div class="page-head-actions">
             <a class="btn btn-secondary" href="{% url 'portal:karte' %}">{% include 'components/icon.html' with name='karte' %}Auf der Karte</a>
@@ -19,15 +19,15 @@
                 <span class="search-icon" aria-hidden="true">{% include 'components/icon.html' with name='suche' %}</span>
                 <input class="input search-input" type="search" name="q" value="{{ suche }}" aria-label="Suche" placeholder="Ort, Stichwort, Aktenzeichen">
             </div>
-            <select class="input" name="kat" aria-label="Kategorie" data-autosubmit>
+            <select class="input" name="kat" aria-label="Kategorie">
                 <option value="">Alle Kategorien</option>
                 {% for wert, label in kategorie_choices %}<option value="{{ wert }}"{% if wert == kategorie %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
-            <select class="input" name="status" aria-label="Status" data-autosubmit>
+            <select class="input" name="status" aria-label="Status">
                 <option value="">Alle Status</option>
                 {% for wert, label in status_choices %}<option value="{{ wert }}"{% if wert == status_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
-            <select class="input" name="bezirk" aria-label="Stadtbezirk" data-autosubmit>
+            <select class="input" name="bezirk" aria-label="Stadtbezirk">
                 <option value="">Ganz Leipzig</option>
                 {% for wert, label in bezirk_choices %}<option value="{{ wert }}"{% if wert == bezirk %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
@@ -39,7 +39,7 @@
 
     <div class="cards-grid" data-demo-liste>
         {% for a in antraege %}
-        <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-bezirk="{{ a.stadtbezirk }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.beschreibung }}"{% endif %}>
+        <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}{% if a.abstimmung_offen %} abstimmung{% endif %}" data-bezirk="{{ a.stadtbezirk }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.stadtbezirk }} {{ a.beschreibung }}"{% endif %}>
             {% if a.bild %}<div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>{% endif %}
             <div class="card-content">
                 <div class="card-kopf">
@@ -51,8 +51,8 @@
                 {% if a.standort %}<div class="card-location">{% include 'components/icon.html' with name='ort' %}{{ a.standort|truncatechars:45 }}{% if a.stadtbezirk %}, {{ a.stadtbezirk }}{% endif %}</div>{% endif %}
                 <div class="card-meta-row">
                     <div class="card-meta-stats">
-                        <span>{% include 'components/icon.html' with name='kommentar' %} {{ a.kommentar_count }}<span class="sr-only"> Kommentare</span></span>
-                        {% if a.stimmen_count %}<span>{% include 'components/icon.html' with name='stimme' %} {{ a.stimmen_count }}<span class="sr-only"> Stimmen</span></span>{% endif %}
+                        <span>{% include 'components/icon.html' with name='kommentar' %} {{ a.kommentar_count }}<span class="sr-only"> Kommentar{{ a.kommentar_count|pluralize:"e" }}</span></span>
+                        {% if a.stimmen_count %}<span>{% include 'components/icon.html' with name='stimme' %} {{ a.stimmen_count }}<span class="sr-only"> Stimme{{ a.stimmen_count|pluralize:"n" }}</span></span>{% endif %}
                     </div>
                     <span class="card-meta-date">{{ a.erstellt_am|date:"d.m.Y" }}</span>
                 </div>

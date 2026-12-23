@@ -41,8 +41,7 @@ SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 # Nur aktivieren, wenn der Reverse Proxy diese Header selbst setzt und fremde Werte verwirft.
 if env.flag('HINTER_PROXY', default=False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    AXES_IPWARE_PROXY_COUNT = env.ganzzahl('PROXY_ANZAHL', 1)
-    AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR')
+    PROXY_ANZAHL = env.ganzzahl('PROXY_ANZAHL', 1)
 
 STORAGES['staticfiles'] = {
     'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',

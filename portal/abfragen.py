@@ -1,8 +1,13 @@
 """Lesende Abfragen für Startseite und Übersichten."""
 
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable
+from datetime import date
+from functools import lru_cache
+from hashlib import sha256
+from typing import TYPE_CHECKING, Any, cast
 
-from django.db.models import Count, F, Q, QuerySet
+from django.core.cache import cache
+from django.db.models import Count, Exists, F, Max, OuterRef, Q, QuerySet
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +23,8 @@ if TYPE_CHECKING:
     from .models import AntragQuerySet
 
 Status = Antrag.Status
+# Zusätzlicher Statusfilter: Die Frist kann abgelaufen sein, bevor der Schritt abgeschlossen ist.
+ABSTIMMUNG_LAEUFT = ('abstimmung', 'Abstimmung läuft')
 
 
 def filtere(
@@ -25,6 +32,7 @@ def filtere(
     *,
     suche: str = '',
     suchfelder: tuple[str, ...] = ('titel', 'aktenzeichen'),
+    status: str = '',
     **gleich: str,
 ) -> AntragQuerySet:
     """Wendet Suchbegriff und Auswahlfilter an; leere Werte werden ignoriert."""
@@ -33,7 +41,31 @@ def filtere(
         for feld in suchfelder:
             treffer |= Q(**{f'{feld}__icontains': suche})
         antraege = antraege.filter(treffer)
+    if status == ABSTIMMUNG_LAEUFT[0]:
+        antraege = antraege.filter(_abstimmung_offen())
+    elif status:
+        antraege = antraege.filter(status=status)
     return antraege.filter(**{feld: wert for feld, wert in gleich.items() if wert})
+
+
+def _abstimmung_offen() -> Q:
+    """Entspricht ``Antrag.abstimmung_offen``."""
+    ohne_ablauf = Q(abstimmung_ende__isnull=True) | Q(abstimmung_ende__gte=timezone.localdate())
+    return Q(abstimmung_aktiv=True) & ohne_ablauf
+
+
+def zwischengespeichert[T](name: str, berechne: Callable[[], T], sekunden: int) -> T:
+    """Merkt sich eine aufwendige Auswertung, bis sich ein öffentliches Anliegen ändert.
+
+    Neue, geänderte, entschiedene und zurückgezogene Anliegen wirken dadurch sofort. Nur
+    was den Vorgang selbst nicht berührt, etwa eine Stimme, kann ``sekunden`` alt sein.
+    """
+    stand = Antrag.objects.veroeffentlicht().aggregate(
+        anzahl=Count('pk'), zuletzt=Max('aktualisiert_am')
+    )
+    kennung = f'{timezone.localdate()} {stand["anzahl"]} {stand["zuletzt"]}'
+    schluessel = f'{name}-{sha256(kennung.encode()).hexdigest()}'
+    return cast('T', cache.get_or_set(schluessel, berechne, sekunden))
 
 
 # ── Startseite ───────────────────────────────────────────────────────────────
@@ -46,9 +78,11 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             gesamt=Count('pk'),
             in_bearbeitung=Count('pk', filter=Q(status=Status.IN_BEARBEITUNG)),
             abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
-            abstimmung=Count('pk', filter=Q(status=Status.BETEILIGUNG)),
+            abstimmung=Count('pk', filter=_abstimmung_offen()),
         ),
-        'daysToDecision': statistik.mittlere_dauer(statistik.entschiedene()),
+        'daysToDecision': zwischengespeichert(
+            'dauer', lambda: statistik.mittlere_dauer(statistik.entschiedene()), 3600
+        ),
         'cases': _laufende_faelle(),
         'process': [
             {
@@ -132,7 +166,7 @@ def _karte(antrag: Any) -> dict[str, Any]:
         'commentCount': antrag.kommentar_count,
         'votingActive': antrag.abstimmung_offen,
         'voteCount': antrag.stimmen_count,
-        'createdAt': date_format(antrag.erstellt_am, 'd.m.Y'),
+        'createdAt': date_format(timezone.localdate(antrag.erstellt_am), 'd.m.Y'),
         'imageUrl': antrag.bild.url if antrag.bild else None,
         'detailPath': reverse('portal:antrag_detail', args=[antrag.pk]),
     }
@@ -142,11 +176,19 @@ def _karte(antrag: Any) -> dict[str, Any]:
 def kartendaten() -> list[dict[str, Any]]:
     """Alle öffentlichen Anliegen mit Ort. Vertrag: ``frontend/src/karte/daten.ts``."""
     antraege = Antrag.objects.veroeffentlicht().auf_der_karte().mit_zaehlern()
-    return [_kartenpunkt(antrag) for antrag in antraege.order_by('-erstellt_am')]
+    # Die Adresse je Anliegen aufzulösen, kostete bei tausenden Punkten die meiste Zeit.
+    fallakte = reverse('portal:antrag_detail', args=[0]).removesuffix('0/')
+    return [_kartenpunkt(antrag, fallakte) for antrag in antraege.order_by('-erstellt_am')]
 
 
-def _kartenpunkt(antrag: Any) -> dict[str, Any]:
+@lru_cache(maxsize=4096)
+def _langes_datum(tag: date) -> str:
+    return date_format(tag, 'j. F Y')
+
+
+def _kartenpunkt(antrag: Any, fallakte: str) -> dict[str, Any]:
     stimmen = antrag.stimmen_count
+    eingang = timezone.localdate(antrag.erstellt_am)
     return {
         'id': antrag.pk,
         'titel': antrag.titel,
@@ -159,14 +201,14 @@ def _kartenpunkt(antrag: Any) -> dict[str, Any]:
         'ort': antrag.standort,
         'bezirk': antrag.stadtbezirk,
         'punkt': [antrag.laengengrad, antrag.breitengrad],
-        'jahr': timezone.localtime(antrag.erstellt_am).year,
-        'datum': date_format(antrag.erstellt_am, 'j. F Y'),
+        'jahr': eingang.year,
+        'datum': _langes_datum(eingang),
         'stimmen': stimmen,
         'dafuer': statistik.anteil(antrag.dafuer_count, stimmen),
         'ende': date_format(antrag.abstimmung_ende, 'j. F')
         if antrag.abstimmung_offen and antrag.abstimmung_ende
         else None,
-        'url': reverse('portal:antrag_detail', args=[antrag.pk]),
+        'url': f'{fallakte}{antrag.pk}/',
     }
 
 
@@ -189,11 +231,9 @@ def in_der_naehe(antrag: Antrag, anzahl: int = 3) -> list[tuple[Antrag, int]]:
 
 # ── Persönliche Übersicht ────────────────────────────────────────────────────
 def laufende_abstimmungen() -> AntragQuerySet:
-    heute = timezone.localdate()
     return (
         Antrag.objects.veroeffentlicht()
-        .filter(abstimmung_aktiv=True)
-        .filter(Q(abstimmung_ende__isnull=True) | Q(abstimmung_ende__gte=heute))
+        .filter(_abstimmung_offen())
         .mit_zaehlern()
         .order_by(F('stimmen_count').desc(), '-erstellt_am')
     )
@@ -219,13 +259,18 @@ def ueberfaellige_schritte() -> QuerySet[WorkflowSchritt]:
         WorkflowSchritt.objects.filter(
             status=WorkflowSchritt.Status.AKTIV, deadline__lt=timezone.localdate()
         )
-        .select_related('antrag', 'bearbeiter')
+        .select_related('antrag__zugewiesen_an')
         .order_by('deadline')
     )
 
 
+def frist_ueberschritten() -> Exists:
+    """Bedingung für Anliegen, deren aktiver Schritt seine Frist überschritten hat."""
+    return Exists(ueberfaellige_schritte().order_by().filter(antrag=OuterRef('pk')))
+
+
 def kennzahlen_verwaltung(user: CustomUser) -> dict[str, int]:
-    erledigt = [Status.ENTSCHIEDEN, Status.ABGESCHLOSSEN]
+    erledigt = [Status.ENTSCHIEDEN, Status.ABGESCHLOSSEN, Status.ABGELEHNT]
     return {
         **Antrag.objects.aggregate(
             gesamt=Count('pk'),

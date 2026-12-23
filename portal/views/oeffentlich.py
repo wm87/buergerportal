@@ -6,8 +6,9 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.urls import get_script_prefix
 from django.utils import timezone
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import conditional_page, require_safe
 
 from portal import abfragen, statistik
 from portal.models import Antrag
@@ -31,7 +32,7 @@ def antraege_liste(request: HttpRequest) -> HttpResponse:
     antraege = abfragen.filtere(
         Antrag.objects.veroeffentlicht().mit_zaehlern(),
         suche=suche,
-        suchfelder=('titel', 'beschreibung', 'standort', 'aktenzeichen'),
+        suchfelder=('titel', 'beschreibung', 'standort', 'aktenzeichen', 'stadtbezirk'),
         kategorie=kategorie,
         status=status,
         stadtbezirk=bezirk,
@@ -48,7 +49,7 @@ def antraege_liste(request: HttpRequest) -> HttpResponse:
             'status_filter': status,
             'bezirk': bezirk,
             'kategorie_choices': Antrag.Kategorie.choices,
-            'status_choices': Antrag.Status.choices,
+            'status_choices': [abfragen.ABSTIMMUNG_LAEUFT, *Antrag.Status.choices],
             'bezirk_choices': Antrag.Stadtbezirk.choices,
         },
     )
@@ -64,8 +65,15 @@ def karte(request: HttpRequest) -> HttpResponse:
 
 
 @require_safe
-def kartendaten(_request: HttpRequest) -> JsonResponse:
-    return JsonResponse({'anliegen': abfragen.kartendaten()})
+@conditional_page
+def kartendaten(_request: HttpRequest) -> HttpResponse:
+    """Für alle gleich und bei vielen Anliegen groß, deshalb zwischengespeichert."""
+    daten = abfragen.zwischengespeichert(
+        f'karte-{get_script_prefix()}',
+        lambda: JsonResponse({'anliegen': abfragen.kartendaten()}).content,
+        sekunden=60,
+    )
+    return HttpResponse(daten, content_type='application/json')
 
 
 @require_safe

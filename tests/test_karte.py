@@ -87,11 +87,20 @@ def test_kartendaten_nur_oeffentlich_und_mit_ort(client, antrag_neu, buerger, na
     assert brunnen['url'] == reverse('portal:antrag_detail', args=[abstimmung.pk])
 
 
-def test_kartendaten_brauchen_eine_abfrage(client, antrag_neu, django_assert_num_queries):
-    for _ in range(3):
-        antrag_neu(**MARKT)
+def test_kartendaten_werden_zwischengespeichert(client, antrag_neu, django_assert_num_queries):
+    antraege = [antrag_neu(**MARKT) for _ in range(3)]
+    ziel = reverse('portal:kartendaten')
+    with django_assert_num_queries(2):
+        antwort = client.get(ziel)
     with django_assert_num_queries(1):
-        client.get(reverse('portal:kartendaten'))
+        assert client.get(ziel).content == antwort.content
+    unveraendert = client.get(ziel, headers={'if-none-match': antwort.headers['ETag']})
+    assert (unveraendert.status_code, unveraendert.content) == (304, b'')
+
+    # Was nicht mehr öffentlich ist, verschwindet ohne Verzögerung.
+    antraege[0].oeffentlich = False
+    antraege[0].save()
+    assert len(client.get(ziel).json()['anliegen']) == 2
 
 
 def test_liste_nach_stadtbezirk(client, antrag_neu):

@@ -369,8 +369,8 @@ ENTSCHEIDUNGEN = [
         'Die genehmigten Teilmaßnahmen werden priorisiert und in den Jahresplan aufgenommen.',
     ),
     (
-        'vertagt',
-        'Die Entscheidung wird auf die nächste Sitzungsperiode vertagt. Es sind noch ergänzende Gutachten einzuholen, die eine fundierte Entscheidungsgrundlage liefern.',
+        'weitergeleitet',
+        'Für diese Maßnahme ist nicht die Stadt zuständig, sondern der Freistaat Sachsen als Eigentümer der Fläche. Wir haben den Vorgang mit einer befürwortenden Stellungnahme dorthin weitergeleitet.',
         '',
     ),
 ]

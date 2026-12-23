@@ -1,4 +1,3 @@
-{% load humanize %}
 <section class="card {{ klasse }}" aria-labelledby="benachrichtigungen-titel">
     <div class="card-header">
         <h2 id="benachrichtigungen-titel">Benachrichtigungen</h2>
@@ -6,17 +5,10 @@
     </div>
     <div class="notif-feed">
         {% for n in notifs %}
-        <div class="notif-item">
-            <div class="notif-dot" aria-hidden="true"></div>
-            <div class="notif-inhalt">
-                <div class="notif-text">{{ n.text }}</div>
-                {% if n.antrag %}<a class="notif-link" href="{% url 'portal:antrag_detail' n.antrag_id %}">{{ n.antrag.titel|truncatechars:60 }} →</a>{% endif %}
-            </div>
-            <div class="notif-time">{{ n.erstellt_am|naturalday }}</div>
-        </div>
+        {% include 'components/nachricht.html' %}
         {% empty %}
         <div class="empty-state empty-state-kompakt"><p>Keine neuen Benachrichtigungen.</p></div>
         {% endfor %}
     </div>
-    {% if ungelesen > notifs|length %}<div class="card-footer text-sm text-muted">{{ notifs|length }} von {{ ungelesen }} ungelesenen angezeigt</div>{% endif %}
+    <div class="card-footer"><a class="card-link" href="{% url 'portal:benachrichtigungen' %}">Alle Nachrichten{% if ungelesen > notifs|length %} ({{ ungelesen }} ungelesen){% endif %} →</a></div>
 </section>

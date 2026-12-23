@@ -3,8 +3,10 @@
 import pytest
 from django.contrib.admin.sites import site
 from django.contrib.auth import SESSION_KEY
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 
+from accounts.forms import BuergerRegistrierungForm
 from accounts.models import CustomUser
 
 PASSWORT = 'Kastanie-Brunnen-42'
@@ -50,6 +52,32 @@ def test_registrierung_lehnt_ab(client, buerger, aenderung, feld):
     response = client.post(reverse('register_buerger'), daten)
     assert feld in response.context['form'].errors
     assert not CustomUser.objects.filter(username='erika').exists()
+
+
+@pytest.mark.parametrize('feld', ['username', 'email'])
+def test_gleichzeitige_registrierung_ergibt_ein_konto(client, buerger, monkeypatch, feld):
+    """Zwischen Prüfung und Speichern belegt eine andere Anfrage Name oder E-Mail."""
+    pruefe = BuergerRegistrierungForm.is_valid
+
+    def ueberholt(form):
+        ergebnis = pruefe(form)
+        CustomUser.objects.create_user(
+            **{'username': 'schneller', 'email': 'schneller@example.org', feld: KONTO[feld]}
+        )
+        return ergebnis
+
+    monkeypatch.setattr(BuergerRegistrierungForm, 'is_valid', ueberholt)
+    antwort = client.post(reverse('register_buerger'), KONTO | {'datenschutz': 'on'})
+    assert antwort.status_code == 200
+    assert feld in antwort.context['form'].errors
+    assert CustomUser.objects.filter(**{feld: KONTO[feld]}).count() == 1
+
+
+def test_email_ist_auch_in_der_datenbank_eindeutig(buerger):
+    CustomUser.objects.create_user('ohne-1')
+    CustomUser.objects.create_user('ohne-2')
+    with pytest.raises(IntegrityError), transaction.atomic():
+        CustomUser.objects.create_user('zweiter', email='MAX@example.org')
 
 
 def test_rolle_laesst_sich_nicht_einschleusen(client):
@@ -108,12 +136,30 @@ def test_sperre_nach_fuenf_fehlversuchen(client, buerger, settings):
     assert 'vorübergehend gesperrt' in gesperrt.content.decode()
 
 
+def test_sperre_unterscheidet_besucher_hinter_dem_proxy(client, buerger, settings):
+    """Sonst könnte jede Person jedes Konto für alle sperren."""
+    settings.AXES_ENABLED = True
+    settings.PROXY_ANZAHL = 1
+    buerger.set_password(PASSWORT)
+    buerger.save()
+    fremd, eigen = ({'headers': {'x-forwarded-for': ip}} for ip in ('203.0.113.7', '198.51.100.4'))
+    daten = {'username': 'max', 'password': 'falsch'}
+    for _ in range(5):
+        antwort = client.post(reverse('login'), daten, **fremd)
+    assert antwort.status_code == 429
+    antwort = client.post(reverse('login'), daten | {'password': PASSWORT}, **eigen)
+    assert antwort.status_code == 302
+
+
 def test_profil_speichern_haelt_namen_synchron(als, buerger, nachbarin):
     client = als(buerger)
     daten = {'vorname': 'Moritz', 'nachname': 'Müller', 'email': 'moritz@example.org'}
     assert client.post(reverse('profil'), daten).status_code == 302
     buerger.refresh_from_db()
     assert (buerger.first_name, buerger.display_name) == ('Moritz', 'Moritz Müller')
+
+    ohne_namen = client.post(reverse('profil'), daten | {'vorname': '', 'nachname': ''})
+    assert {'vorname', 'nachname'} <= ohne_namen.context['form'].errors.keys()
 
     doppelt = client.post(reverse('profil'), daten | {'email': nachbarin.email})
     assert 'email' in doppelt.context['form'].errors
@@ -141,4 +187,15 @@ def test_adminlisten_und_formulare_laden(client, admin_user, antrag, model):
     client.force_login(admin_user)
     basis = f'admin:{model._meta.app_label}_{model._meta.model_name}'
     assert client.get(reverse(f'{basis}_changelist')).status_code == 200
-    assert client.get(reverse(f'{basis}_add')).status_code == 200
+    # Was dem Ablauf unterliegt, entsteht nur im Portal.
+    nur_portal = {'antrag', 'workflowschritt', 'entscheidung', 'abstimmung'}
+    anlegen = 403 if model._meta.model_name in nur_portal else 200
+    assert client.get(reverse(f'{basis}_add')).status_code == anlegen
+
+
+def test_admin_aendert_den_status_nicht_am_ablauf_vorbei(client, admin_user, antrag):
+    client.force_login(admin_user)
+    seite = client.get(reverse('admin:portal_antrag_change', args=[antrag.pk])).content.decode()
+    assert 'name="titel"' in seite
+    for feld in ('status', 'abstimmung_aktiv'):
+        assert f'name="{feld}"' not in seite

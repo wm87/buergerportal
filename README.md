@@ -93,7 +93,7 @@ Dauer, Ergebnisse und offene Anliegen, mit allen Daten zum Herunterladen.
 
 - **Abstimmung** öffnet und schließt automatisch mit dem Beteiligungsschritt
 - **Entscheidung** mit Begründung, Maßnahmen, Frist und Rechtsmittelbelehrung
-- **Benachrichtigungen** bei Kommentaren, Statuswechsel, Zuweisung und Entscheidung
+- **Benachrichtigungen** bei Kommentaren, Statuswechsel, Zuweisung und Entscheidung, auch gelesene bleiben nachlesbar
 - **Freischaltung** von Amtsträger-Konten durch die Administration
 
 ## Schnellstart
@@ -208,7 +208,9 @@ flowchart LR
     1[1 Einreichung] --> 2[2 Vorprüfung] --> 3[3 Fachliche Prüfung] --> 4[4 Bürgerbeteiligung] --> 5[5 Entscheidungs-<br>vorbereitung] --> 6[6 Entscheidung] --> 7[7 Bekanntmachung]
 ```
 
-Nur der jeweils aktive Schritt lässt sich abschließen. Mit Schritt 4 öffnet sich bei öffentlichen Anliegen die Abstimmung für 30 Tage. Sie schließt, sobald der Schritt endet oder eine Entscheidung fällt.
+Nur der jeweils aktive Schritt lässt sich abschließen, und der Status folgt immer dem Ablauf. Mit der ersten Zuweisung beginnt die Vorprüfung, danach kann der Text nicht mehr geändert werden. Mit Schritt 4 öffnet sich bei öffentlichen Anliegen die Abstimmung für 30 Tage; spätere Fristen verschieben sich mit ihrem Ende. Sie schließt, sobald der Schritt endet oder eine Entscheidung fällt.
+
+Schritt 6 endet nur mit einer Entscheidung. Fällt sie früher, gelten die offenen Schritte davor als übersprungen. Eine Vertagung ist vorläufig: Der Vorgang bleibt offen, bis eine endgültige Entscheidung sie ersetzt.
 
 </details>
 
@@ -225,7 +227,7 @@ Der Quelltext ist in die Container eingebunden: Änderungen an Python, Templates
 | Migration erstellen              | `docker compose exec web python manage.py makemigrations`    |
 | Demo-Daten neu, **löscht alles** | `docker compose exec web python manage.py demo_data --clear` |
 
-Die Browsertests öffnen jede Seitenart der exportierten Demo in Chrome. Sie prüfen Karte, Filter und Statistik, zehn Bildschirmbreiten und die Barrierefreiheit nach WCAG 2.2 AA mit axe. In der CI laufen sie vor jeder Veröffentlichung der Demo:
+Die Browsertests öffnen jede Seitenart der exportierten Demo in Chrome, in der CI auch in Firefox und WebKit, der Engine von Safari. Sie prüfen Karte, Filter und Statistik, zehn Bildschirmbreiten und die Barrierefreiheit nach WCAG 2.2 AA mit axe. In der CI laufen sie vor jeder Veröffentlichung der Demo:
 
 ```bash
 DEMO_URL=https://wm87.github.io/buergerportal/ npm run build

@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from accounts.models import CustomUser
 from config import env
+from core.netz import besucheradresse
 from core.protokoll import JsonFormatter, RequestIdFilter
 from portal.models import Antrag, Benachrichtigung, Kommentar
 
@@ -38,6 +39,13 @@ def test_ready_meldet_datenbankausfall(client, monkeypatch):
     monkeypatch.setattr(connection, 'cursor', ausfall)
     response = client.get('/health/ready')
     assert (response.status_code, response.json()['datenbank']) == (503, False)
+
+
+@pytest.mark.parametrize('adresse', ['/portal/antraege/?q=a%00', '/media/antraege/%00.jpg'])
+def test_nullzeichen_sind_eine_ungueltige_anfrage(client, db, adresse):
+    antwort = client.get(adresse)
+    assert antwort.status_code == 400
+    assert 'Ungültige Anfrage' in antwort.content.decode()
 
 
 @pytest.mark.django_db
@@ -86,6 +94,24 @@ def test_fehlerseite(client):
 
 
 # ── Protokollierung ──────────────────────────────────────────────────────────
+@pytest.mark.parametrize(
+    ('proxys', 'kette', 'adresse'),
+    [
+        (0, '203.0.113.7', '127.0.0.1'),
+        (1, '203.0.113.7', '203.0.113.7'),
+        (1, '6.6.6.6, 203.0.113.7', '203.0.113.7'),
+        (2, '6.6.6.6, 2001:db8::7, 10.0.0.5', '2001:db8::7'),
+        (2, '203.0.113.7', '127.0.0.1'),
+        (1, 'unsinn', '127.0.0.1'),
+        (1, None, '127.0.0.1'),
+    ],
+)
+def test_besucheradresse_glaubt_nur_den_eigenen_proxys(rf, settings, proxys, kette, adresse):
+    settings.PROXY_ANZAHL = proxys
+    header = {'x-forwarded-for': kette} if kette else {}
+    assert besucheradresse(rf.get('/', headers=header)) == adresse
+
+
 @pytest.mark.django_db
 def test_request_id_wird_uebernommen_oder_ersetzt(client):
     gueltig = client.get('/health-x', headers={'x-request-id': 'proxy-12345678'})

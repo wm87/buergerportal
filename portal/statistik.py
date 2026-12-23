@@ -151,7 +151,11 @@ def bericht(stichtag: date) -> dict[str, Any]:
 
 
 def entschiedene() -> list[Fall]:
-    zeilen = Entscheidung.objects.filter(antrag__oeffentlich=True).values_list(
+    # Eine Vertagung ist vorläufig, der Vorgang bleibt bis zur Entscheidung offen.
+    endgueltig = Entscheidung.objects.filter(antrag__oeffentlich=True).exclude(
+        antrag__status__in=Antrag.OFFEN
+    )
+    zeilen = endgueltig.values_list(
         'antrag',
         'antrag__kategorie',
         'antrag__stadtbezirk',
@@ -481,7 +485,7 @@ def rohdaten() -> Iterator[tuple[str | int, ...]]:
     ):
         eingang = timezone.localdate(antrag['erstellt_am'])
         entscheidung: tuple[str | int, ...] = ('', '', '')
-        if antrag['entschieden_am']:
+        if antrag['entschieden_am'] and antrag['status'] not in Antrag.OFFEN:
             tag = timezone.localdate(antrag['entschieden_am'])
             entscheidung = (
                 tag.isoformat(),

@@ -3,10 +3,12 @@
 from datetime import timedelta
 
 import pytest
+from django.contrib.messages import get_messages
 from django.urls import reverse
 from django.utils import timezone
 
 from portal import services
+from portal.forms import VorgangForm
 from portal.models import Abstimmung, Antrag, Benachrichtigung, Entscheidung, WorkflowSchritt
 
 S = WorkflowSchritt.Status
@@ -64,6 +66,20 @@ def test_bearbeiten_nach_beginn_der_pruefung_gesperrt(als, buerger, antrag_neu):
     als(buerger).post(url('antrag_bearbeiten', antrag), EINGABE)
     antrag.refresh_from_db()
     assert antrag.titel != EINGABE['titel']
+
+
+def test_bearbeiten_laesst_angaben_der_verwaltung_stehen(buerger, amt, antrag):
+    """Beide haben dasselbe Anliegen geladen, die Verwaltung speichert zuerst."""
+    Antrag.objects.filter(pk=antrag.pk).update(zugewiesen_an=amt, prioritaet='hoch')
+    antrag.titel = 'Neuer Titel des Anliegens'
+    services.aendere_anliegen(antrag, ['titel'])
+    antrag.refresh_from_db()
+    assert (antrag.titel, antrag.zugewiesen_an) == ('Neuer Titel des Anliegens', amt)
+    assert antrag.prioritaet == 'hoch'
+
+    Antrag.objects.filter(pk=antrag.pk).update(status=Antrag.Status.IN_BEARBEITUNG)
+    with pytest.raises(services.VorgangsFehler, match='bereits begonnen'):
+        services.aendere_anliegen(antrag, ['titel'])
 
 
 def test_fremdes_anliegen_nicht_bearbeitbar(als, nachbarin, antrag):
@@ -151,10 +167,33 @@ def test_kompletter_ablauf_oeffnet_und_schliesst_die_abstimmung(als, amt, antrag
 
     schliesse_ab(client, antrag, 4)
     assert not antrag.abstimmung_aktiv
-    for nr in (5, 6, 7):
-        schliesse_ab(client, antrag, nr)
+    schliesse_ab(client, antrag, 5)
+    client.post(url('entscheiden', antrag), ENTSCHEIDUNG)
+    schliesse_ab(client, antrag, 7)
     assert antrag.status == Antrag.Status.ABGESCHLOSSEN
     assert antrag.fortschritt_prozent == 100
+
+
+def test_ohne_entscheidung_endet_kein_vorgang(als, amt, antrag):
+    client = als(amt)
+    for nr in (2, 3, 4, 5):
+        schliesse_ab(client, antrag, nr)
+    assert 'Schritt abschließen' not in client.get(url('antrag_detail', antrag)).content.decode()
+    _, schritt = schliesse_ab(client, antrag, 6)
+    assert (schritt.status, antrag.status) == (S.AKTIV, Antrag.Status.ENTSCHEIDUNG)
+
+
+def test_fristen_folgen_einer_spaeter_begonnenen_abstimmung(als, amt, antrag):
+    """Sonst gälte der Vorgang als überfällig, während noch abgestimmt wird."""
+    vor = timedelta(days=40)
+    for schritt in antrag.workflow_schritte.all():
+        WorkflowSchritt.objects.filter(pk=schritt.pk).update(deadline=schritt.deadline - vor)
+    Antrag.objects.filter(pk=antrag.pk).update(gesamtdeadline=antrag.gesamtdeadline - vor)
+    for nr in (2, 3):
+        schliesse_ab(als(amt), antrag, nr)
+    fristen = {s.schritt_nr: s.deadline for s in antrag.workflow_schritte.all()}
+    assert antrag.abstimmung_ende == fristen[4] == timezone.localdate() + timedelta(days=30)
+    assert fristen[4] < fristen[5] < fristen[6] < fristen[7] == antrag.gesamtdeadline
 
 
 def test_interne_anliegen_erhalten_keine_oeffentliche_abstimmung(als, amt, antrag_neu):
@@ -176,6 +215,43 @@ def test_entscheidung_nur_einmal_moeglich(als, amt, antrag):
     assert 'Im öffentlichen Interesse.' in client.get(zweite.url).content.decode()
 
 
+def test_fruehe_entscheidung_ueberspringt_offene_schritte(als, amt, antrag):
+    """Danach darf kein Schritt den Status zurücksetzen oder die Abstimmung öffnen."""
+    client = als(amt)
+    client.post(url('entscheiden', antrag), ENTSCHEIDUNG)
+    stand = [s.status for s in antrag.workflow_schritte.all()]
+    assert stand == [S.ABGESCHLOSSEN, *[S.UEBERSPRUNGEN] * 4, S.ABGESCHLOSSEN, S.AKTIV]
+    for nr in (2, 3):
+        schliesse_ab(client, antrag, nr)
+    assert (antrag.status, antrag.abstimmung_aktiv) == (Antrag.Status.ENTSCHIEDEN, False)
+    schliesse_ab(client, antrag, 7)
+    assert (antrag.status, antrag.fortschritt_prozent) == (Antrag.Status.ABGESCHLOSSEN, 100)
+    assert 'Entfallen' in client.get(url('antrag_detail', antrag)).content.decode()
+
+
+def test_ablehnung_bleibt_am_status_erkennbar(als, amt, antrag):
+    client = als(amt)
+    client.post(url('entscheiden', antrag), ENTSCHEIDUNG | {'ergebnis': 'abgelehnt'})
+    schliesse_ab(client, antrag, 7)
+    assert antrag.status == Antrag.Status.ABGELEHNT
+
+
+def test_vertagung_laesst_eine_endgueltige_entscheidung_zu(als, amt, antrag):
+    client = als(amt)
+    vertagt = {'ergebnis': 'vertagt', 'begruendung': 'Ein Gutachten fehlt.'}
+    client.post(url('entscheiden', antrag), vertagt)
+    antrag.refresh_from_db()
+    assert antrag.status == Antrag.Status.ENTSCHEIDUNG
+    assert antrag.workflow_schritte.get(schritt_nr=6).status == S.AKTIV
+    seite = client.get(url('antrag_detail', antrag)).content.decode()
+    assert 'Ein Gutachten fehlt.' in seite
+    assert 'Entscheidung treffen' in seite
+
+    client.post(url('entscheiden', antrag), ENTSCHEIDUNG)
+    antrag.refresh_from_db()
+    assert (Entscheidung.objects.get().ergebnis, antrag.status) == ('genehmigt', 'entschieden')
+
+
 def test_entscheidung_ohne_begruendung_zeigt_fehler(als, amt, antrag):
     response = als(amt).post(url('entscheiden', antrag), {'ergebnis': 'genehmigt'})
     assert response.status_code == 422
@@ -183,26 +259,72 @@ def test_entscheidung_ohne_begruendung_zeigt_fehler(als, amt, antrag):
 
 
 # ── Verwaltungsangaben und Benachrichtigungen ────────────────────────────────
-def test_zuweisung_und_status_benachrichtigen_beteiligte(als, amt, buerger, antrag):
+@pytest.fixture
+def speichere(als, amt):
+    """Sendet das Vorgangsformular, vorbelegt mit dem aktuellen Stand."""
+
+    def sende(antrag, **daten):
+        antrag.refresh_from_db()
+        form = VorgangForm(antrag=antrag)
+        werte = {feld.name: feld.value() for feld in form if feld.value() is not None} | daten
+        antwort = als(amt).post(url('vorgang_aktualisieren', antrag), werte)
+        antrag.refresh_from_db()
+        return antwort
+
+    return sende
+
+
+def test_zuweisung_beginnt_die_pruefung_und_benachrichtigt(speichere, amt, antrag):
     kollege = type(amt).objects.create_user('klein', rolle='amtstraeger', verifiziert=True)
-    daten = {'status': 'in_bearbeitung', 'prioritaet': 'hoch', 'zugewiesen_an': kollege.pk}
-    als(amt).post(url('vorgang_aktualisieren', antrag), daten)
-    antrag.refresh_from_db()
+    speichere(antrag, prioritaet='hoch', zugewiesen_an=kollege.pk)
     assert (antrag.zugewiesen_an, antrag.prioritaet) == (kollege, 'hoch')
+    assert antrag.status == Antrag.Status.VORPRUEFUNG
     gesendet = set(Benachrichtigung.objects.values_list('empfaenger__username', 'typ'))
-    assert gesendet == {('klein', 'zuweisung'), ('klein', 'status'), ('max', 'status')}
+    assert gesendet == {('klein', 'zuweisung'), ('max', 'status')}
 
 
-def test_ungueltiger_status_wird_nicht_als_stand_angezeigt(als, amt, antrag):
-    response = als(amt).post(url('vorgang_aktualisieren', antrag), {'status': 'unsinn'})
-    assert response.status_code == 422
-    assert response.context['antrag'].status == Antrag.Status.EINGEREICHT
+def test_veraltetes_formular_ueberschreibt_nichts(speichere, als, amt, antrag):
+    client = als(amt)
+    seite = client.get(url('antrag_detail', antrag)).context['vorgang_form']['stand'].value()
+    for nr in (2, 3, 4):
+        schliesse_ab(client, antrag, nr)
+    antwort = speichere(antrag, stand=seite, prioritaet='kritisch')
+    assert 'inzwischen geändert' in str(*get_messages(antwort.wsgi_request))
+    assert (antrag.prioritaet, antrag.status) == ('mittel', Antrag.Status.ENTSCHEIDUNG)
+    assert not antrag.abstimmung_aktiv
 
 
-def test_zuweisung_nur_an_freigeschaltete_konten(als, amt, unverifiziert, antrag):
-    daten = {'status': 'vorpruefung', 'prioritaet': 'mittel', 'zugewiesen_an': unverifiziert.pk}
-    response = als(amt).post(url('vorgang_aktualisieren', antrag), daten)
-    assert 'zugewiesen_an' in response.context['status_form'].errors
+def test_zurueckgezogenes_anliegen_ist_ganz_beendet(speichere, als, amt, nachbarin, antrag):
+    for nr in (2, 3):
+        schliesse_ab(als(amt), antrag, nr)
+    assert antrag.abstimmung_offen
+    speichere(antrag, zurueckgezogen='on')
+    assert antrag.status == Antrag.Status.ZURUECKGEZOGEN
+    als(nachbarin).post(url('abstimmen', antrag), {'stimme': 'dafuer'})
+    assert not Abstimmung.objects.exists()
+    assert not antrag.workflow_schritte.filter(status__in=[S.AKTIV, S.AUSSTEHEND]).exists()
+    als(amt).post(url('entscheiden', antrag), ENTSCHEIDUNG)
+    assert not Entscheidung.objects.exists()
+
+
+def test_abstimmung_verlaengern_verschiebt_spaetere_fristen(speichere, als, amt, antrag):
+    for nr in (2, 3):
+        schliesse_ab(als(amt), antrag, nr)
+    vorher, ende = antrag.gesamtdeadline, antrag.abstimmung_ende + timedelta(days=14)
+    speichere(antrag, abstimmung_ende=ende.isoformat())
+    assert (antrag.abstimmung_ende, antrag.gesamtdeadline) == (ende, vorher + timedelta(days=14))
+    assert antrag.workflow_schritte.get(schritt_nr=4).deadline == ende
+
+    gestern = timezone.localdate() - timedelta(days=1)
+    antwort = speichere(antrag, abstimmung_ende=gestern.isoformat())
+    assert 'abstimmung_ende' in antwort.context['vorgang_form'].errors
+    assert antrag.abstimmung_ende == ende
+
+
+def test_zuweisung_nur_an_freigeschaltete_konten(speichere, unverifiziert, antrag):
+    antwort = speichere(antrag, zugewiesen_an=unverifiziert.pk)
+    assert antwort.status_code == 422
+    assert 'zugewiesen_an' in antwort.context['vorgang_form'].errors
 
 
 def test_kommentar_benachrichtigt_nur_andere(als, buerger, nachbarin, amt, antrag):
@@ -213,6 +335,18 @@ def test_kommentar_benachrichtigt_nur_andere(als, buerger, nachbarin, amt, antra
     assert Benachrichtigung.objects.filter(empfaenger=buerger).count() == 2
     offiziell = antrag.kommentare.values_list('ist_behoerden_kommentar', flat=True)
     assert list(offiziell) == [False, False, True]
+
+
+def test_lange_diskussion_wird_geblaettert(als, buerger, antrag, settings):
+    settings.KOMMENTARE_JE_SEITE = 2
+    client = als(buerger)
+    for nummer in range(5):
+        antwort = client.post(url('kommentieren', antrag), {'text': f'Beitrag {nummer}'})
+    assert antwort.url == url('antrag_detail', antrag) + '?page=3#diskussion'
+    letzte = client.get(antwort.url).content.decode()
+    assert 'Beitrag 4' in letzte
+    assert 'Beitrag 3' not in letzte
+    assert 'Diskussion <span>5</span>' in letzte
 
 
 def test_leerer_kommentar_zeigt_fehler(als, buerger, antrag):

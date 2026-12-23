@@ -2,6 +2,7 @@ from typing import Any
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class CustomUser(AbstractUser):
@@ -29,6 +30,15 @@ class CustomUser(AbstractUser):
     class Meta:
         verbose_name = 'Benutzer'
         verbose_name_plural = 'Benutzer'
+        constraints = [
+            # Schützt auch dann, wenn zwei Registrierungen zur selben Zeit eintreffen.
+            models.UniqueConstraint(
+                Lower('email'),
+                condition=~models.Q(email=''),
+                name='konto_email_eindeutig',
+                violation_error_message='Mit dieser E-Mail-Adresse besteht bereits ein Konto.',
+            )
+        ]
 
     def __str__(self) -> str:
         return f'{self.display_name} ({self.get_rolle_display()})'

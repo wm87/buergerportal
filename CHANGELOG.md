@@ -7,6 +7,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Vor dem Umstieg beachten
 
 - Migration `portal.0004` ergänzt Koordinaten und Stadtbezirk. Bestehende Anliegen behalten ihre Ortsangabe, erscheinen aber erst auf der Karte, wenn sie Koordinaten haben.
+- Migration `accounts.0004` macht E-Mail-Adressen eindeutig. Teilen sich Konten eine Adresse, bricht sie ab und nennt die Benutzernamen.
+- Migration `portal.0006` bringt Status, Schritte und Abstimmung älterer Vorgänge in Einklang. Vertagte Vorgänge sind danach wieder offen.
+- Den Status ändert nur noch der Ablauf. Im Django-Admin sind Status, Schritte und Entscheidungen schreibgeschützt.
 - Ein vorgeschalteter Server oder Zwischenspeicher muss für `/static/karte/leipzig.pmtiles` Teilabrufe (`Range`) durchreichen, siehe [docs/betrieb.md](docs/betrieb.md#karte).
 
 ### Neu
@@ -16,7 +19,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Ort beim Einreichen auf der Karte markieren, mit Vorschlag der nächsten Straße
 - Fallakte mit Lagekarte und Anliegen in der Nähe, die Abstimmung steht jetzt oben
 - Stadtbezirke in Liste, Statistik und CSV
-- Browsertests mit Playwright und axe prüfen die Demo vor jeder Veröffentlichung
+- Browsertests mit Playwright und axe prüfen die Demo vor jeder Veröffentlichung, in der CI in Chrome, Firefox und WebKit
+- Seite „Nachrichten“ mit allen Benachrichtigungen, auch den gelesenen
+- Verwaltung: Filter für überschrittene Fristen, Rückzug eines Anliegens und Verlängern einer laufenden Abstimmung
+- Liste zeigt auf Wunsch nur Anliegen, deren Abstimmung gerade läuft
 - Statistikseite von Grund auf neu: Dauer bis zur Entscheidung mit Verteilung, Ergebnisse nach Thema, Eingang und Entscheidung je Jahr, offene Anliegen und Vergleich mit dem Bürgervotum
 - Alle öffentlichen Anliegen als CSV zum Nachrechnen, ohne Namen und Freitext
 - Startseite neu gestaltet: Suche, laufender Vorgang mit Frist und Abstimmungsstand, mittlere Dauer bis zur Entscheidung und maßstäblicher Zeitplan der sieben Schritte
@@ -32,10 +38,26 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Demo mit 80 zusätzlichen Stimmberechtigten und zur Kategorie passenden Zuständigkeiten; Dauer, Fristen und Ergebnisse hängen glaubwürdig zusammen
 - Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
 - Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung
+- Eine Vertagung ist vorläufig und lässt eine endgültige Entscheidung zu; abgelehnte Anliegen behalten den Status „Abgelehnt“
+- Lange Diskussionen werden geblättert, Kartendaten zwischengespeichert
+- Filterlisten laden erst auf Knopfdruck neu, damit sie sich mit der Tastatur bedienen lassen
 - Die Diagramme kommen fertig vom Server und funktionieren ohne Skript; Chart.js entfällt
 
 ### Behoben
 
+- Ablauf: Nach einer frühen Entscheidung setzten spätere Schritte den Status zurück und öffneten die Abstimmung erneut
+- Ablauf: Vorgänge ließen sich ohne Entscheidung abschließen; zurückgezogene blieben überfällig und zur Abstimmung offen
+- Ablauf: Eine veraltete Seite überschrieb neuere Angaben zu Status, Zuständigkeit und Abstimmung
+- Ablauf: Während einer verspätet begonnenen Abstimmung galt der Vorgang als überfällig
+- Anmeldesperre hinter einem Proxy: Fünf Fehlversuche sperrten ein Konto für alle, weil jede Anfrage dieselbe Adresse hatte
+- Fotos mancher Smartphones (JPEG mit mehreren Bildern) führten zu einem Serverfehler, ebenso ein Nullzeichen in der Adresse und gleichzeitige Registrierungen
+- Nach einer abgelaufenen Sitzung endeten Abstimmen und Kommentieren auf einer leeren Fehlerseite
+- „Alle gelesen“ verwarf Nachrichten, die niemand sehen konnte
+- Daten zwischen Mitternacht und ein Uhr zeigten auf Startseite und Karte den Vortag
+- Statistik: Säulen für Eingang und Entscheidung lagen übereinander; auf Touchgeräten verschwanden die Werte beim Loslassen
+- Karte: Auf dem Handy blieb die Auswahl außerhalb des Bildes, Anliegen am selben Ort ließen sich nicht öffnen, Eingaben während des Ladens gingen verloren
+- Ohne JavaScript und im Druck blieben Anliegen unsichtbar; Farben mit Bedeutung fehlten im Kontrastmodus
+- `DB_POOL_MAX`, `HSTS_SUBDOMAINS` und `HSTS_PRELOAD` wirkten im Produktions-Stack nicht
 - „Mein Bereich“ zeigte nur die acht neuesten eigenen Anliegen; ältere waren dort nicht erreichbar
 - Die Zahl der laufenden Abstimmungen in „Mein Bereich“ blieb bei fünf stehen
 - Unter Windows bemerkte der Entwicklungsserver Änderungen am Frontend erst nach einem Neustart

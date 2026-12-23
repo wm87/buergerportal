@@ -137,10 +137,16 @@ class ProfilForm(GestaltungMixin, forms.ModelForm):
         ]
         widgets = {'bio': forms.Textarea({'rows': 3})}
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Wie bei der Registrierung: Anliegen und Kommentare stehen unter einem Namen.
+        for name in ('vorname', 'nachname', 'email'):
+            self.fields[name].required = True
+
     def clean_email(self) -> str:
         email: str = self.cleaned_data['email']
         belegt = CustomUser.objects.exclude(pk=self.instance.pk).filter(email__iexact=email)
-        if email and belegt.exists():
+        if belegt.exists():
             raise ValidationError('Diese E-Mail-Adresse wird bereits verwendet.', code='doppelt')
         return email
 

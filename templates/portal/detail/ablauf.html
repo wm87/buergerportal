@@ -6,9 +6,11 @@
             <span class="ablauf-punkt" aria-hidden="true">{% if s.status == 'abgeschlossen' %}{% include 'components/icon.html' with name='haken' %}{% else %}{{ s.schritt_nr }}{% endif %}</span>
             <div>
                 <h3>{{ s.bezeichnung }}<span class="sr-only"> ({{ s.get_status_display }})</span></h3>
-                {% if s.status == 'aktiv' %}<p>{{ s.beschreibung }}</p>{% endif %}
+                {% if s.status == 'aktiv' %}<p>{{ s.beschreibung }}</p>{% elif s.status == 'uebersprungen' %}<p>Entfallen</p>{% endif %}
                 {% if s.notiz %}<p class="ablauf-notiz">{{ s.notiz }}</p>{% endif %}
-                {% if schritt_form and s.status == 'aktiv' %}
+                {% if schritt_form and s.status == 'aktiv' and s.schritt_nr == schritt_entscheidung %}
+                <p class="form-hint">Dieser Schritt endet mit der Entscheidung, die Sie unter „Behörden-Aktionen“ eintragen.</p>
+                {% elif schritt_form and s.status == 'aktiv' %}
                 <details class="action-details"{% if schritt_form.errors %} open{% endif %}>
                     <summary>Schritt abschließen</summary>
                     <form class="action-form" action="{% url 'portal:schritt_abschliessen' antrag.pk s.pk %}" method="post">
@@ -26,7 +28,7 @@
                 {% if s.status == 'abgeschlossen' %}{{ s.abgeschlossen_am|date:"d.m.Y" }}
                 {% elif s.ist_ueberfaellig %}{{ s.tage_ueberfaellig }} Tag{{ s.tage_ueberfaellig|pluralize:"e" }} überfällig
                 {% elif s.status == 'aktiv' %}{% if s.tage_bis_deadline == 0 %}bis heute{% else %}noch {{ s.tage_bis_deadline }} Tag{{ s.tage_bis_deadline|pluralize:"e" }}{% endif %}
-                {% else %}bis {{ s.deadline|date:"d.m.Y" }}{% endif %}
+                {% elif s.status == 'ausstehend' %}bis {{ s.deadline|date:"d.m.Y" }}{% endif %}
             </span>
         </li>
         {% endfor %}
