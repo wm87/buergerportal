@@ -2584,8 +2584,10 @@ button.card-link {
 .zahl {
     display: flex;
     flex-direction: column;
+    /* Zahlen bleiben auf einer Höhe, auch wenn eine Beschriftung zwei Zeilen braucht. */
+    justify-content: space-between;
     gap: 2px;
-    padding: 18px 22px;
+    padding: 18px clamp(14px, 1.65vw, 22px);
     border-left: 1px solid var(--border);
     color: var(--ink-3);
     font-size: 14px
