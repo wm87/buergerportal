@@ -10,7 +10,7 @@ from portal.models import Antrag
 
 
 class Command(BaseCommand):
-    help = 'Erstellt Demo-Konten und rund 115 Anliegen aus zehn Jahren (nur lokal).'
+    help = 'Erstellt Demo-Konten und rund 130 Anliegen aus zehn Jahren (nur lokal).'
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(

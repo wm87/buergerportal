@@ -106,7 +106,9 @@ test('Formular: Klick setzt den Ort und schlägt die Straße vor', async ({ page
   await karte.click();
   await expect(page.locator('.ortswahl-text')).toContainText('Markiert im Stadtbezirk');
   await expect(page.locator('#id_breitengrad')).toHaveValue(/^51\.\d{6}$/);
+  // Der erste Klick kommt aus der Gesamtansicht; die Karte zoomt heran und findet die Straße.
   const ort = page.getByLabel('Ort oder Adresse');
+  await expect(ort).toHaveValue(/\S/);
   await ort.fill('Eigene Angabe');
   await karte.click({ position: { x: 200, y: 150 } });
   await expect(ort).toHaveValue('Eigene Angabe');

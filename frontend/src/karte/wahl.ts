@@ -9,12 +9,14 @@ import { fromLonLat, toLonLat } from 'ol/proj';
 import VectorSource from 'ol/source/Vector';
 import { suche } from './dom';
 import { bezirksEbene, bezirksname, ladeBezirke, umlandEbene } from './ebenen';
-import { ansicht, grundkarte, schriftenGeladen, STADT } from './grundkarte';
+import { ansicht, grundkarte, ruhig, schriftenGeladen, STADT } from './grundkarte';
 import { ladeSymbole, marker, STANDFARBEN } from './marker';
 import { naechsteStrasse } from './strasse';
 
 /** So weit darf die nächste Straße entfernt sein, in Einheiten der Kartenprojektion. */
-const UMKREIS = 90;
+const UMKREIS = 160;
+/** Erst ab dieser Stufe enthalten die Kacheln auch die kleinen Straßen. */
+const NAH = 15;
 
 /**
  * Ortswahl im Formular: Ein Klick setzt die Nadel, füllt die Koordinaten und schlägt die
@@ -69,12 +71,24 @@ export async function starteOrtswahl(wurzel: HTMLElement) {
     quelle.addFeature(nadel);
     feld('breitengrad').value = breite.toFixed(6);
     feld('laengengrad').value = laenge.toFixed(6);
-    text.textContent = `Markiert im Stadtbezirk ${bezirk}.`;
+    text.textContent = `Markiert im Stadtbezirk ${bezirk}. Ein weiterer Klick versetzt die Nadel.`;
     entfernen.hidden = false;
   }
 
   const bezirkBei = (ort: number[]) =>
     bezirke.find((bezirk) => bezirk.getGeometry()?.intersectsCoordinate(ort));
+
+  function schlageStrasseVor([x, y]: [number, number]) {
+    const markiert = quelle.getFeatures()[0]?.getGeometry();
+    // Beim Heranzoomen kann die Nadel schon wieder entfernt oder versetzt worden sein.
+    if (!(markiert instanceof Point) || markiert.getCoordinates()[0] !== x) return;
+    const umgebung = [x - UMKREIS, y - UMKREIS, x + UMKREIS, y + UMKREIS];
+    const strasse = naechsteStrasse(grund.getFeaturesInExtent(umgebung), [x, y], UMKREIS);
+    // Eine eigene Angabe bleibt stehen, nur ein früherer Vorschlag wird ersetzt.
+    if (strasse && ['', vorschlag].includes(feld('standort').value)) {
+      feld('standort').value = vorschlag = strasse;
+    }
+  }
 
   karte.on('singleclick', ({ coordinate }) => {
     const bezirk = bezirkBei(coordinate);
@@ -84,12 +98,16 @@ export async function starteOrtswahl(wurzel: HTMLElement) {
     }
     const [x = 0, y = 0] = coordinate;
     setze([x, y], bezirksname(bezirk));
-    const umgebung = [x - UMKREIS, y - UMKREIS, x + UMKREIS, y + UMKREIS];
-    const strasse = naechsteStrasse(grund.getFeaturesInExtent(umgebung), [x, y], UMKREIS);
-    // Eine eigene Angabe bleibt stehen, nur ein früherer Vorschlag wird ersetzt.
-    if (strasse && ['', vorschlag].includes(feld('standort').value)) {
-      feld('standort').value = vorschlag = strasse;
+    if ((view.getZoom() ?? 0) >= NAH) {
+      schlageStrasseVor([x, y]);
+      return;
     }
+    view.animate({ center: [x, y], zoom: NAH + 1, duration: ruhig() ? 0 : 700 }, () => {
+      karte.once('rendercomplete', () => {
+        schlageStrasseVor([x, y]);
+      });
+      karte.render();
+    });
   });
   entfernen.addEventListener('click', leere);
 
