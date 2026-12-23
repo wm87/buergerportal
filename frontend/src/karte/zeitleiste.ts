@@ -3,10 +3,12 @@ import type { Anliegen } from './daten';
 import { el, symbol, zahl } from './dom';
 
 export const TAKT = 850;
+/** So viele Jahre stehen einzeln da. Alles davor fasst „früher“ zusammen, sonst wird es eng. */
+export const EINZELNE_JAHRE = 10;
 
 /**
  * Säulen je Jahr zum Anklicken. „Abspielen“ lässt die Anliegen Jahr für Jahr auf der Karte
- * erscheinen; der Zeitraum wächst dabei vom ersten Jahr bis heute.
+ * erscheinen; der Zeitraum wächst dabei bis heute. Ältere Jahre sind dabei von Anfang an zu sehen.
  */
 export function zeitleiste(
   ziel: HTMLElement,
@@ -17,51 +19,63 @@ export function zeitleiste(
   let jeJahr = zaehle(anliegen, ({ jahr }) => jahr);
   const erstes = Math.min(...jeJahr.keys());
   const letztes = Math.max(...jeJahr.keys());
-  const hoechste = Math.max(...jeJahr.values());
+  const erstesEinzelne = Math.max(erstes, letztes - EINZELNE_JAHRE + 1);
+  const abschnitte = [
+    ...(erstes < erstesEinzelne ? [{ von: erstes, bis: erstesEinzelne - 1 }] : []),
+    ...Array.from({ length: letztes - erstesEinzelne + 1 }, (_, stelle) => {
+      const jahr = erstesEinzelne + stelle;
+      return { von: jahr, bis: jahr };
+    }),
+  ];
+  // „Früher“ umfasst beliebig viele Jahre und zählt nicht mit, es würde alle Säulen kleindrücken.
+  const hoechste = Math.max(
+    ...[...jeJahr].filter(([jahr]) => jahr >= erstesEinzelne).map(([, anzahl]) => anzahl),
+  );
   let uhr: ReturnType<typeof setInterval> | undefined;
-  let einzeln: number | null = null;
 
   const titel = el('p', { class: 'zeit-titel' });
   const spielen = el('button', { class: 'zeit-spielen', type: 'button' });
   const alle = el('button', { class: 'zeit-alle', type: 'button' }, 'Alle Jahre');
-  const saeulen = Array.from({ length: letztes - erstes + 1 }, (_, stelle) => {
-    const jahr = erstes + stelle;
+  const saeulen = abschnitte.map(({ von, bis }) => {
+    const frueher = bis < erstesEinzelne;
     const balken = el('i', { 'aria-hidden': 'true' });
     const knopf = el(
       'button',
-      { type: 'button' },
+      { type: 'button', class: frueher ? 'zeit-frueher' : '' },
       el('span', { class: 'zeit-saeule' }, balken),
-      el('span', { class: 'zeit-jahr', 'aria-hidden': 'true' }, String(jahr)),
+      el('span', { class: 'zeit-jahr', 'aria-hidden': 'true' }, frueher ? 'früher' : String(von)),
     );
     knopf.addEventListener('click', () => {
       halteAn();
-      if (einzeln === jahr) setze(erstes, letztes);
-      else setze(jahr, jahr);
+      if (zeitraum.von === von && zeitraum.bis === bis) setze(erstes, letztes);
+      else setze(von, bis);
     });
-    return { jahr, balken, knopf };
+    return { von, bis, frueher, balken, knopf };
   });
   let zeitraum = { von: erstes, bis: letztes };
 
+  const zeitspanne = (von: number, bis: number) =>
+    von === bis ? String(von) : `${von} bis ${bis}`;
+  const summe = (von: number, bis: number) =>
+    [...jeJahr].reduce((wert, [jahr, n]) => (jahr >= von && jahr <= bis ? wert + n : wert), 0);
+
   /** Säulen und Summe folgen den übrigen Filtern der Karte. */
   function zeichne() {
-    const { von, bis } = zeitraum;
-    let summe = 0;
-    for (const { jahr, balken, knopf } of saeulen) {
-      const anzahl = jeJahr.get(jahr) ?? 0;
-      if (jahr >= von && jahr <= bis) summe += anzahl;
-      balken.style.height = `${anzahl ? Math.max(8, (anzahl / hoechste) * 100) : 0}%`;
-      knopf.setAttribute('aria-label', `${jahr}: ${anzahl} Anliegen`);
+    for (const { von, bis, frueher, balken, knopf } of saeulen) {
+      const anzahl = summe(von, bis);
+      if (frueher) balken.textContent = zahl(anzahl);
+      else balken.style.height = `${anzahl ? Math.max(8, (anzahl / hoechste) * 100) : 0}%`;
+      knopf.setAttribute('aria-label', `${zeitspanne(von, bis)}: ${zahl(anzahl)} Anliegen`);
     }
-    const text = von === bis ? String(von) : `${von} bis ${bis}`;
-    titel.replaceChildren(el('b', {}, text), ` ${zahl(summe)} Anliegen`);
+    const { von, bis } = zeitraum;
+    titel.replaceChildren(el('b', {}, zeitspanne(von, bis)), ` ${zahl(summe(von, bis))} Anliegen`);
   }
 
   function setze(von: number, bis: number) {
-    einzeln = von === bis ? von : null;
     const ganz = von === erstes && bis === letztes;
     zeitraum = { von, bis };
-    for (const { jahr, knopf } of saeulen) {
-      const drin = jahr >= von && jahr <= bis;
+    for (const { von: beginn, bis: ende, knopf } of saeulen) {
+      const drin = beginn >= von && ende <= bis;
       knopf.classList.toggle('blass', !drin);
       knopf.setAttribute('aria-pressed', String(!ganz && drin));
     }
@@ -89,12 +103,12 @@ export function zeitleiste(
       halteAn();
       return;
     }
-    let jahr = erstes;
-    setze(erstes, jahr);
+    const enden = abschnitte.map(({ bis }) => bis).values();
+    setze(erstes, enden.next().value ?? letztes);
     uhr = setInterval(() => {
-      jahr += 1;
-      setze(erstes, jahr);
-      if (jahr >= letztes) halteAn();
+      const bis = enden.next().value ?? letztes;
+      setze(erstes, bis);
+      if (bis >= letztes) halteAn();
     }, TAKT);
     zeigeKnopf();
   });

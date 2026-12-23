@@ -409,6 +409,33 @@
     line-height: 1.7
 }
 
+/* Ältere Jahre: eine Zahl statt einer Säule, weil sie sich mit einem Jahr nicht vergleichen lassen */
+.zeit-jahre .zeit-frueher {
+    flex: 0 0 52px
+}
+
+.zeit-frueher .zeit-saeule i {
+    height: auto;
+    max-width: none;
+    padding: 1px 0;
+    border-radius: var(--r-xs) var(--r-xs) 0 0;
+    background: var(--brand-bg);
+    color: var(--brand-dark);
+    font-size: 12.5px;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600
+}
+
+.zeit-jahre .zeit-frueher:hover i {
+    background: var(--brand-mid)
+}
+
+.zeit-jahre .zeit-frueher.blass i {
+    background: var(--surface-2);
+    color: var(--ink-3)
+}
+
 .zeit-jahre button.blass i {
     background: #C9D8E6
 }
@@ -631,8 +658,17 @@
 }
 
 @media (max-width: 480px) {
-    .zeit-jahre button:nth-child(odd) .zeit-jahr {
+    /* Jede zweite Zahl, vom laufenden Jahr aus gezählt */
+    .zeit-jahre button:nth-last-child(even):not(.zeit-frueher) .zeit-jahr {
         color: transparent
+    }
+
+    .zeit-jahre .zeit-frueher {
+        flex-basis: 40px
+    }
+
+    .zeit-jahre button {
+        padding-inline: 2px
     }
 }
 

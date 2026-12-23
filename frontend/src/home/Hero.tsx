@@ -49,9 +49,12 @@ export function Hero({ stats, daysToDecision, cases, process, links, mapTiles }:
                   id="start-suche"
                   name="q"
                   type="search"
-                  placeholder="Straße, Stichwort oder Aktenzeichen"
+                  placeholder="Ort, Stichwort, Aktenzeichen"
                 />
-                <button type="submit">Suchen</button>
+                <button type="submit">
+                  <span>Suchen</span>
+                  <Icon name="suche" />
+                </button>
               </div>
             </form>
           </search>

@@ -262,6 +262,27 @@ describe('Zeitleiste', () => {
     );
   });
 
+  it('fasst alles vor den letzten zehn Jahren zusammen und beginnt beim Abspielen damit', () => {
+    const viele = Array.from({ length: 23 }, (_, i) => ({ ...anliegen, id: i, jahr: 2014 + i }));
+    const ziel = document.createElement('div');
+    document.body.replaceChildren(ziel);
+    zeitleiste(ziel, '/icons.svg', viele, wechsel);
+    expect(screen.getAllByRole('button', { name: /Anliegen$/ })).toHaveLength(11);
+    const frueher = screen.getByRole('button', { name: '2014 bis 2026: 13 Anliegen' });
+    expect(frueher).toHaveTextContent('13früher');
+    fireEvent.click(frueher);
+    expect(wechsel).toHaveBeenLastCalledWith(2014, 2026);
+    fireEvent.click(frueher);
+    expect(wechsel).toHaveBeenLastCalledWith(2014, 2036);
+    fireEvent.click(screen.getByRole('button', { name: 'Entwicklung abspielen' }));
+    expect(wechsel).toHaveBeenLastCalledWith(2014, 2026);
+    vi.advanceTimersByTime(TAKT);
+    expect(wechsel).toHaveBeenLastCalledWith(2014, 2027);
+    vi.advanceTimersByTime(TAKT * 20);
+    expect(wechsel).toHaveBeenLastCalledWith(2014, 2036);
+    expect(screen.getByRole('button', { name: 'Entwicklung abspielen' })).toBeInTheDocument();
+  });
+
   it('spielt die Entwicklung ab, hält am Ende an und lässt sich unterbrechen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Entwicklung abspielen' }));
     expect(wechsel).toHaveBeenLastCalledWith(2024, 2024);
