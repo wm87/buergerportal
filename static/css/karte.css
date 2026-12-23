@@ -1,0 +1,703 @@
+/* Kartenseite, kleine Karten und alles, was auf einer Karte liegt */
+:root {
+    --stand-abstimmung: #7C3AED;
+    --stand-laufend: #165D91;
+    --stand-entschieden: #7F8D9D
+}
+
+.stand-punkt {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--stand-entschieden)
+}
+
+.stand-abstimmung {
+    background: var(--stand-abstimmung)
+}
+
+.stand-laufend {
+    background: var(--stand-laufend)
+}
+
+/* ── Aufbau ── */
+.kartenseite {
+    display: grid;
+    grid-template-columns: 392px minmax(0, 1fr);
+    height: calc(100dvh - var(--nav-h));
+    min-height: 600px;
+    border-bottom: 1px solid var(--border)
+}
+
+/* In der Demo steht über der Navigation noch die Hinweisleiste. */
+.demo-leiste ~ main .kartenseite {
+    height: calc(100dvh - var(--nav-h) - 45px)
+}
+
+.karte-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--border);
+    background: var(--surface)
+}
+
+.karte-kopf {
+    display: grid;
+    gap: 14px;
+    padding: 22px 22px 16px
+}
+
+.karte-kopf h1 {
+    font-size: 22px;
+    letter-spacing: -.015em
+}
+
+.karte-filter {
+    display: grid;
+    gap: 8px
+}
+
+.karte-auswahl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px
+}
+
+.karte-stand {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px
+}
+
+.karte-stand button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 7px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink-2);
+    text-align: left;
+    transition: border-color var(--ease), background var(--ease)
+}
+
+.karte-stand b {
+    font-family: 'Sora Variable', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink)
+}
+
+.karte-stand span {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    line-height: 1.35
+}
+
+.karte-stand button:hover {
+    border-color: var(--brand-mid)
+}
+
+.karte-stand button[aria-pressed=true] {
+    border-color: var(--brand);
+    background: var(--brand-bg);
+    box-shadow: inset 0 0 0 1px var(--brand)
+}
+
+.karte-ergebnis {
+    padding: 10px 22px;
+    border-block: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.karte-ergebnis b {
+    color: var(--ink)
+}
+
+.karte-liste {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none
+}
+
+.karte-liste button {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 22px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    color: inherit;
+    text-align: left
+}
+
+.karte-liste button:hover {
+    background: var(--surface-2)
+}
+
+.karte-liste button:focus-visible {
+    outline-offset: -3px
+}
+
+.karte-liste button[aria-pressed=true] {
+    background: var(--brand-bg)
+}
+
+.karte-liste .stand-punkt {
+    margin-top: 6px
+}
+
+.karte-liste strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4
+}
+
+.karte-liste small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: 13px
+}
+
+.karte-rest, .karte-hinweis {
+    padding: 18px 22px;
+    color: var(--ink-3);
+    font-size: 14px
+}
+
+.karte-stoerung, .bereit noscript {
+    display: none
+}
+
+.gestoert .karte-stoerung {
+    display: block
+}
+
+.gestoert .karte-ergebnis {
+    display: none
+}
+
+/* ── Kartenfläche ── */
+.karte-rahmen {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #F4F6F8
+}
+
+.karte-flaeche {
+    position: absolute;
+    inset: 0;
+    cursor: grab
+}
+
+.karte-flaeche:active {
+    cursor: grabbing
+}
+
+.karte-flaeche.zeigt {
+    cursor: pointer
+}
+
+.karte-flaeche:focus-visible {
+    outline-offset: -4px
+}
+
+.karte-flaeche .ol-attribution, .kleine-karte .ol-attribution {
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: 1px 8px;
+    border-radius: var(--r-sm) 0 0 0;
+    background: rgba(255, 255, 255, .8);
+    font-size: 11.5px
+}
+
+.ol-attribution ul {
+    color: var(--ink-3);
+    text-shadow: none
+}
+
+.ol-attribution a {
+    color: inherit
+}
+
+.karte-modus {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--sh-md)
+}
+
+.karte-modus button {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600
+}
+
+.karte-modus button:hover {
+    background: var(--surface-2)
+}
+
+.karte-modus button[aria-pressed=true] {
+    background: var(--brand);
+    color: #fff
+}
+
+.karte-knoepfe {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--sh-md)
+}
+
+.karte-knoepfe button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: none;
+    color: var(--ink-2);
+    font-size: 17px
+}
+
+.karte-knoepfe button:first-child {
+    border-top: 0;
+    border-radius: var(--r-md) var(--r-md) 0 0
+}
+
+.karte-knoepfe button:last-child {
+    border-radius: 0 0 var(--r-md) var(--r-md)
+}
+
+.karte-knoepfe button:hover {
+    background: var(--brand-bg);
+    color: var(--brand-dark)
+}
+
+/* ── Zeitleiste ── */
+.karte-zeit {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 14px;
+    width: min(600px, calc(100% - 32px));
+    padding: 12px 18px 8px 14px;
+    border-radius: var(--r-lg);
+    background: rgba(255, 255, 255, .96);
+    box-shadow: var(--sh-lg);
+    transform: translateX(-50%)
+}
+
+.karte-zeit[hidden] {
+    display: none
+}
+
+.zeit-spielen {
+    display: grid;
+    grid-row: 1 / 3;
+    place-items: center;
+    align-self: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 19px;
+    transition: background var(--ease)
+}
+
+.zeit-spielen:hover {
+    background: var(--brand-dark)
+}
+
+.zeit-kopf {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 22px;
+    font-size: 13.5px
+}
+
+.zeit-titel {
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums
+}
+
+.zeit-titel b {
+    color: var(--ink)
+}
+
+.zeit-alle {
+    border: 0;
+    background: none;
+    color: var(--brand);
+    font-size: 13.5px;
+    font-weight: 600
+}
+
+.zeit-alle[hidden] {
+    display: none
+}
+
+.zeit-jahre {
+    display: flex
+}
+
+.zeit-jahre button {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 3px 0;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none
+}
+
+.zeit-saeule {
+    display: flex;
+    align-items: flex-end;
+    height: 34px
+}
+
+.zeit-saeule i {
+    display: block;
+    width: 100%;
+    max-width: 34px;
+    margin: 0 auto;
+    border-radius: 3px 3px 0 0;
+    background: var(--brand);
+    transition: background 250ms, opacity 250ms
+}
+
+.zeit-jahr {
+    display: block;
+    border-top: 1px solid var(--border-2);
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.7
+}
+
+.zeit-jahre button.blass i {
+    background: #C9D8E6
+}
+
+.zeit-jahre button:hover i {
+    background: var(--brand-dark)
+}
+
+.karte-meldung {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    max-width: calc(100% - 140px);
+    padding: 10px 18px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    opacity: 0;
+    transform: translate(-50%, -8px);
+    transition: opacity 200ms, transform 200ms;
+    pointer-events: none
+}
+
+.karte-meldung.sichtbar {
+    opacity: 1;
+    transform: translate(-50%, 0)
+}
+
+/* ── Ausgewähltes Anliegen ── */
+.karte-blase {
+    position: relative;
+    width: 330px;
+    padding: 18px 20px 16px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: 0 12px 36px rgba(12, 51, 84, .24);
+    outline: 0
+}
+
+.karte-blase[hidden] {
+    display: none
+}
+
+.karte-blase::after {
+    position: absolute;
+    bottom: -7px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+    background: var(--surface);
+    content: '';
+    transform: rotate(45deg)
+}
+
+.karte-blase:focus-visible {
+    box-shadow: 0 12px 36px rgba(12, 51, 84, .24), 0 0 0 3px var(--brand-mid)
+}
+
+.karte-blase h2 {
+    margin-top: 10px;
+    font-size: 16.5px;
+    line-height: 1.35
+}
+
+.karte-blase h2 a {
+    color: var(--ink)
+}
+
+.karte-blase h2 a:hover {
+    color: var(--brand)
+}
+
+.karte-blase-ort {
+    display: flex;
+    gap: 7px;
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 13.5px;
+    line-height: 1.45
+}
+
+.karte-blase-ort .icon {
+    margin-top: 2px
+}
+
+.karte-blase-stimmen {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px 12px;
+    margin-top: 12px;
+    font-size: 13.5px
+}
+
+.karte-blase-stimmen span {
+    color: var(--ink-3)
+}
+
+.karte-blase-stimmen progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 3px;
+    appearance: none;
+    background: var(--bg-2);
+    overflow: hidden
+}
+
+.karte-blase-stimmen progress::-webkit-progress-bar {
+    background: var(--bg-2)
+}
+
+.karte-blase-stimmen progress::-webkit-progress-value {
+    border-radius: 3px;
+    background: var(--stand-abstimmung)
+}
+
+.karte-blase-stimmen progress::-moz-progress-bar {
+    border-radius: 3px;
+    background: var(--stand-abstimmung)
+}
+
+.karte-blase-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    font-size: 14.5px;
+    font-weight: 600
+}
+
+.karte-zu {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-3)
+}
+
+.karte-zu:hover {
+    background: var(--bg);
+    color: var(--ink)
+}
+
+.karte-rahmen > .karte-blase {
+    position: absolute;
+    right: 12px;
+    bottom: 30px;
+    left: 12px;
+    width: auto
+}
+
+.karte-rahmen > .karte-blase::after {
+    display: none
+}
+
+/* ── Schmale Bildschirme: Karte oben, Liste darunter ── */
+@media (max-width: 860px) {
+    .kartenseite {
+        display: flex;
+        flex-direction: column
+    }
+
+    .kartenseite, .demo-leiste ~ main .kartenseite {
+        height: auto
+    }
+
+    .karte-rahmen {
+        order: -1;
+        height: min(66dvh, 560px)
+    }
+
+    .karte-panel {
+        border-right: 0
+    }
+
+    .karte-liste {
+        overflow: visible
+    }
+
+    .karte-kopf, .karte-ergebnis, .karte-liste button, .karte-rest {
+        padding-inline: 16px
+    }
+
+    .karte-modus {
+        top: 10px;
+        left: 10px
+    }
+
+    .karte-knoepfe {
+        top: 10px;
+        right: 10px
+    }
+
+    .karte-zeit {
+        bottom: 22px;
+        padding: 9px 12px 5px 10px;
+        gap: 0 10px
+    }
+
+    .zeit-spielen {
+        width: 40px;
+        height: 40px
+    }
+
+    .zeit-saeule {
+        height: 22px
+    }
+
+    .zeit-jahr {
+        font-size: 11px
+    }
+}
+
+@media (max-width: 480px) {
+    .zeit-jahre button:nth-child(odd) .zeit-jahr {
+        color: transparent
+    }
+}
+
+/* ── Ortswahl im Formular ── */
+.ortswahl-karte {
+    position: relative;
+    height: 340px;
+    overflow: hidden;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-md);
+    background: #F4F6F8;
+    cursor: crosshair
+}
+
+.ortswahl p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 14px
+}
+
+.ortswahl:not(.bereit) {
+    opacity: .6
+}
+
+.ortswahl-entfernen {
+    border: 0;
+    background: none;
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 600
+}
+
+.ortswahl-entfernen[hidden] {
+    display: none
+}
+
+.ortswahl .ol-zoom {
+    top: 10px;
+    right: 10px;
+    left: auto;
+    padding: 0;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--sh-md)
+}
+
+.ortswahl .ol-zoom button {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    background: none;
+    color: var(--ink-2);
+    font-size: 20px;
+    font-weight: 500
+}
+
+.ortswahl .ol-attribution {
+    right: 0;
+    bottom: 0;
+    padding: 1px 8px;
+    border-radius: var(--r-sm) 0 0 0;
+    background: rgba(255, 255, 255, .8);
+    font-size: 11.5px
+}

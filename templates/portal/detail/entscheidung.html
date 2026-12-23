@@ -1,11 +1,11 @@
-<section class="entscheidung-banner {{ entscheidung.get_ergebnis_css }}">
-    <h2 class="entscheidung-result-text">Offizielle Entscheidung: {{ entscheidung.get_ergebnis_display }}</h2>
-    <dl class="entscheidung-body">
-        <dt>Begründung</dt><dd>{{ entscheidung.begruendung|linebreaksbr }}</dd>
-        {% if entscheidung.massnahmen %}<dt>Geplante Maßnahmen</dt><dd>{{ entscheidung.massnahmen|linebreaksbr }}</dd>{% endif %}
-        {% if entscheidung.frist %}<dt>Umsetzungsfrist</dt><dd>{{ entscheidung.frist|date:"d.m.Y" }}</dd>{% endif %}
-        {% if entscheidung.rechtsmittel %}<dt>Rechtsmittelbelehrung</dt><dd>{{ entscheidung.rechtsmittel|linebreaksbr }}</dd>{% endif %}
-        <dt>Entschieden durch</dt>
-        <dd>{{ entscheidung.amtstraeger.display_name }}{% if entscheidung.amtstraeger.abteilung %}, {{ entscheidung.amtstraeger.abteilung }}{% endif %} am {{ entscheidung.erstellt_am|date:"d.m.Y" }}</dd>
+<section class="card akte-teil entscheid {{ entscheidung.get_ergebnis_css }}" aria-labelledby="entscheid-titel">
+    <p>Entscheidung vom {{ entscheidung.erstellt_am|date:"j. F Y" }}</p>
+    <h2 id="entscheid-titel">{{ entscheidung.get_ergebnis_display }}</h2>
+    <div class="akte-text">{{ entscheidung.begruendung|linebreaks }}</div>
+    <dl>
+        {% if entscheidung.massnahmen %}<div><dt>Geplante Maßnahmen</dt><dd>{{ entscheidung.massnahmen|linebreaksbr }}</dd></div>{% endif %}
+        {% if entscheidung.frist %}<div><dt>Umsetzung bis</dt><dd>{{ entscheidung.frist|date:"j. F Y" }}</dd></div>{% endif %}
+        <div><dt>Entschieden durch</dt><dd>{{ entscheidung.amtstraeger.display_name }}{% if entscheidung.amtstraeger.abteilung %}, {{ entscheidung.amtstraeger.abteilung }}{% endif %}</dd></div>
+        {% if entscheidung.rechtsmittel %}<div><dt>Rechtsmittel</dt><dd>{{ entscheidung.rechtsmittel|linebreaksbr }}</dd></div>{% endif %}
     </dl>
 </section>

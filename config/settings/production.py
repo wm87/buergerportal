@@ -1,6 +1,7 @@
 """Produktivbetrieb. Unsichere oder fehlende Werte verhindern den Start."""
 
 from django.core.exceptions import ImproperlyConfigured
+from whitenoise.compress import Compressor
 
 from config import env
 
@@ -46,4 +47,6 @@ if env.flag('HINTER_PROXY', default=False):
 STORAGES['staticfiles'] = {
     'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
 }
+# Das Kartenpaket ist bereits komprimiert, und Browser rufen nur Teile davon ab.
+WHITENOISE_SKIP_COMPRESS_EXTENSIONS = (*Compressor.SKIP_COMPRESS_EXTENSIONS, 'pmtiles')
 LOGGING['handlers']['console']['formatter'] = 'json'

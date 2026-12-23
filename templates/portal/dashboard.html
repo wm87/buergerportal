@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Mein Bereich – Bürger Portal{% endblock %}
+{% block title %}Mein Bereich – {% portal_name %}{% endblock %}
 {% block content %}
 <div class="page">
     <div class="page-head">
@@ -8,14 +8,14 @@
             <h1>Guten Tag, {{ user.vorname|default:user.username }}</h1>
             <p>Übersicht Ihrer Anliegen und laufender Abstimmungen</p>
         </div>
-        <div class="page-head-actions"><a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Neues Anliegen</a></div>
+        <div class="page-head-actions"><a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">{% include 'components/icon.html' with name='plus' %}Neues Anliegen</a></div>
     </div>
 
-    <section class="kpi-grid" aria-label="Kennzahlen">
-        <div class="kpi-card kpi-accent"><div class="kpi-label">Eingereicht</div><div class="kpi-value">{{ stats.total }}</div><div class="kpi-sub">Anliegen gesamt</div></div>
-        <div class="kpi-card kpi-warning"><div class="kpi-label">Aktiv</div><div class="kpi-value">{{ stats.in_bearbeitung }}</div><div class="kpi-sub">In Bearbeitung</div></div>
-        <div class="kpi-card kpi-success"><div class="kpi-label">Abgeschlossen</div><div class="kpi-value">{{ stats.abgeschlossen }}</div><div class="kpi-sub">Erledigt</div></div>
-        <div class="kpi-card kpi-danger"><div class="kpi-label">Ungelesen</div><div class="kpi-value">{{ stats.ungelesen }}</div><div class="kpi-sub">Benachrichtigungen</div></div>
+    <section class="card zahlenzeile" aria-label="Kennzahlen">
+        <div class="zahl"><span>Eingereicht</span><b>{{ stats.total }}</b></div>
+        <div class="zahl"><span>Davon noch offen</span><b>{{ stats.laufend }}</b></div>
+        <a href="{% url 'portal:antraege_liste' %}?status=beteiligung" class="zahl"><span>Laufende Abstimmungen</span><b>{{ abstimmungen|length }}</b></a>
+        <a href="#benachrichtigungen-titel" class="zahl"><span>Neue Nachrichten</span><b>{{ stats.ungelesen }}</b></a>
     </section>
 
     <div class="dash-grid">

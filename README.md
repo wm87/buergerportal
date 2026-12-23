@@ -1,8 +1,8 @@
 <div align="center">
 
-# Bürger Portal
+# Bürger Portal Leipzig
 
-**Digitale Bürgerbeteiligung mit nachvollziehbarem Ablauf, von der Einreichung bis zur Entscheidung.**
+**Was soll sich in Leipzig ändern? Anliegen auf der Karte einreichen, mitentscheiden und bis zum Ergebnis verfolgen.**
 
 [![CI](https://github.com/wm87/buergerportal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/buergerportal/actions/workflows/ci.yml)
 [![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -13,16 +13,16 @@
 
 ### [▶ Live-Demo öffnen](https://wm87.github.io/buergerportal/)
 
-[Als Bürger ansehen](https://wm87.github.io/buergerportal/buerger/portal/) · [Als Verwaltung ansehen](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik ansehen](https://wm87.github.io/buergerportal/portal/statistiken/)
+[Karte ansehen](https://wm87.github.io/buergerportal/portal/karte/) · [Als Bürger ansehen](https://wm87.github.io/buergerportal/buerger/portal/) · [Als Verwaltung ansehen](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik ansehen](https://wm87.github.io/buergerportal/portal/statistiken/)
 
-[![Startseite des Bürger Portals mit Kennzahlen und Einstieg in die Anliegen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
+[![Startseite des Bürger Portals Leipzig: Stadtkarte mit laufenden Vorgängen, Suche und Kennzahlen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
 
 </div>
 
-Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, wie lange Entscheidungen dauern, wie sie ausfallen und ob sie dem Bürgervotum folgen. Die Daten dahinter stehen als CSV bereit.
+Bürgerinnen und Bürger markieren Anliegen auf der Karte, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, wie lange Entscheidungen dauern, wie sie ausfallen und ob sie dem Bürgervotum folgen. Die Daten dahinter stehen als CSV bereit.
 
 > [!NOTE]
-> Bürger Portal ist eine Referenzanwendung, kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
+> Dies ist eine unabhängige Referenzanwendung und **kein Angebot der Stadt Leipzig**. Sie ist kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
 
 **Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Betrieb](#betrieb) · [Sicherheit](#sicherheit) · [Grenzen](#grenzen) · [Lizenz](#lizenz)
 
@@ -30,17 +30,23 @@ Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die V
 
 **<https://wm87.github.io/buergerportal/>**
 
-Die Demo zeigt rund 130 erfundene Anliegen aus der fiktiven Stadt Musterstadt. Über die Leiste am oberen Rand wechseln Sie ohne Anmeldung zwischen drei Ansichten:
+Die Demo zeigt rund 130 erfundene Anliegen an echten Leipziger Orten. Personen, Zustände und Entscheidungen sind frei erfunden. Über die Leiste am oberen Rand wechseln Sie ohne Anmeldung zwischen drei Ansichten:
 
 | Ansicht                                                                              | Zeigt                                                             |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| [Gast](https://wm87.github.io/buergerportal/)                                        | Startseite, Suche, Fallakten, Statistik                           |
+| [Gast](https://wm87.github.io/buergerportal/)                                        | Karte, Suche, Fallakten, Statistik                                |
 | [Bürger](https://wm87.github.io/buergerportal/buerger/portal/)                       | eigene Anliegen, Benachrichtigungen, laufende Abstimmungen        |
 | [Verwaltung](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/)      | Arbeitsliste, überfällige Fristen, Formulare zur Bearbeitung      |
 
-GitHub Pages liefert nur statische Dateien aus. Suchen, Filtern und Blättern funktionieren, Anmelden und Speichern nicht. Die vollständige Anwendung läuft lokal mit [einem Befehl](#schnellstart).
+GitHub Pages liefert nur statische Dateien aus. Karte, Suche und Filter funktionieren, Anmelden und Speichern nicht. Die vollständige Anwendung läuft lokal mit [einem Befehl](#schnellstart).
 
 ## Funktionen
+
+**Karte von Leipzig**
+
+Alle Anliegen auf einen Blick: nach Thema, Stand und Stadtbezirk filtern, einzelne Jahre wählen oder die Entwicklung seit 2017 abspielen. Beim Einreichen markiert ein Klick den Ort und schlägt die nächste Straße vor. Die Karte ist mit OpenLayers gebaut und lädt ihre Daten vom eigenen Server, ein fremder Kartendienst ist nicht beteiligt.
+
+[![Karte von Leipzig mit gruppierten Anliegen, Filtern und Zeitleiste](docs/showcase/karte.webp)](https://wm87.github.io/buergerportal/portal/karte/)
 
 <table>
 <tr>
@@ -48,9 +54,9 @@ GitHub Pages liefert nur statische Dateien aus. Suchen, Filtern und Blättern fu
 
 **Fallakte mit Ablauf**
 
-Jedes Anliegen zeigt Status, Fristen, Zuständige und den Fortschritt in sieben Schritten.
+Jedes Anliegen zeigt Abstimmung, Lage, Fristen, Zuständige und den Fortschritt in sieben Schritten.
 
-<img src="docs/showcase/fallakte.webp" alt="Fallakte mit Bearbeitungsablauf und Metadaten">
+<img src="docs/showcase/fallakte.webp" alt="Fallakte mit Abstimmung, Lagekarte und Bearbeitungsablauf">
 
 </td>
 <td width="50%" valign="top">
@@ -143,8 +149,9 @@ Views prüfen Rechte und Eingaben und rufen dann `services` auf. Fachregeln steh
 | Backend   | Python 3.15, Django 6.1, psycopg 3 mit Verbindungspool              |
 | Datenbank | PostgreSQL 19                                                       |
 | Frontend  | Django-Templates, React 19, TypeScript 6, Vite 8                    |
+| Karte     | OpenLayers 10, eigene Vektorkacheln (PMTiles) aus OpenStreetMap     |
 | Betrieb   | Docker, Gunicorn, WhiteNoise                                        |
-| Qualität  | pytest, Vitest, Ruff, mypy (strict), ESLint, Prettier               |
+| Qualität  | pytest, Vitest, Playwright, axe, Ruff, mypy (strict), ESLint        |
 | Pakete    | uv (`uv.lock`) und npm (`package-lock.json`), beide mit Prüfsummen  |
 
 <details>
@@ -160,15 +167,19 @@ portal/
   services.py   alle schreibenden Abläufe mit Fachregeln, Transaktionen und Sperren
   abfragen.py   lesende Abfragen für Startseite, Listen und Übersichten
   statistik.py  Auswertungen des öffentlichen Berichts und Rohdaten
+  geo.py        Stadtbezirke, Entfernungen und Umrisse
   views/        HTTP-Schicht: öffentlich, Vorgang, Übersichten, Medien
   demo/         Demo-Daten und statischer Export
 frontend/src/
   site/         Verhalten aller Seiten (Menüs, Filter, Benachrichtigungen)
   home/         React-Startseite
+  karte/        Kartenseite, Lagekarte, Ortswahl und Kartenstil
   statistik/    Anzeige der Werte in den Diagrammen
   demo/         Ersatz für Serverfunktionen in der Live-Demo
 templates/    Seiten und Bausteine
 tests/        Backend-Tests
+e2e/          Browsertests gegen die exportierte Demo
+werkzeuge/    Skript für die Kartendaten
 ```
 
 </details>
@@ -213,6 +224,14 @@ Der Quelltext ist in die Container eingebunden: Änderungen an Python, Templates
 | Frontend: alle Prüfungen         | `npm ci && npm run check`                                    |
 | Migration erstellen              | `docker compose exec web python manage.py makemigrations`    |
 | Demo-Daten neu, **löscht alles** | `docker compose exec web python manage.py demo_data --clear` |
+
+Die Browsertests öffnen jede Seitenart der exportierten Demo in Chrome. Sie prüfen Karte, Filter und Statistik, zehn Bildschirmbreiten und die Barrierefreiheit nach WCAG 2.2 AA mit axe. In der CI laufen sie vor jeder Veröffentlichung der Demo:
+
+```bash
+DEMO_URL=https://wm87.github.io/buergerportal/ npm run build
+docker compose run --rm --no-deps -e DJANGO_SETTINGS_MODULE=config.settings.demo -v "$PWD/demo:/demo" web python manage.py demo_export /demo/seite
+DEMO_ORDNER=demo/seite npm run test:e2e
+```
 
 Die Backend-Befehle setzen eine laufende Umgebung voraus. Mit `make` geht es kürzer: `make help` zeigt alle Ziele, `make check` führt dieselben Prüfungen aus wie die CI.
 

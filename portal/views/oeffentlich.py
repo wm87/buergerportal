@@ -4,7 +4,7 @@ import csv
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_safe
@@ -27,12 +27,14 @@ def antraege_liste(request: HttpRequest) -> HttpResponse:
     suche = request.GET.get('q', '').strip()
     kategorie = request.GET.get('kat', '')
     status = request.GET.get('status', '')
+    bezirk = request.GET.get('bezirk', '')
     antraege = abfragen.filtere(
         Antrag.objects.veroeffentlicht().mit_zaehlern(),
         suche=suche,
         suchfelder=('titel', 'beschreibung', 'standort', 'aktenzeichen'),
         kategorie=kategorie,
         status=status,
+        stadtbezirk=bezirk,
     ).order_by('-erstellt_am')
     return render(
         request,
@@ -44,10 +46,26 @@ def antraege_liste(request: HttpRequest) -> HttpResponse:
             'suche': suche,
             'kategorie': kategorie,
             'status_filter': status,
+            'bezirk': bezirk,
             'kategorie_choices': Antrag.Kategorie.choices,
             'status_choices': Antrag.Status.choices,
+            'bezirk_choices': Antrag.Stadtbezirk.choices,
         },
     )
+
+
+@require_safe
+def karte(request: HttpRequest) -> HttpResponse:
+    kontext = {
+        'kategorien': [(k.value, k.label, Antrag.KATEGORIE_ICONS[k]) for k in Antrag.Kategorie],
+        'bezirke': Antrag.Stadtbezirk.choices,
+    }
+    return render(request, 'portal/karte.html', kontext)
+
+
+@require_safe
+def kartendaten(_request: HttpRequest) -> JsonResponse:
+    return JsonResponse({'anliegen': abfragen.kartendaten()})
 
 
 @require_safe

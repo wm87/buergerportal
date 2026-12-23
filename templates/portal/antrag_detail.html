@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
-{% load humanize %}
-{% block title %}{{ antrag.aktenzeichen }} – {{ antrag.titel|truncatechars:50 }}{% endblock %}
+{% load humanize static django_vite %}
+{% block title %}{{ antrag.titel|truncatechars:60 }} – {% portal_name %}{% endblock %}
 {% block beschreibung %}{{ antrag.beschreibung|truncatechars:155 }}{% endblock %}
+{% block extra_css %}
+<link href="{% static 'css/karte.css' %}" rel="stylesheet">
+<link href="{% static 'css/fallakte.css' %}" rel="stylesheet">
+{% endblock %}
 {% block content %}
-<div class="page-wide">
+<div class="page akte">
     <nav class="breadcrumb" aria-label="Brotkrumen">
         <a href="{% url 'portal:antraege_liste' %}">Anliegen</a>
         <span class="sep" aria-hidden="true">›</span>
@@ -12,44 +16,34 @@
         <span aria-current="page">{{ antrag.aktenzeichen }}</span>
     </nav>
 
-    <div class="detail-layout">
-        <div class="detail-main">
-            <div class="card detail-header-card">
-                <div class="detail-akz">{{ antrag.aktenzeichen }}</div>
-                <h1 class="detail-title">{{ antrag.titel }}</h1>
-                <div class="detail-tags">
-                    <span class="kat-chip">{{ antrag.get_kategorie_display }}</span>
-                    <span class="status-badge {{ antrag.get_status_css }}">{{ antrag.get_status_display }}</span>
-                    <span class="prio-badge prio-{{ antrag.prioritaet }}">{{ antrag.get_prioritaet_display }}</span>
-                    {% if not antrag.oeffentlich %}<span class="badge badge-gray">Nicht öffentlich</span>{% endif %}
-                    {% if antrag.abstimmung_offen %}<span class="live-pill">LIVE Abstimmung</span>{% endif %}
-                </div>
-                <div class="detail-info-row">
-                    <span>{% include 'components/icon.html' with name='person' %}{{ antrag.ersteller.display_name }}</span>
-                    {% if antrag.standort %}<span>{% include 'components/icon.html' with name='ort' %}{{ antrag.standort }}</span>{% endif %}
-                    <span>{% include 'components/icon.html' with name='datum' %}{{ antrag.erstellt_am|date:"d. F Y" }}</span>
-                    {% if antrag.gesamtdeadline %}<span>{% include 'components/icon.html' with name='frist' %}Gesamtfrist: {{ antrag.gesamtdeadline|date:"d.m.Y" }}</span>{% endif %}
-                    {% if antrag.zugewiesen_an %}<span>{% include 'components/icon.html' with name='behoerde' %}{{ antrag.zugewiesen_an.display_name }}</span>{% endif %}
-                </div>
-                <div class="progress-bar-wrap">
-                    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="{{ antrag.fortschritt_prozent }}"></div></div>
-                    <span class="progress-label">{{ antrag.fortschritt_prozent }}% abgeschlossen</span>
-                </div>
-            </div>
+    <header class="akte-kopf">
+        <div class="akte-marken">
+            <span class="status-badge {{ antrag.get_status_css }}">{{ antrag.get_status_display }}</span>
+            <span class="card-kategorie">{% include 'components/icon.html' with name=antrag.kategorie_icon %}{{ antrag.get_kategorie_display }}</span>
+            {% if user.kann_verwalten %}<span class="prio prio-{{ antrag.prioritaet }}">Priorität {{ antrag.get_prioritaet_display|lower }}</span>{% endif %}
+            {% if not antrag.oeffentlich %}<span class="badge badge-gray">Nicht öffentlich</span>{% endif %}
+        </div>
+        <h1>{{ antrag.titel }}</h1>
+        <p>Eingereicht von {{ antrag.ersteller.display_name }} am {{ antrag.erstellt_am|date:"j. F Y" }}</p>
+    </header>
 
-            {% if antrag.bild %}<div class="detail-photo"><img src="{{ antrag.bild.url }}" alt="Foto zum Anliegen: {{ antrag.titel }}"></div>{% endif %}
+    <div class="akte-raster">
+        <div class="akte-haupt">
+            {% if entscheidung %}{% include 'portal/detail/entscheidung.html' %}{% endif %}
+            {% if antrag.abstimmung_offen %}{% include 'portal/detail/abstimmung.html' with bild=antrag.stimmenbild %}{% endif %}
 
-            <section class="card">
-                <div class="card-header"><h2>Beschreibung</h2></div>
-                <div class="card-body detail-beschreibung">{{ antrag.beschreibung|linebreaks }}</div>
+            <section class="card akte-teil">
+                <h2>Worum es geht</h2>
+                {% if antrag.bild %}<img class="akte-foto" src="{{ antrag.bild.url }}" alt="Foto zum Anliegen: {{ antrag.titel }}">{% endif %}
+                <div class="akte-text">{{ antrag.beschreibung|linebreaks }}</div>
             </section>
 
             {% include 'portal/detail/ablauf.html' %}
-            {% if antrag.abstimmung_offen or antrag.stimmenbild.gesamt %}{% include 'portal/detail/abstimmung.html' with bild=antrag.stimmenbild %}{% endif %}
-            {% if entscheidung %}{% include 'portal/detail/entscheidung.html' %}{% endif %}
+            {% if not antrag.abstimmung_offen and antrag.stimmenbild.gesamt %}{% include 'portal/detail/abstimmung.html' with bild=antrag.stimmenbild %}{% endif %}
             {% include 'portal/detail/diskussion.html' %}
         </div>
         {% include 'portal/detail/seitenleiste.html' %}
     </div>
 </div>
 {% endblock %}
+{% block extra_js %}{% if antrag.punkt %}{% vite_asset 'src/karte/klein.ts' %}{% endif %}{% endblock %}

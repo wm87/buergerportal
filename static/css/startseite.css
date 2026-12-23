@@ -7,21 +7,132 @@
 
 /* ── Einstieg ── */
 .start-hero {
-    /* Der Stadtplan läuft zum Text hin aus, damit nichts hinter der Schrift liegt. */
-    background:
-        linear-gradient(90deg, var(--tiefblau) 42%, rgba(12, 51, 84, .15) 78%),
-        url("../img/stadtplan.svg") no-repeat right center / auto 130%,
-        var(--tiefblau);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: var(--tiefblau);
     color: #fff
 }
 
-.start-hero-inhalt {
+/* Die Karte läuft zu Text und Zahlen hin aus, damit nichts hinter der Schrift liegt. */
+.start-karte {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 40%;
+    opacity: 0;
+    mask-image: linear-gradient(90deg, transparent 4%, #000 30%), linear-gradient(#000 74%, rgba(0, 0, 0, .3) 92%);
+    mask-composite: intersect;
+    pointer-events: auto;
+    transition: opacity 900ms
+}
+
+.start-karte.bereit {
+    opacity: 1
+}
+
+.start-punkt {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, .85);
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px;
+    transition: transform var(--ease), background var(--ease)
+}
+
+.start-punkt-abstimmung {
+    background: #7C3AED
+}
+
+.start-punkt:hover {
+    transform: scale(1.15)
+}
+
+.start-punkt[aria-pressed=true] {
+    background: #fff;
+    color: var(--tiefblau);
+    transform: scale(1.35)
+}
+
+.start-punkt::before {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    content: ''
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .start-punkt[aria-pressed=true]::before {
+        animation: start-puls 2.4s ease-out infinite
+    }
+}
+
+@keyframes start-puls {
+    from {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, .55)
+    }
+
+    to {
+        box-shadow: 0 0 0 22px rgba(255, 255, 255, 0)
+    }
+}
+
+.start-hero-inhalt {
+    /* Klicks neben Text und Vorgang gehen an die Marker dahinter. */
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 56px;
-    padding-top: 64px;
-    padding-bottom: 56px
+    padding-top: 72px;
+    padding-bottom: 52px;
+    pointer-events: none
+}
+
+.start-hero-text > *, .start-hero-vorgang > * {
+    pointer-events: auto
+}
+
+.start-hero-vorgang {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 14px;
+    min-height: 500px
+}
+
+.start-karte-fuss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 20px;
+    width: 100%;
+    max-width: 440px;
+    color: #A9C1D6;
+    font-size: 12.5px
+}
+
+.start-karte-fuss a {
+    color: #A9C1D6
+}
+
+.start-karte-fuss .start-karte-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 600
+}
+
+.start-karte-link:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px
 }
 
 .start-hero h1 {
@@ -130,7 +241,9 @@
 
 /* ── Beispielvorgang ── */
 .fallkarte {
-    padding: 24px;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px 22px;
     border-radius: var(--r-lg);
     background: var(--surface);
     box-shadow: 0 24px 56px rgba(4, 20, 36, .38);
@@ -144,31 +257,67 @@
     gap: 12px
 }
 
-.fallkarte-akz {
+.fallkarte-wechsel {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     color: var(--ink-3);
-    font-family: 'JetBrains Mono Variable', monospace;
-    font-size: 12.5px
+    font-size: 13px;
+    font-variant-numeric: tabular-nums
+}
+
+.fallkarte-wechsel span {
+    margin-right: 6px
+}
+
+.fallkarte-wechsel button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 15px
+}
+
+.fallkarte-wechsel button:hover {
+    border-color: var(--brand);
+    color: var(--brand)
+}
+
+.fallkarte :focus-visible {
+    outline-color: var(--brand)
 }
 
 .fallkarte h2 {
-    margin: 14px 0 12px;
-    font-size: 19px;
+    margin: 12px 0 8px;
+    font-size: 18.5px;
     line-height: 1.35;
     text-wrap: balance
 }
 
+.fallkarte h2 a {
+    color: inherit
+}
+
+.fallkarte h2 a:hover {
+    color: var(--brand)
+}
+
 .fallkarte-angaben {
-    display: grid;
-    gap: 7px;
-    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     color: var(--ink-2);
     font-size: 14px
 }
 
-.fallkarte-angaben li {
-    display: flex;
+.fallkarte-angaben span {
+    display: inline-flex;
     align-items: center;
-    gap: 9px
+    gap: 7px
 }
 
 .fallkarte-angaben .icon {
@@ -176,10 +325,19 @@
 }
 
 .fallkarte-ablauf, .fallkarte-stimmen {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
+    margin-top: 16px;
     font-size: 14px
+}
+
+.fallkarte-ablauf p {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--ink-3)
+}
+
+.fallkarte-ablauf strong {
+    color: var(--ink)
 }
 
 .fallkarte-ablauf ol {
@@ -187,7 +345,6 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 4px;
-    margin-top: 10px;
     list-style: none
 }
 
@@ -212,7 +369,7 @@
 }
 
 .fallkarte-stimmen strong {
-    color: var(--green-text)
+    color: var(--ink)
 }
 
 .fallkarte-stimmen progress {
@@ -232,24 +389,16 @@
 }
 
 .fallkarte-stimmen progress::-webkit-progress-value {
-    background: var(--green)
+    background: var(--stand-abstimmung, #7C3AED)
 }
 
 .fallkarte-stimmen progress::-moz-progress-bar {
-    background: var(--green)
-}
-
-.fallkarte-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 20px;
-    font-size: 14.5px;
-    font-weight: 600
+    background: var(--stand-abstimmung, #7C3AED)
 }
 
 /* ── Zahlen ── */
 .start-zahlen {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 0 32px;
@@ -405,8 +554,20 @@
 }
 
 @media (max-width: 900px) {
-    .start-hero {
-        background: var(--tiefblau)
+    .start-hero-vorgang {
+        position: relative;
+        align-items: stretch;
+        min-height: 520px
+    }
+
+    .start-karte {
+        inset: -20px -24px -40px;
+        mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+        mask-composite: add
+    }
+
+    .fallkarte {
+        max-width: none
     }
 
     .start-hero-inhalt, .start-mitmachen .start-breite {

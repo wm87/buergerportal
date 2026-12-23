@@ -9,6 +9,7 @@ from accounts.models import CustomUser
 from core.bilder import bereinige_bild
 from core.formulare import GestaltungMixin
 
+from . import geo
 from .models import Antrag, Entscheidung, Kommentar
 
 
@@ -58,15 +59,30 @@ class AntragForm(GestaltungMixin, forms.ModelForm):
             'kategorie',
             'beschreibung',
             'standort',
+            'breitengrad',
+            'laengengrad',
             'bild',
             'prioritaet',
             'oeffentlich',
         ]
-        labels = {'standort': 'Standort oder Adresse'}
+        labels = {'standort': 'Ort oder Adresse'}
         widgets = {
-            'standort': forms.TextInput({'placeholder': 'z. B. Hauptstraße 12, 10115 Berlin'}),
+            'standort': forms.TextInput(
+                {'placeholder': 'z. B. Karl-Heine-Straße 40 oder Spielplatz im Rabet'}
+            ),
+            'breitengrad': forms.HiddenInput(),
+            'laengengrad': forms.HiddenInput(),
             'bild': BildInput(),
         }
+
+    def clean(self) -> dict[str, Any]:
+        daten = super().clean() or self.cleaned_data
+        breite, laenge = daten.get('breitengrad'), daten.get('laengengrad')
+        if breite is None or laenge is None:
+            daten['breitengrad'] = daten['laengengrad'] = None
+        elif not geo.stadtbezirk(breite, laenge):
+            self.add_error('standort', 'Bitte markieren Sie auf der Karte einen Ort in Leipzig.')
+        return daten
 
     def clean_bild(self) -> Any:
         bild = self.cleaned_data.get('bild')

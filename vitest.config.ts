@@ -11,8 +11,15 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       include: ['frontend/src/**/*.{ts,tsx}'],
-      // Einstiegspunkte verdrahten nur; ihr Verhalten prüft der Browsertest.
-      exclude: ['**/*.test.*', '**/main.{ts,tsx}', '**/types.ts', '**/test-setup.ts'],
+      // Einstiegspunkte und die Verdrahtung mit OpenLayers brauchen einen echten Browser,
+      // sie prüft e2e/.
+      exclude: [
+        '**/*.test.*',
+        '**/main.{ts,tsx}',
+        '**/types.ts',
+        '**/test-setup.ts',
+        '**/karte/{ebenen,grundkarte,klein,seite,start,wahl}.ts',
+      ],
       thresholds: { lines: 90, functions: 90, statements: 90, branches: 80 },
     },
   },

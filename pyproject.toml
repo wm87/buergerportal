@@ -57,6 +57,7 @@ ignore = [
 "portal/workflow.py" = ["E501"]
 "portal/demo/generator.py" = ["S311"]
 "manage.py" = ["PLC0415"]
+"werkzeuge/*" = ["ANN", "INP001", "PLR2004", "S310", "T201", "DTZ011"]
 "tests/**" = ["ARG001", "PLR0913", "PLR0917", "PLR2004", "S101", "S105", "S106", "SLF001", "TRY301"]
 
 [tool.ruff.lint.mccabe]
@@ -73,10 +74,10 @@ strict = true
 # ModelAdmin, ModelForm und andere sind nur in den Stubs generisch, nicht zur Laufzeit.
 disallow_any_generics = false
 warn_unreachable = true
-exclude = ["migrations/", "node_modules/"]
+exclude = ["migrations/", "node_modules/", "werkzeuge/"]
 
 [[tool.mypy.overrides]]
-module = ["axes.*", "django_vite.*"]
+module = ["axes.*", "django_vite.*", "whitenoise.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

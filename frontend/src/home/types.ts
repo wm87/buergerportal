@@ -23,11 +23,15 @@ export interface PublicRequest {
   detailPath: string;
 }
 
-/** Laufender Vorgang, der auf der Startseite als Beispiel dient. */
-export interface ExampleCase {
+/** Laufender Vorgang auf der Karte der Startseite. */
+export interface RunningCase {
+  id: number;
   title: string;
   reference: string;
+  icon: string;
   location: string;
+  district: string;
+  point: [longitude: number, latitude: number] | null;
   department: string;
   statusLabel: string;
   statusClass: string;
@@ -47,14 +51,16 @@ export interface ProcessStep {
 export interface HomePageData {
   stats: HomeStats;
   daysToDecision: number | null;
-  example: ExampleCase | null;
+  cases: RunningCase[];
   process: ProcessStep[];
   requests: PublicRequest[];
   authenticated: boolean;
   iconSprite: string;
+  mapTiles: string;
   links: {
     createRequest: string;
     requestList: string;
+    map: string;
     registerCitizen: string;
     registerOfficial: string;
   };

@@ -1,10 +1,23 @@
-import { ExampleCard } from './ExampleCard';
+import { useCallback, useState } from 'react';
+import { CaseCard } from './CaseCard';
+import { HeroMap } from './HeroMap';
 import { Icon } from './Icon';
 import type { HomePageData } from './types';
 
-type Props = Pick<HomePageData, 'stats' | 'daysToDecision' | 'example' | 'process' | 'links'>;
+type Props = Pick<
+  HomePageData,
+  'stats' | 'daysToDecision' | 'cases' | 'process' | 'links' | 'mapTiles'
+>;
 
-export function Hero({ stats, daysToDecision, example, process, links }: Props) {
+export function Hero({ stats, daysToDecision, cases, process, links, mapTiles }: Props) {
+  const [position, setPosition] = useState(0);
+  const current = cases[position];
+  const select = useCallback(
+    (id: number) => {
+      setPosition(cases.findIndex((item) => item.id === id));
+    },
+    [cases],
+  );
   const zahlen = [
     { wert: stats.gesamt, label: 'Anliegen eingereicht' },
     { wert: stats.abgeschlossen, label: 'davon abgeschlossen' },
@@ -18,7 +31,7 @@ export function Hero({ stats, daysToDecision, example, process, links }: Props) 
     <section className="start-hero">
       <div className="start-hero-inhalt">
         <div className="start-hero-text">
-          <h1>Sagen Sie Ihrer Stadt, was sich ändern soll.</h1>
+          <h1>Sagen Sie Leipzig, was sich ändern soll.</h1>
           <p>
             Melden Sie ein Schlagloch, schlagen Sie einen Radweg vor oder stimmen Sie mit ab. Sie
             sehen jederzeit, wer zuständig ist und bis wann entschieden wird.
@@ -43,7 +56,27 @@ export function Hero({ stats, daysToDecision, example, process, links }: Props) 
             </form>
           </search>
         </div>
-        {example && <ExampleCard example={example} process={process} />}
+        {current && (
+          <div className="start-hero-vorgang">
+            <HeroMap cases={cases} selected={current.id} tiles={mapTiles} onSelect={select} />
+            <CaseCard
+              item={current}
+              process={process}
+              position={position}
+              total={cases.length}
+              onStep={(offset) => {
+                setPosition((position + offset + cases.length) % cases.length);
+              }}
+            />
+            <p className="start-karte-fuss">
+              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>
+              <a className="start-karte-link" href={links.map}>
+                <Icon name="karte" />
+                Alle Anliegen auf der Karte
+              </a>
+            </p>
+          </div>
+        )}
       </div>
       <dl className="start-zahlen">
         {zahlen.map(({ wert, label }) => (

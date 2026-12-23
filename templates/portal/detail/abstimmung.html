@@ -1,35 +1,30 @@
-<section class="card vote-section">
-    <h2>Abstimmung{% if antrag.abstimmung_offen %}<span class="live-pill">LIVE</span>{% endif %}</h2>
-    {% if antrag.abstimmung_ende %}<p class="text-muted text-sm vote-frist">Abstimmung bis {{ antrag.abstimmung_ende|date:"d.m.Y" }}</p>{% endif %}
-    <div class="vote-bars">
-        <div class="vote-row">
-            <span class="vote-row-label vote-row-dafuer">Dafür</span>
-            <div class="vote-bar-outer" aria-hidden="true"><div class="vote-bar-inner vb-yes" data-pct="{{ bild.dafuer_prozent }}"></div></div>
-            <span class="vote-row-count">{{ bild.dafuer }}</span>
-        </div>
-        <div class="vote-row">
-            <span class="vote-row-label vote-row-dagegen">Dagegen</span>
-            <div class="vote-bar-outer" aria-hidden="true"><div class="vote-bar-inner vb-no" data-pct="{{ bild.dagegen_prozent }}"></div></div>
-            <span class="vote-row-count">{{ bild.dagegen }}</span>
-        </div>
-        <div class="vote-row">
-            <span class="vote-row-label">Enthalten</span>
-            <div class="vote-bar-outer" aria-hidden="true"><div class="vote-bar-inner vb-abs" data-pct="{{ bild.enthalten_prozent }}"></div></div>
-            <span class="vote-row-count">{{ bild.enthalten }}</span>
-        </div>
+<section class="card akte-teil abstimmung{% if antrag.abstimmung_offen %} abstimmung-offen{% endif %}" aria-labelledby="abstimmung-titel">
+    <div class="abstimmung-kopf">
+        <h2 id="abstimmung-titel">{% if antrag.abstimmung_offen %}Stimmen Sie mit ab{% else %}So wurde abgestimmt{% endif %}</h2>
+        {% if antrag.abstimmung_offen and antrag.abstimmung_ende %}<span>noch bis {{ antrag.abstimmung_ende|date:"j. F Y" }}</span>{% endif %}
     </div>
-    <div class="vote-total-text">{{ bild.gesamt }} Stimme{{ bild.gesamt|pluralize:"n" }} · {{ bild.dafuer_prozent }}% Zustimmung</div>
+    <p class="abstimmung-stand"><strong>{{ bild.dafuer_prozent }} %</strong> dafür <span>bei {{ bild.gesamt }} Stimme{{ bild.gesamt|pluralize:"n" }}</span></p>
+    <svg class="stimmbalken" aria-hidden="true">
+        <rect class="stimmen-dagegen" width="100%" height="100%"/>
+        <rect class="stimmen-enthalten" width="{{ bild.bis_enthalten }}%" height="100%"/>
+        <rect class="stimmen-dafuer" width="{{ bild.dafuer_prozent }}%" height="100%"/>
+    </svg>
+    <ul class="stimmen">
+        <li><i class="stimmen-dafuer"></i>Dafür <b>{{ bild.dafuer }}</b></li>
+        <li><i class="stimmen-enthalten"></i>Enthalten <b>{{ bild.enthalten }}</b></li>
+        <li><i class="stimmen-dagegen"></i>Dagegen <b>{{ bild.dagegen }}</b></li>
+    </ul>
     {% if antrag.abstimmung_offen %}
     {% if user.is_authenticated and user.ist_buerger %}
-    <form class="vote-btns" action="{% url 'portal:abstimmen' antrag.pk %}" method="post">
+    <form class="stimmabgabe" action="{% url 'portal:abstimmen' antrag.pk %}" method="post">
         {% csrf_token %}
-        <button class="vote-btn vbtn-yes{% if user_stimme == 'dafuer' %} chosen{% endif %}" name="stimme" value="dafuer" aria-pressed="{% if user_stimme == 'dafuer' %}true{% else %}false{% endif %}" type="submit">Dafür</button>
-        <button class="vote-btn vbtn-abs{% if user_stimme == 'enthalten' %} chosen{% endif %}" name="stimme" value="enthalten" aria-pressed="{% if user_stimme == 'enthalten' %}true{% else %}false{% endif %}" type="submit">Enthalten</button>
-        <button class="vote-btn vbtn-no{% if user_stimme == 'dagegen' %} chosen{% endif %}" name="stimme" value="dagegen" aria-pressed="{% if user_stimme == 'dagegen' %}true{% else %}false{% endif %}" type="submit">Dagegen</button>
+        <button name="stimme" value="dafuer" aria-pressed="{% if user_stimme == 'dafuer' %}true{% else %}false{% endif %}" type="submit">Dafür</button>
+        <button name="stimme" value="enthalten" aria-pressed="{% if user_stimme == 'enthalten' %}true{% else %}false{% endif %}" type="submit">Enthalten</button>
+        <button name="stimme" value="dagegen" aria-pressed="{% if user_stimme == 'dagegen' %}true{% else %}false{% endif %}" type="submit">Dagegen</button>
     </form>
-    {% if user_stimme %}<p class="text-muted text-sm vote-hinweis">Sie haben abgestimmt und können Ihre Stimme bis zum Ende der Abstimmung ändern.</p>{% endif %}
+    {% if user_stimme %}<p class="abstimmung-hinweis">Ihre Stimme zählt. Sie können sie bis zum Ende der Abstimmung ändern.</p>{% endif %}
     {% elif not user.is_authenticated %}
-    <p class="text-muted text-sm vote-hinweis"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Anmelden</a>, um abzustimmen.</p>
+    <a class="btn btn-primary btn-lg abstimmung-anmelden" href="{% url 'login' %}?next={{ request.path|urlencode }}">Anmelden und abstimmen</a>
     {% endif %}
     {% endif %}
 </section>

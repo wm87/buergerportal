@@ -1,6 +1,6 @@
 <aside class="demo-leiste" aria-label="Live-Demo">
     <div class="demo-leiste-inhalt">
-        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Erfundene Daten, nichts wird gespeichert</span></p>
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Kein Angebot der Stadt, Daten erfunden</span></p>
         <nav class="demo-ansichten" aria-label="Ansicht wechseln">
             {% for ansicht in demo.ansichten %}<a href="{{ ansicht.url }}"{% if ansicht.aktiv %} aria-current="true"{% endif %}>{{ ansicht.name }}</a>{% endfor %}
         </nav>

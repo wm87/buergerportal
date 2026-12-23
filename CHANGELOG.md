@@ -4,8 +4,19 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Vor dem Umstieg beachten
+
+- Migration `portal.0004` ergänzt Koordinaten und Stadtbezirk. Bestehende Anliegen behalten ihre Ortsangabe, erscheinen aber erst auf der Karte, wenn sie Koordinaten haben.
+- Ein vorgeschalteter Server oder Zwischenspeicher muss für `/static/karte/leipzig.pmtiles` Teilabrufe (`Range`) durchreichen, siehe [docs/betrieb.md](docs/betrieb.md#karte).
+
 ### Neu
 
+- Karte von Leipzig mit OpenLayers: Anliegen filtern, gruppieren und auswählen, Stadtbezirke vergleichen, Jahre einzeln ansehen oder abspielen, eigenen Standort anzeigen
+- Eigene Kartendaten aus OpenStreetMap im Design des Portals; kein fremder Kartendienst, keine Weitergabe von Adressen der Besucher
+- Ort beim Einreichen auf der Karte markieren, mit Vorschlag der nächsten Straße
+- Fallakte mit Lagekarte und Anliegen in der Nähe, die Abstimmung steht jetzt oben
+- Stadtbezirke in Liste, Statistik und CSV
+- Browsertests mit Playwright und axe prüfen die Demo vor jeder Veröffentlichung
 - Statistikseite von Grund auf neu: Dauer bis zur Entscheidung mit Verteilung, Ergebnisse nach Thema, Eingang und Entscheidung je Jahr, offene Anliegen und Vergleich mit dem Bürgervotum
 - Alle öffentlichen Anliegen als CSV zum Nachrechnen, ohne Namen und Freitext
 - Startseite neu gestaltet: Suche, laufender Vorgang mit Frist und Abstimmungsstand, mittlere Dauer bis zur Entscheidung und maßstäblicher Zeitplan der sieben Schritte
@@ -15,7 +26,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- Der Name lautet jetzt „Bürger Portal“
+- Der Name lautet jetzt „Bürger Portal Leipzig“ und steht an einer Stelle in den Einstellungen (`PORTAL_NAME`)
+- Demo mit 129 verschiedenen Anliegen an echten Leipziger Orten statt wiederkehrender Beispiele aus Musterstadt
+- Übersichten für Bürger und Verwaltung ruhiger gestaltet, Arbeitsliste ohne abgeschnittene Spalte
 - Demo mit 80 zusätzlichen Stimmberechtigten und zur Kategorie passenden Zuständigkeiten; Dauer, Fristen und Ergebnisse hängen glaubwürdig zusammen
 - Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
 - Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung

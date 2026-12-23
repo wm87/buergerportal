@@ -1,51 +1,34 @@
-<section class="card">
-    <div class="card-header">
-        <h2>Bearbeitungsablauf</h2>
-        <span class="badge badge-blue">{{ workflow_schritte|length }} Schritte</span>
-    </div>
-    <div class="card-body">
-        <div class="workflow-timeline">
-            {% for s in workflow_schritte %}
-            <div class="wf-step {{ s.get_status_css }}">
-                <div class="wf-node" aria-hidden="true">{% if s.status == 'abgeschlossen' %}✓{% elif s.ist_ueberfaellig %}!{% else %}{{ s.schritt_nr }}{% endif %}</div>
-                <div class="wf-body">
-                    <div class="wf-header">
-                        <h3 class="wf-title">{{ s.bezeichnung }}</h3>
-                        <div class="wf-meta">
-                            <span class="kat-chip">{{ s.rolle_label }}</span>
-                            {% if s.bearbeiter %}<span class="kat-chip">{{ s.bearbeiter.display_name }}</span>{% endif %}
-                            <span class="wf-deadline{% if s.ist_ueberfaellig %} overdue{% elif s.bald_faellig %} soon{% endif %}">
-                                {% if s.status == 'abgeschlossen' %}✓ {{ s.abgeschlossen_am|date:"d.m.Y" }}
-                                {% else %}Frist {{ s.deadline|date:"d.m.Y" }}
-                                {% if s.status == 'aktiv' %}({% if s.ist_ueberfaellig %}{{ s.tage_ueberfaellig }} Tag{{ s.tage_ueberfaellig|pluralize:"e" }} überfällig{% elif s.tage_bis_deadline == 0 %}heute{% else %}noch {{ s.tage_bis_deadline }} Tag{{ s.tage_bis_deadline|pluralize:"e" }}{% endif %}){% endif %}
-                                {% endif %}
-                            </span>
-                            <span class="badge {% if s.ist_ueberfaellig %}badge-red{% elif s.status == 'aktiv' %}badge-blue{% elif s.status == 'abgeschlossen' %}badge-green{% else %}badge-gray{% endif %}">{{ s.get_status_display }}</span>
-                        </div>
-                    </div>
-                    <div class="wf-detail">
-                        <p>{{ s.beschreibung }}</p>
-                        {% if s.notiz %}<div class="wf-notiz">{{ s.notiz }}</div>{% endif %}
-                        {% if s.status == 'abgeschlossen' and s.abgeschlossen_am %}<div class="wf-done-at">Abgeschlossen am {{ s.abgeschlossen_am|date:"d.m.Y, H:i" }} Uhr</div>{% endif %}
-                    </div>
-                    {% if schritt_form and s.status == 'aktiv' %}
-                    <div class="wf-action">
-                        <details class="action-details"{% if schritt_form.errors %} open{% endif %}>
-                            <summary>Schritt abschließen</summary>
-                            <form class="action-form" action="{% url 'portal:schritt_abschliessen' antrag.pk s.pk %}" method="post">
-                                {% csrf_token %}
-                                {{ schritt_form.non_field_errors }}
-                                {{ schritt_form.bearbeiter.as_field_group }}
-                                {{ schritt_form.deadline.as_field_group }}
-                                {{ schritt_form.notiz.as_field_group }}
-                                <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">Abschließen{% if not forloop.last %} und nächsten Schritt aktivieren{% endif %}</button></div>
-                            </form>
-                        </details>
-                    </div>
-                    {% endif %}
-                </div>
+<section class="card akte-teil" aria-labelledby="ablauf-titel">
+    <h2 id="ablauf-titel">Bearbeitungsablauf</h2>
+    <ol class="ablauf">
+        {% for s in workflow_schritte %}
+        <li class="ablauf-{% if s.ist_ueberfaellig %}ueberfaellig{% else %}{{ s.status }}{% endif %}">
+            <span class="ablauf-punkt" aria-hidden="true">{% if s.status == 'abgeschlossen' %}{% include 'components/icon.html' with name='haken' %}{% else %}{{ s.schritt_nr }}{% endif %}</span>
+            <div>
+                <h3>{{ s.bezeichnung }}<span class="sr-only"> ({{ s.get_status_display }})</span></h3>
+                {% if s.status == 'aktiv' %}<p>{{ s.beschreibung }}</p>{% endif %}
+                {% if s.notiz %}<p class="ablauf-notiz">{{ s.notiz }}</p>{% endif %}
+                {% if schritt_form and s.status == 'aktiv' %}
+                <details class="action-details"{% if schritt_form.errors %} open{% endif %}>
+                    <summary>Schritt abschließen</summary>
+                    <form class="action-form" action="{% url 'portal:schritt_abschliessen' antrag.pk s.pk %}" method="post">
+                        {% csrf_token %}
+                        {{ schritt_form.non_field_errors }}
+                        {{ schritt_form.bearbeiter.as_field_group }}
+                        {{ schritt_form.deadline.as_field_group }}
+                        {{ schritt_form.notiz.as_field_group }}
+                        <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">Abschließen{% if not forloop.last %} und nächsten Schritt aktivieren{% endif %}</button></div>
+                    </form>
+                </details>
+                {% endif %}
             </div>
-            {% endfor %}
-        </div>
-    </div>
+            <span class="ablauf-frist">
+                {% if s.status == 'abgeschlossen' %}{{ s.abgeschlossen_am|date:"d.m.Y" }}
+                {% elif s.ist_ueberfaellig %}{{ s.tage_ueberfaellig }} Tag{{ s.tage_ueberfaellig|pluralize:"e" }} überfällig
+                {% elif s.status == 'aktiv' %}{% if s.tage_bis_deadline == 0 %}bis heute{% else %}noch {{ s.tage_bis_deadline }} Tag{{ s.tage_bis_deadline|pluralize:"e" }}{% endif %}
+                {% else %}bis {{ s.deadline|date:"d.m.Y" }}{% endif %}
+            </span>
+        </li>
+        {% endfor %}
+    </ol>
 </section>

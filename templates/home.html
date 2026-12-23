@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static django_vite %}
-{% block title %}Bürger Portal – Ihre Stimme zählt{% endblock %}
+{% block title %}{% portal_name %} – Ihre Stimme zählt{% endblock %}
 {% block extra_css %}<link href="{% static 'css/startseite.css' %}" rel="stylesheet">{% endblock %}
 {% block content %}
 <div id="home-root"></div>
-<noscript><div class="fehlerseite"><h1>Bürger Portal</h1><p>Die Startseite benötigt JavaScript. Alle Anliegen sind auch ohne erreichbar.</p><a class="btn btn-primary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a></div></noscript>
+<noscript><div class="fehlerseite"><h1>{% portal_name %}</h1><p>Die Startseite benötigt JavaScript. Alle Anliegen sind auch ohne erreichbar.</p><a class="btn btn-primary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a></div></noscript>
 {{ homepage_data|json_script:"homepage-data" }}
 {% endblock %}
 

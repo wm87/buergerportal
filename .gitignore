@@ -16,6 +16,8 @@ htmlcov/
 # Frontend und statische Dateien
 node_modules/
 coverage/
+e2e/ergebnisse/
+/demo/
 static/dist/
 staticfiles/
 

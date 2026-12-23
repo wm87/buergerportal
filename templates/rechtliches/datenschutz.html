@@ -1,5 +1,5 @@
 {% extends 'rechtliches/basis.html' %}
-{% block title %}Datenschutz – Bürger Portal{% endblock %}
+{% block title %}Datenschutz – {% portal_name %}{% endblock %}
 {% block ueberschrift %}Datenschutzhinweise{% endblock %}
 {% block text %}
 <h2>Verantwortliche Stelle</h2>
@@ -14,7 +14,9 @@
 <h2>Was öffentlich sichtbar ist</h2>
 <p>Bei öffentlichen Anliegen sind Text, Foto, Standort und Ihr Name für alle sichtbar, ebenso Ihr Name bei Kommentaren. Wie Sie abgestimmt haben, wird nicht veröffentlicht. Metadaten in Fotos, etwa GPS-Koordinaten, werden beim Hochladen entfernt.</p>
 <h2>Cookies und Dritte</h2>
-<p>Die Anwendung setzt nur technisch notwendige Cookies für Anmeldung und Formularschutz. Schriften und Skripte werden vom eigenen Server geladen; es werden keine Daten an Dritte übertragen.</p>
+<p>Die Anwendung setzt nur technisch notwendige Cookies für Anmeldung und Formularschutz. Schriften, Skripte und Karten kommen vom eigenen Server; es werden keine Daten an Dritte übertragen.</p>
+<h2>Karte und Standort</h2>
+<p>„Mein Standort“ auf der Karte fragt Ihren Browser nach der Position, und zwar erst, wenn Sie darauf klicken. Die Angabe bleibt in Ihrem Browser und wird nicht gespeichert. Markieren Sie beim Einreichen einen Ort, wird er mit dem Anliegen veröffentlicht. Kartendaten: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>.</p>
 <h2>Rechtsgrundlage, Speicherdauer und Ihre Rechte</h2>
 <p>[Rechtsgrundlagen, Löschfristen, Betroffenenrechte und zuständige Aufsichtsbehörde]</p>
 {% endblock %}

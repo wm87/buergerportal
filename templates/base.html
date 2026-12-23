@@ -6,7 +6,7 @@
     <meta name="description" content="{% block beschreibung %}Anliegen einreichen, mitdiskutieren und jeden Bearbeitungsschritt bis zur Entscheidung verfolgen.{% endblock %}">
     <meta name="theme-color" content="#165D91">
     {% if demo %}{% include 'demo/kopf.html' %}{% endif %}
-    <title>{% block title %}Bürger Portal{% endblock %}</title>
+    <title>{% block title %}{% portal_name %}{% endblock %}</title>
     <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
     <link href="{% static 'css/main.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
@@ -18,6 +18,7 @@
 {% if demo %}{% include 'demo/leiste.html' %}{% endif %}
 
 {% url 'portal:antraege_liste' as url_liste %}
+{% url 'portal:karte' as url_karte %}
 {% url 'portal:statistiken' as url_statistik %}
 {% url 'portal:behoerden_dashboard' as url_behoerden %}
 {% url 'portal:dashboard' as url_dashboard %}
@@ -25,10 +26,11 @@
     <div class="nav-inner">
         <a class="nav-logo" href="{% url 'home' %}">
             {% include 'components/logo.html' %}
-            <span class="nav-logo-name">Bürger Portal</span>
+            <span class="nav-logo-name">{% include 'components/name.html' %}</span>
         </a>
         <nav class="nav-links" aria-label="Hauptnavigation">
             <a class="nav-link" href="{{ url_liste }}"{% if request.path == url_liste %} aria-current="page"{% endif %}>Anliegen</a>
+            <a class="nav-link" href="{{ url_karte }}"{% if request.path == url_karte %} aria-current="page"{% endif %}>Karte</a>
             <a class="nav-link" href="{{ url_statistik }}"{% if request.path == url_statistik %} aria-current="page"{% endif %}>Statistik</a>
             {% if user.kann_verwalten %}
             <a class="nav-link" href="{{ url_behoerden }}"{% if request.path == url_behoerden %} aria-current="page"{% endif %}>Behörden-Dashboard</a>
@@ -38,7 +40,7 @@
         </nav>
         <div class="nav-right">
             {% if user.is_authenticated %}
-            <a class="nav-cta" href="{% url 'portal:antrag_erstellen' %}">+ Anliegen</a>
+            <a class="nav-cta" href="{% url 'portal:antrag_erstellen' %}">{% include 'components/icon.html' with name='plus' %}Anliegen</a>
             <div class="nav-user">
                 <button class="nav-user-btn" type="button" data-menue="user-dd" aria-expanded="false" aria-controls="user-dd">
                     <span class="user-avatar">{% if user.profilbild %}<img src="{{ user.profilbild.url }}" alt="">{% else %}{{ user.initials }}{% endif %}</span>
@@ -63,13 +65,14 @@
             <a class="nav-cta" href="{% url 'register_buerger' %}">Registrieren</a>
             {% endif %}
         </div>
-        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü">☰</button>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü">{% include 'components/icon.html' with name='menue' %}</button>
     </div>
     <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
         <a href="{{ url_liste }}">Alle Anliegen</a>
+        <a href="{{ url_karte }}">Karte</a>
         <a href="{{ url_statistik }}">Statistik</a>
         {% if user.is_authenticated %}
-        <a href="{% url 'portal:antrag_erstellen' %}">+ Anliegen einreichen</a>
+        <a href="{% url 'portal:antrag_erstellen' %}">Anliegen einreichen</a>
         {% if user.kann_verwalten %}<a href="{{ url_behoerden }}">Behörden-Dashboard</a>{% else %}<a href="{{ url_dashboard }}">Mein Bereich</a>{% endif %}
         <a href="{% url 'profil' %}">Profil</a>
         {% include 'components/abmelden.html' %}
@@ -96,7 +99,7 @@
 <footer class="fuss">
     <div class="fuss-inhalt">
         <div class="fuss-marke">
-            <a class="nav-logo" href="{% url 'home' %}">{% include 'components/logo.html' %}<span class="nav-logo-name">Bürger Portal</span></a>
+            <a class="nav-logo" href="{% url 'home' %}">{% include 'components/logo.html' %}<span class="nav-logo-name">{% include 'components/name.html' %}</span></a>
             <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
         </div>
         <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
@@ -107,6 +110,7 @@
         </nav>
         <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
             <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="{{ url_karte }}">Karte von Leipzig</a>
             <a href="{% url 'home' %}#ablauf">Ablauf und Fristen</a>
             <a href="{{ url_statistik }}">Statistik und Quoten</a>
         </nav>
@@ -123,7 +127,7 @@
         </nav>
     </div>
     <div class="fuss-leiste">
-        <p>© {% now "Y" %} Bürger Portal{% if demo %} · Live-Demo mit erfundenen Daten, kein Angebot einer Behörde{% endif %}</p>
+        <p>© {% now "Y" %} {% portal_name %}{% if demo %}. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig{% endif %}</p>
         <nav aria-label="Rechtliches">
             <a href="{% url 'datenschutz' %}">Datenschutz</a>
             <a href="{% url 'impressum' %}">Impressum</a>

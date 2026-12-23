@@ -12,6 +12,8 @@ from config import env
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / '.env')
 
+PORTAL_NAME = 'Bürger Portal Leipzig'
+
 # ── Anwendungen ──────────────────────────────────────────────────────────────
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -61,6 +63,7 @@ TEMPLATES: list[dict[str, Any]] = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
+            'builtins': ['core.templatetags.portal'],
         },
     },
 ]

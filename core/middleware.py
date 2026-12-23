@@ -70,9 +70,12 @@ class RequestIdMiddleware:
 
 
 class PermissionsPolicyMiddleware:
-    """Schaltet Browserfunktionen ab, die das Portal nicht benötigt."""
+    """Schaltet Browserfunktionen ab, die das Portal nicht benötigt.
 
-    WERT = 'camera=(), geolocation=(), microphone=(), payment=(), usb=()'
+    Den Standort fragt nur die Karte ab, und erst nach einem Klick.
+    """
+
+    WERT = 'camera=(), geolocation=(self), microphone=(), payment=(), usb=()'
 
     def __init__(self, get_response: GetResponse) -> None:
         self.get_response = get_response

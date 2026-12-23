@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}{% if antrag %}Anliegen bearbeiten{% else %}Anliegen einreichen{% endif %} – Bürger Portal{% endblock %}
+{% load static django_vite %}
+{% block title %}{% if antrag %}Anliegen bearbeiten{% else %}Anliegen einreichen{% endif %} – {% portal_name %}{% endblock %}
+{% block extra_css %}<link href="{% static 'css/karte.css' %}" rel="stylesheet">{% endblock %}
 {% block content %}
-<div class="page page-narrow">
+<div class="page formular">
     <div class="page-head">
         <div class="page-head-text">
             {% if antrag %}
@@ -25,7 +27,14 @@
 
                 <div class="form-section-title">Beschreibung</div>
                 {{ form.beschreibung.as_field_group }}
+
+                <div class="form-section-title">Ort</div>
                 {{ form.standort.as_field_group }}
+                {{ form.breitengrad }}{{ form.laengengrad }}
+                <div class="ortswahl" data-ortswahl data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-bezirke="{% static 'karte/stadtbezirke.json' %}" data-symbole="{% static 'img/icons.svg' %}">
+                    <div class="ortswahl-karte" tabindex="0" role="application" aria-label="Karte zum Markieren des Ortes. Die Angabe oben genügt auch ohne Karte."></div>
+                    <p><span class="ortswahl-text" role="status">Klicken Sie auf die Karte, um den Ort zu markieren.</span> <button class="ortswahl-entfernen" type="button" hidden>Markierung entfernen</button></p>
+                </div>
 
                 <div class="form-section-title">Foto</div>
                 <div class="form-group">
@@ -68,3 +77,4 @@
     </div>
 </div>
 {% endblock %}
+{% block extra_js %}{% vite_asset 'src/karte/wahl.ts' %}{% endblock %}

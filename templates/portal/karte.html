@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static django_vite %}
+{% block title %}Karte – {% portal_name %}{% endblock %}
+{% block beschreibung %}Alle öffentlichen Anliegen auf der Karte von Leipzig: nach Thema, Stand und Stadtbezirk filtern, Entwicklung über die Jahre ansehen.{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/karte.css' %}" rel="stylesheet">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="{% url 'portal:kartendaten' %}">
+{% endblock %}
+
+{% block content %}
+<div class="kartenseite" data-kartenseite data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-bezirke="{% static 'karte/stadtbezirke.json' %}" data-symbole="{% static 'img/icons.svg' %}" data-anliegen="{% url 'portal:kartendaten' %}">
+    <section class="karte-panel" aria-labelledby="karte-titel">
+        <div class="karte-kopf">
+            <h1 id="karte-titel">Was passiert in Leipzig?</h1>
+            <form class="karte-filter" role="search">
+                <div class="search-wrap">
+                    <span class="search-icon" aria-hidden="true">{% include 'components/icon.html' with name='suche' %}</span>
+                    <input class="input search-input" type="search" name="q" aria-label="Suche" placeholder="Straße, Stichwort, Aktenzeichen" autocomplete="off">
+                </div>
+                <div class="karte-auswahl">
+                    <select class="input" name="kat" aria-label="Thema">
+                        <option value="">Alle Themen</option>
+                        {% for wert, label, symbol in kategorien %}<option value="{{ wert }}">{{ label }}</option>{% endfor %}
+                    </select>
+                    <select class="input" name="bezirk" aria-label="Stadtbezirk">
+                        <option value="">Ganz Leipzig</option>
+                        {% for wert, label in bezirke %}<option value="{{ wert }}">{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+            </form>
+            <div class="karte-stand" role="group" aria-label="Nach Stand filtern">
+                <button type="button" value="abstimmung" aria-pressed="false"><i class="stand-punkt stand-abstimmung" aria-hidden="true"></i><b>–</b><span>Abstimmung</span></button>
+                <button type="button" value="laufend" aria-pressed="false"><i class="stand-punkt stand-laufend" aria-hidden="true"></i><b>–</b><span>in Arbeit</span></button>
+                <button type="button" value="entschieden" aria-pressed="false"><i class="stand-punkt stand-entschieden" aria-hidden="true"></i><b>–</b><span>entschieden</span></button>
+            </div>
+        </div>
+        <p class="karte-ergebnis" aria-live="polite">Karte wird geladen …</p>
+        <ol class="karte-liste" aria-label="Anliegen im Kartenausschnitt"></ol>
+        <noscript><p class="karte-hinweis">Die Karte benötigt JavaScript. Alle Anliegen finden Sie auch in der <a href="{% url 'portal:antraege_liste' %}">Liste</a>.</p></noscript>
+        <p class="karte-hinweis karte-stoerung">Die Karte konnte nicht geladen werden. Alle Anliegen finden Sie auch in der <a href="{% url 'portal:antraege_liste' %}">Liste</a>.</p>
+    </section>
+
+    <section class="karte-rahmen" aria-label="Karte von Leipzig">
+        <div class="karte-flaeche" tabindex="0" role="application" aria-label="Karte. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen. Alle Anliegen stehen auch in der Liste."></div>
+        <div class="karte-modus" role="group" aria-label="Darstellung">
+            <button type="button" value="anliegen" aria-pressed="true">Anliegen</button>
+            <button type="button" value="bezirke" aria-pressed="false">Stadtbezirke</button>
+        </div>
+        <div class="karte-knoepfe" role="group" aria-label="Kartenausschnitt">
+            <button type="button" value="naeher" aria-label="Hineinzoomen" title="Hineinzoomen">{% include 'components/icon.html' with name='plus' %}</button>
+            <button type="button" value="weiter" aria-label="Herauszoomen" title="Herauszoomen">{% include 'components/icon.html' with name='minus' %}</button>
+            <button type="button" value="stadt" aria-label="Ganz Leipzig zeigen" title="Ganz Leipzig zeigen">{% include 'components/icon.html' with name='stadt' %}</button>
+            <button type="button" value="standort" aria-label="Mein Standort" title="Mein Standort">{% include 'components/icon.html' with name='standort' %}</button>
+        </div>
+        <div class="karte-zeit" role="group" aria-label="Zeitraum" hidden></div>
+        <p class="karte-meldung" role="status"></p>
+        <article class="karte-blase" tabindex="-1" aria-label="Ausgewähltes Anliegen" hidden></article>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}{% vite_asset 'src/karte/main.ts' %}{% endblock %}

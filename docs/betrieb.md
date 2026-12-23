@@ -81,6 +81,31 @@ Datenbank wiederherstellen, **überschreibt den aktuellen Stand**:
 docker compose -f compose.prod.yaml exec -T db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < portal.dump
 ```
 
+## Karte
+
+Die Karte kommt ohne fremden Dienst aus. Zwei Dateien unter `static/karte/` genügen:
+
+| Datei               | Inhalt                                                                  |
+| ------------------- | ----------------------------------------------------------------------- |
+| `leipzig.pmtiles`   | Vektorkacheln für Zoomstufe 8 bis 14, etwa 11 MB                        |
+| `stadtbezirke.json` | Grenzen der zehn Stadtbezirke; auch der Server ordnet Anliegen damit zu |
+
+Browser laden aus `leipzig.pmtiles` nur die Bereiche, die sie anzeigen. Gunicorn mit WhiteNoise beherrscht das. Ein vorgeschalteter Server muss den Header `Range` durchreichen und mit Status 206 antworten:
+
+```bash
+curl -sI -r 0-126 https://portal.example.org/static/karte/leipzig.pmtiles | head -1
+```
+
+Neue Straßen kommen mit einem aktuellen Stand von OpenStreetMap hinzu, ein- bis zweimal im Jahr reicht:
+
+```bash
+uv run werkzeuge/karte_bauen.py
+```
+
+Die Daten stehen unter der [ODbL](https://www.openstreetmap.org/copyright). Die Quellenangabe auf der Karte ist Pflicht und darf nicht entfernt werden.
+
+Für eine andere Stadt ändern Sie im Skript Gemeindeschlüssel und Kartenrand, in `portal/models.py` die Stadtbezirke und in `frontend/src/karte/grundkarte.ts` den Ausschnitt.
+
 ## Umstieg von Version 1 (PostgreSQL 17)
 
 PostgreSQL 19 kann die Dateien von Version 17 nicht lesen. Version 2 verwendet deshalb ein neues Volume, `postgres19_data`. Das alte Volume `postgres_data` bleibt unverändert liegen und dient als Rückweg.

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static humanize django_vite %}
-{% block title %}Statistik – Bürger Portal{% endblock %}
+{% block title %}Statistik – {% portal_name %}{% endblock %}
 
 {% block extra_css %}
 {{ block.super }}
@@ -85,6 +85,30 @@
             </div>
             {% endfor %}
         </div>
+    </section>
+    {% endif %}
+
+    {% if bezirke.liste %}
+    <section class="card tafel bezirke" aria-labelledby="bezirke-titel">
+        <div>
+            <h2 id="bezirke-titel">Nach Stadtbezirk</h2>
+            <p class="tafel-aussage">Die meisten Anliegen kommen aus <b>{{ bezirke.liste.0.name }}</b>. Je dunkler die Fläche, desto mehr sind es.</p>
+            <div data-diagramm role="group" aria-label="Anliegen je Stadtbezirk als Karte, Werte in der Liste daneben">
+                <svg class="bezirkskarte" viewBox="-4 -4 608 {{ bezirke.hoehe|add:8 }}" aria-hidden="true">
+                    {% for b in bezirke.liste %}<path class="marke bezirk bezirk-{{ b.stufe }}" d="{{ b.umriss.pfad }}" data-tipp="{{ b.tipp }}"/>{% endfor %}
+                    {% for b in bezirke.liste %}<text class="{% if b.stufe > 3 %}hell{% endif %}" x="{{ b.umriss.x }}" y="{{ b.umriss.y }}">{{ b.name }}</text>{% endfor %}
+                </svg>
+            </div>
+        </div>
+        <ol class="stationen bezirksliste">
+            {% for b in bezirke.liste %}
+            <li><a href="{% url 'portal:karte' %}?bezirk={{ b.name|urlencode }}">
+                <span>{{ b.name }}</span><b>{{ b.anliegen|intcomma }}</b>
+                <svg class="station-balken" aria-hidden="true"><rect class="teil-entschieden" width="{{ b.breite }}" height="100%" rx="4"/></svg>
+                <small>{% if b.entschieden %}{{ b.positiv }} von {{ b.entschieden }} genehmigt, im Mittel {{ b.dauer }} Tage{% else %}noch keine Entscheidung{% endif %}</small>
+            </a></li>
+            {% endfor %}
+        </ol>
     </section>
     {% endif %}
 

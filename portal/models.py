@@ -11,6 +11,8 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.functional import cached_property
 
+from . import geo
+
 if TYPE_CHECKING:
     from accounts.models import CustomUser
 
@@ -45,8 +47,9 @@ class Stimmenbild:
         return self._anteil(self.dagegen)
 
     @property
-    def enthalten_prozent(self) -> int:
-        return self._anteil(self.enthalten)
+    def bis_enthalten(self) -> int:
+        """Ende des mittleren Balkenteils: Zustimmung und Enthaltungen zusammen."""
+        return self._anteil(self.dafuer + self.enthalten)
 
 
 def _anzahl(queryset: models.QuerySet[Any]) -> Coalesce:
@@ -79,7 +82,11 @@ class AntragQuerySet(models.QuerySet['Antrag']):
         return self.annotate(
             kommentar_count=_anzahl(Kommentar.objects.filter(oeffentlich=True)),
             stimmen_count=_anzahl(Abstimmung.objects.all()),
+            dafuer_count=_anzahl(Abstimmung.objects.filter(stimme=Abstimmung.Stimme.DAFUER)),
         )
+
+    def auf_der_karte(self) -> Self:
+        return self.filter(breitengrad__isnull=False, laengengrad__isnull=False)
 
     def mit_fortschritt(self) -> Self:
         fertig = WorkflowSchritt.Status.ABGESCHLOSSEN
@@ -116,6 +123,19 @@ class Antrag(models.Model):
         HOCH = 'hoch', 'Hoch'
         KRITISCH = 'kritisch', 'Kritisch'
 
+    class Stadtbezirk(models.TextChoices):
+        # Namen wie in static/karte/stadtbezirke.json; ohne eigene Bezeichnung stünde „Sued“ da
+        MITTE = 'Mitte', 'Mitte'
+        NORDOST = 'Nordost', 'Nordost'
+        OST = 'Ost', 'Ost'
+        SUEDOST = 'Südost', 'Südost'
+        SUED = 'Süd', 'Süd'
+        SUEDWEST = 'Südwest', 'Südwest'
+        WEST = 'West', 'West'
+        ALT_WEST = 'Alt-West', 'Alt-West'
+        NORDWEST = 'Nordwest', 'Nordwest'
+        NORD = 'Nord', 'Nord'
+
     # Namen der Symbole in static/img/icons.svg
     KATEGORIE_ICONS = {
         Kategorie.MANGEL: 'mangel',
@@ -126,6 +146,14 @@ class Antrag(models.Model):
         Kategorie.UMWELT: 'umwelt',
         Kategorie.SONSTIGES: 'sonstiges',
     }
+    # Noch nicht entschieden
+    OFFEN = (
+        Status.EINGEREICHT,
+        Status.VORPRUEFUNG,
+        Status.IN_BEARBEITUNG,
+        Status.BETEILIGUNG,
+        Status.ENTSCHEIDUNG,
+    )
     STATUS_CSS = {
         Status.EINGEREICHT: 'status-new',
         Status.VORPRUEFUNG: 'status-review',
@@ -162,6 +190,12 @@ class Antrag(models.Model):
 
     bild = models.ImageField(upload_to='antraege/', null=True, blank=True)
     standort = models.CharField(max_length=300, blank=True)
+    breitengrad = models.FloatField(null=True, blank=True)
+    laengengrad = models.FloatField('Längengrad', null=True, blank=True)
+    # Ergibt sich aus den Koordinaten; gespeichert, damit sich danach filtern lässt.
+    stadtbezirk = models.CharField(
+        max_length=10, choices=Stadtbezirk.choices, blank=True, editable=False
+    )
     oeffentlich = models.BooleanField('Öffentlich sichtbar', default=True)
 
     abstimmung_aktiv = models.BooleanField(default=False)
@@ -181,6 +215,7 @@ class Antrag(models.Model):
             models.Index(fields=['oeffentlich', '-erstellt_am'], name='antrag_oeffentlich_neu'),
             models.Index(fields=['status', '-erstellt_am'], name='antrag_status_neu'),
             models.Index(fields=['bild'], name='antrag_bild'),
+            models.Index(fields=['stadtbezirk', '-erstellt_am'], name='antrag_bezirk_neu'),
         ]
 
     def __str__(self) -> str:
@@ -189,6 +224,7 @@ class Antrag(models.Model):
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self.aktenzeichen:
             self.aktenzeichen = self._freies_aktenzeichen()
+        self.stadtbezirk = geo.stadtbezirk(*self.punkt) if self.punkt else ''
         super().save(*args, **kwargs)
 
     @classmethod
@@ -199,6 +235,20 @@ class Antrag(models.Model):
             if not cls.objects.filter(aktenzeichen=kandidat).exists():
                 return kandidat
         raise RuntimeError(f'Kein freies Aktenzeichen für {jahr} gefunden.')
+
+    @property
+    def punkt(self) -> tuple[float, float] | None:
+        """Breite und Länge, wenn das Anliegen auf der Karte liegt."""
+        if self.breitengrad is None or self.laengengrad is None:
+            return None
+        return self.breitengrad, self.laengengrad
+
+    @property
+    def karten_stand(self) -> str:
+        """Grobe Einteilung für die Karte."""
+        if self.abstimmung_offen:
+            return 'abstimmung'
+        return 'laufend' if self.status in self.OFFEN else 'entschieden'
 
     @cached_property
     def stimmenbild(self) -> Stimmenbild:

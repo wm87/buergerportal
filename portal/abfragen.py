@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from . import statistik
+from . import geo, statistik
 from .models import Antrag, Benachrichtigung, WorkflowSchritt
 from .workflow import WORKFLOW_TEMPLATE
 
@@ -49,7 +49,7 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             abstimmung=Count('pk', filter=Q(status=Status.BETEILIGUNG)),
         ),
         'daysToDecision': statistik.mittlere_dauer(statistik.entschiedene()),
-        'example': _fallbeispiel(),
+        'cases': _laufende_faelle(),
         'process': [
             {
                 'number': schritt['nr'],
@@ -62,47 +62,58 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
         'requests': [_karte(antrag) for antrag in neueste],
         'authenticated': angemeldet,
         'iconSprite': static('img/icons.svg'),
+        'mapTiles': static('karte/leipzig.pmtiles'),
         'links': {
             'createRequest': reverse('portal:antrag_erstellen'),
             'requestList': reverse('portal:antraege_liste'),
+            'map': reverse('portal:karte'),
             'registerCitizen': reverse('register_buerger'),
             'registerOfficial': reverse('register_amtstraeger'),
         },
     }
 
 
-def _fallbeispiel() -> dict[str, Any] | None:
-    """Ein laufender Vorgang, an dem die Startseite zeigt, was Bürger verfolgen können."""
-    in_arbeit = [Status.VORPRUEFUNG, Status.IN_BEARBEITUNG, Status.ENTSCHEIDUNG]
-    antrag = (
-        laufende_abstimmungen().select_related('zugewiesen_an').first()
-        or Antrag.objects.veroeffentlicht()
-        .filter(status__in=in_arbeit)
-        .select_related('zugewiesen_an')
+def _laufende_faelle() -> list[dict[str, Any]]:
+    """Laufende Vorgänge für die Karte der Startseite, die größten Abstimmungen zuerst."""
+    in_arbeit = (
+        Antrag.objects.veroeffentlicht()
+        .filter(status__in=Antrag.OFFEN, abstimmung_aktiv=False)
+        .mit_zaehlern()
         .order_by('-erstellt_am')
-        .first()
     )
-    if antrag is None:
+    antraege: list[Any] = []
+    for auswahl, anzahl in ((laufende_abstimmungen(), 5), (in_arbeit, 4)):
+        antraege += auswahl.select_related('zugewiesen_an').prefetch_related('workflow_schritte')[
+            :anzahl
+        ]
+    return [fall for antrag in antraege if (fall := _fall(antrag))]
+
+
+def _fall(antrag: Any) -> dict[str, Any] | None:
+    aktiv = WorkflowSchritt.Status.AKTIV
+    schritt = next((s for s in antrag.workflow_schritte.all() if s.status == aktiv), None)
+    if schritt is None:
         return None
-    schritte = list(antrag.workflow_schritte.all())
-    aktiv = next((s for s in schritte if s.status == WorkflowSchritt.Status.AKTIV), None)
-    if aktiv is None:
-        return None
-    frist = antrag.abstimmung_ende if antrag.abstimmung_offen else aktiv.deadline
+    offen = antrag.abstimmung_offen
+    frist = antrag.abstimmung_ende if offen else schritt.deadline
     return {
+        'id': antrag.pk,
         'title': antrag.titel,
         'reference': antrag.aktenzeichen,
+        'icon': antrag.kategorie_icon,
         'location': antrag.standort,
+        'district': antrag.stadtbezirk,
+        'point': [antrag.laengengrad, antrag.breitengrad] if antrag.punkt else None,
         'department': antrag.zugewiesen_an.abteilung if antrag.zugewiesen_an else '',
         'statusLabel': antrag.get_status_display(),
         'statusClass': antrag.get_status_css(),
-        'currentStep': aktiv.schritt_nr,
+        'currentStep': schritt.schritt_nr,
         'deadline': date_format(frist, 'd.m.Y') if frist else None,
         'voting': {
-            'approval': antrag.stimmenbild.dafuer_prozent,
-            'votes': antrag.stimmenbild.gesamt,
+            'approval': statistik.anteil(antrag.dafuer_count, antrag.stimmen_count),
+            'votes': antrag.stimmen_count,
         }
-        if antrag.abstimmung_offen
+        if offen
         else None,
         'detailPath': reverse('portal:antrag_detail', args=[antrag.pk]),
     }
@@ -127,6 +138,55 @@ def _karte(antrag: Any) -> dict[str, Any]:
     }
 
 
+# ── Karte ────────────────────────────────────────────────────────────────────
+def kartendaten() -> list[dict[str, Any]]:
+    """Alle öffentlichen Anliegen mit Ort. Vertrag: ``frontend/src/karte/daten.ts``."""
+    antraege = Antrag.objects.veroeffentlicht().auf_der_karte().mit_zaehlern()
+    return [_kartenpunkt(antrag) for antrag in antraege.order_by('-erstellt_am')]
+
+
+def _kartenpunkt(antrag: Any) -> dict[str, Any]:
+    stimmen = antrag.stimmen_count
+    return {
+        'id': antrag.pk,
+        'titel': antrag.titel,
+        'aktenzeichen': antrag.aktenzeichen,
+        'kategorie': antrag.kategorie,
+        'symbol': antrag.kategorie_icon,
+        'stand': antrag.karten_stand,
+        'status': antrag.get_status_display(),
+        'statusKlasse': antrag.get_status_css(),
+        'ort': antrag.standort,
+        'bezirk': antrag.stadtbezirk,
+        'punkt': [antrag.laengengrad, antrag.breitengrad],
+        'jahr': timezone.localtime(antrag.erstellt_am).year,
+        'datum': date_format(antrag.erstellt_am, 'j. F Y'),
+        'stimmen': stimmen,
+        'dafuer': statistik.anteil(antrag.dafuer_count, stimmen),
+        'ende': date_format(antrag.abstimmung_ende, 'j. F')
+        if antrag.abstimmung_offen and antrag.abstimmung_ende
+        else None,
+        'url': reverse('portal:antrag_detail', args=[antrag.pk]),
+    }
+
+
+def in_der_naehe(antrag: Antrag, anzahl: int = 3) -> list[tuple[Antrag, int]]:
+    """Die nächstgelegenen öffentlichen Anliegen mit ihrer Entfernung in Metern."""
+    if antrag.punkt is None:
+        return []
+    breite, laenge = antrag.punkt
+    nord = F('breitengrad') - breite
+    # Ein Längengrad misst in Leipzig nur etwa 62 Prozent eines Breitengrads.
+    ost = (F('laengengrad') - laenge) * 0.62
+    nachbarn = (
+        Antrag.objects.veroeffentlicht()
+        .auf_der_karte()
+        .exclude(pk=antrag.pk)
+        .order_by(nord * nord + ost * ost)[:anzahl]
+    )
+    return [(n, geo.entfernung(antrag.punkt, n.punkt)) for n in nachbarn if n.punkt]
+
+
 # ── Persönliche Übersicht ────────────────────────────────────────────────────
 def laufende_abstimmungen() -> AntragQuerySet:
     heute = timezone.localdate()
@@ -143,8 +203,7 @@ def kennzahlen_buerger(user: CustomUser) -> dict[str, int]:
     return {
         **Antrag.objects.filter(ersteller=user).aggregate(
             total=Count('pk'),
-            in_bearbeitung=Count('pk', filter=Q(status=Status.IN_BEARBEITUNG)),
-            abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
+            laufend=Count('pk', filter=Q(status__in=Antrag.OFFEN)),
         ),
         'ungelesen': ungelesene(user).count(),
     }

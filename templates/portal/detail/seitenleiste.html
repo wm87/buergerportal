@@ -1,4 +1,5 @@
-<aside class="detail-sidebar">
+{% load static l10n %}
+<aside class="akte-leiste" aria-label="Angaben zum Vorgang">
     {% if user == antrag.ersteller and antrag.bearbeitbar %}
     <div class="card">
         <div class="card-header"><h2>Mein Anliegen</h2></div>
@@ -35,22 +36,37 @@
     </div>
     {% endif %}
 
-    <div class="card">
-        <div class="card-header"><h2>Metadaten</h2></div>
-        <dl class="card-body metadaten">
-            <dt>Aktenzeichen</dt><dd class="mono">{{ antrag.aktenzeichen }}</dd>
-            <dt>Eingereicht</dt><dd>{{ antrag.erstellt_am|date:"d.m.Y" }}</dd>
-            <dt>Gesamtfrist</dt><dd>{{ antrag.gesamtdeadline|date:"d.m.Y"|default:"—" }}</dd>
-            <dt>Fortschritt</dt><dd class="fw-600">{{ antrag.fortschritt_prozent }}%</dd>
-            {% if aktiver_schritt %}
-            <dt class="volle-breite">Aktiver Schritt</dt>
-            <dd class="volle-breite"><strong>{{ aktiver_schritt.bezeichnung }}</strong><br><span class="text-sm text-muted">{{ aktiver_schritt.rolle_label }}</span></dd>
-            {% endif %}
-        </dl>
-    </div>
+    <section class="card akte-lage" aria-labelledby="lage-titel">
+        {% if antrag.punkt %}
+        <div class="akte-karte">
+            <div class="kleine-karte" data-kleine-karte data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-symbole="{% static 'img/icons.svg' %}" data-symbol="{{ antrag.kategorie_icon }}" data-stand="{{ antrag.karten_stand }}" data-punkt="{{ antrag.laengengrad|unlocalize }} {{ antrag.breitengrad|unlocalize }}"></div>
+            <a href="{% url 'portal:karte' %}?fall={{ antrag.pk }}">{% include 'components/icon.html' with name='karte' %}Große Karte</a>
+        </div>
+        {% endif %}
+        <div>
+            <h2 id="lage-titel">{{ antrag.standort|default:"Ohne festen Ort" }}</h2>
+            {% if antrag.stadtbezirk %}<p>Stadtbezirk {{ antrag.stadtbezirk }}</p>{% endif %}
+        </div>
+    </section>
 
-    <div class="card">
-        <div class="card-header"><h2>Teilen</h2></div>
-        <div class="card-body"><button class="btn btn-secondary btn-full btn-sm" type="button" data-link-kopieren>Link kopieren</button></div>
-    </div>
+    <dl class="card akte-angaben">
+        <div><dt>Aktenzeichen</dt><dd>{{ antrag.aktenzeichen }}</dd></div>
+        <div><dt>Zuständig</dt><dd>{% if antrag.zugewiesen_an %}{{ antrag.zugewiesen_an.abteilung|default:antrag.zugewiesen_an.display_name }}{% else %}wird gerade geklärt{% endif %}</dd></div>
+        {% if aktiver_schritt %}<div><dt>Aktueller Schritt</dt><dd>{{ aktiver_schritt.schritt_nr }} von {{ workflow_schritte|length }}</dd></div>{% endif %}
+        {% if antrag.gesamtdeadline %}<div><dt>Abschluss geplant</dt><dd>{{ antrag.gesamtdeadline|date:"j. F Y" }}</dd></div>{% endif %}
+    </dl>
+
+    {% if in_der_naehe %}
+    <nav class="card akte-naehe" aria-labelledby="naehe-titel">
+        <h2 id="naehe-titel">In der Nähe</h2>
+        {% for nachbar, meter in in_der_naehe %}
+        <a href="{% url 'portal:antrag_detail' nachbar.pk %}">
+            <i class="stand-punkt stand-{{ nachbar.karten_stand }}" aria-hidden="true"></i>
+            <span>{{ nachbar.titel }}<small>{{ nachbar.get_status_display }}, {% if meter < 1000 %}{{ meter }} m{% else %}{{ meter|kilometer }} km{% endif %} entfernt</small></span>
+        </a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    <button class="btn btn-secondary btn-full" type="button" data-link-kopieren>{% include 'components/icon.html' with name='teilen' %}Link kopieren</button>
 </aside>

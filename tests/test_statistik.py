@@ -15,6 +15,7 @@ from portal.models import Abstimmung, Antrag, Entscheidung, Kommentar, WorkflowS
 from portal.statistik import PLANTAGE
 
 HEUTE = date(2026, 6, 15)
+PLAGWITZ = {'breitengrad': 51.3265, 'laengengrad': 12.3330}
 
 
 @pytest.fixture
@@ -127,6 +128,23 @@ def test_themen_nach_haeufigkeit_mit_ergebnis(entschieden, antrag_neu):
     assert (neubau['entschieden'], neubau['dauer'], neubau['abschnitte']) == (0, None, [])
 
 
+def test_bezirke_nach_haeufigkeit_mit_umriss(client, entschieden, antrag_neu):
+    entschieden('genehmigt', tage=40, **PLAGWITZ)
+    entschieden('abgelehnt', tage=60, **PLAGWITZ)
+    antrag_neu(breitengrad=51.3397, laengengrad=12.3731)
+    antrag_neu()  # ohne Ort
+    bezirke = statistik.bericht(HEUTE)['bezirke']
+    suedwest, mitte, *leere = bezirke['liste']
+    assert (suedwest['name'], suedwest['anliegen'], suedwest['positiv']) == ('Südwest', 2, 1)
+    assert (suedwest['dauer'], suedwest['stufe'], suedwest['breite']) == (50, 5, '100.00%')
+    assert (mitte['name'], mitte['stufe'], mitte['dauer']) == ('Mitte', 3, None)
+    assert len(leere) == 8
+    assert {bezirk['stufe'] for bezirk in leere} == {0}
+    inhalt = seite(client)
+    assert inhalt.count('class="marke bezirk ') == 10
+    assert '?bezirk=S%C3%BCdwest' in inhalt
+
+
 def test_offene_anliegen_je_station_und_verspaetung(antrag_neu, entschieden):
     antrag_neu(status=Antrag.Status.IN_BEARBEITUNG)
     spaet = antrag_neu(status=Antrag.Status.BETEILIGUNG)
@@ -210,7 +228,9 @@ def test_anteile_ergeben_zusammen_hundert(werte):
 
 # ── Rohdaten ─────────────────────────────────────────────────────────────────
 def test_rohdaten_als_csv(client, entschieden, antrag_neu, stimme_ab):
-    fertig = entschieden('teilgenehmigt', tage=45, titel='=SUMME(A1)', kategorie='umwelt')
+    fertig = entschieden(
+        'teilgenehmigt', tage=45, titel='=SUMME(A1)', kategorie='umwelt', **PLAGWITZ
+    )
     stimme_ab(fertig, dafuer=2, enthalten=1)
     antrag_neu()
     antwort = client.get(reverse('portal:statistik_csv'))
@@ -228,6 +248,7 @@ def test_rohdaten_als_csv(client, entschieden, antrag_neu, stimme_ab):
         fertig.aktenzeichen,
         '2026-05-01',
         'Umwelt / Natur',
+        'Südwest',
         'Abgeschlossen',
         '2026-06-15',
         'Teilweise genehmigt',
@@ -236,7 +257,7 @@ def test_rohdaten_als_csv(client, entschieden, antrag_neu, stimme_ab):
         '0',
         '1',
     ]
-    assert zweite[4:] == ['', '', '', '0', '0', '0']
+    assert zweite[5:] == ['', '', '', '0', '0', '0']
 
 
 # ── Demo-Daten ───────────────────────────────────────────────────────────────
@@ -249,6 +270,8 @@ def test_demo_daten_sind_in_sich_stimmig(db, heute):
         eingang = timezone.localdate(antrag.erstellt_am)
         assert eingang <= heute
         assert antrag.aktenzeichen.startswith(f'BP-{eingang.year}-')
+        assert antrag.stadtbezirk, antrag.standort
+        assert '{' not in antrag.titel + antrag.beschreibung
         if entscheidung := getattr(antrag, 'entscheidung', None):
             tag = timezone.localdate(entscheidung.erstellt_am)
             schritt = next(s for s in antrag.workflow_schritte.all() if s.schritt_nr == 6)
@@ -256,6 +279,8 @@ def test_demo_daten_sind_in_sich_stimmig(db, heute):
             assert timezone.localdate(schritt.abgeschlossen_am) == tag
         if antrag.abstimmung_aktiv:
             assert antrag.abstimmung_ende > heute
+    titel = list(Antrag.objects.values_list('titel', flat=True))
+    assert len(titel) == len(set(titel))
     bericht = statistik.bericht(heute)
     assert bericht['offen']['gesamt'] == 13
     assert bericht['votum']['gefolgt_prozent'] > 70

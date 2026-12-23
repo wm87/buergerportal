@@ -33,7 +33,7 @@ def test_leere_startseite(client):
     }
     assert daten['requests'] == []
     assert daten['authenticated'] is False
-    assert (daten['example'], daten['daysToDecision']) == (None, None)
+    assert (daten['cases'], daten['daysToDecision']) == ([], None)
     assert [schritt['days'] for schritt in daten['process']] == [0, 3, 14, 30, 7, 5, 3]
 
 
@@ -45,23 +45,31 @@ def test_startseite_zeigt_und_zaehlt_nur_oeffentliches(client, antrag_neu):
     assert len(daten['requests']) == 1
 
 
-def test_startseite_zeigt_die_groesste_laufende_abstimmung(client, antrag_neu, amt, nachbarin):
-    antrag_neu(titel='Nur in Prüfung', status=Antrag.Status.IN_BEARBEITUNG)
-    assert startseitendaten(client)['example']['title'] == 'Nur in Prüfung'
-    assert startseitendaten(client)['example']['voting'] is None
-
+def test_startseite_zeigt_laufende_vorgaenge_mit_ort(client, antrag_neu, amt, nachbarin):
+    antrag_neu(titel='In Prüfung', status=Antrag.Status.IN_BEARBEITUNG)
+    antrag_neu(titel='Erledigt', status=Antrag.Status.ABGESCHLOSSEN)
     antrag_neu(titel='Intern', abstimmung_aktiv=True, oeffentlich=False)
     antrag_neu(titel='Ohne Stimmen', abstimmung_aktiv=True)
     ende = timezone.localdate() + timedelta(days=9)
     beliebt = antrag_neu(
-        titel='Radweg', abstimmung_aktiv=True, abstimmung_ende=ende, zugewiesen_an=amt
+        titel='Radweg',
+        abstimmung_aktiv=True,
+        abstimmung_ende=ende,
+        zugewiesen_an=amt,
+        breitengrad=51.3397,
+        laengengrad=12.3731,
     )
     Abstimmung.objects.create(antrag=beliebt, buerger=nachbarin, stimme='dafuer')
-    beispiel = startseitendaten(client)['example']
-    assert (beispiel['title'], beispiel['department']) == ('Radweg', 'Bauamt')
-    assert beispiel['voting'] == {'approval': 100, 'votes': 1}
-    assert beispiel['deadline'] == f'{ende:%d.%m.%Y}'
-    assert beispiel['currentStep'] == 2
+
+    faelle = startseitendaten(client)['cases']
+    assert [fall['title'] for fall in faelle] == ['Radweg', 'Ohne Stimmen', 'In Prüfung']
+    radweg, _, pruefung = faelle
+    assert (radweg['department'], radweg['district']) == ('Bauamt', 'Mitte')
+    assert radweg['point'] == [12.3731, 51.3397]
+    assert radweg['voting'] == {'approval': 100, 'votes': 1}
+    assert radweg['deadline'] == f'{ende:%d.%m.%Y}'
+    assert radweg['currentStep'] == 2
+    assert (pruefung['voting'], pruefung['point']) == (None, None)
 
 
 def test_startseite_nennt_mittlere_dauer_bis_zur_entscheidung(client, antrag_neu, amt):

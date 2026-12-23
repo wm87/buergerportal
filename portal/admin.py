@@ -40,7 +40,7 @@ class AntragAdmin(admin.ModelAdmin):
         'erstellt_am',
         'gesamtdeadline',
     ]
-    list_filter = ['kategorie', 'status', 'prioritaet', 'oeffentlich']
+    list_filter = ['kategorie', 'status', 'stadtbezirk', 'prioritaet', 'oeffentlich']
     list_select_related = ['ersteller']
     search_fields = ['titel', 'aktenzeichen', 'beschreibung']
     list_editable = ['status', 'prioritaet']

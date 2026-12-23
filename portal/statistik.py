@@ -6,6 +6,7 @@ unabhängig von der Spracheinstellung in SVG-Attribute schreiben kann.
 """
 
 import json
+import math
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ from django.db.models import Count, F, Q
 from django.db.models.functions import ExtractYear
 from django.utils import timezone
 
+from . import geo
 from .models import Abstimmung, Antrag, Entscheidung, Kommentar, WorkflowSchritt
 from .workflow import SCHRITT_ENTSCHEIDUNG, WORKFLOW_TEMPLATE
 
@@ -33,10 +35,11 @@ UEBER_PLAN_TAGE = 60
 KOPFRAUM = 14
 # Hinter dem längsten Balken bleibt Platz für die Zahl.
 LAENGSTER_BALKEN = 86
+# Stufen der eingefärbten Bezirkskarte
+FARBSTUFEN = 5
 
 E = Entscheidung.Ergebnis
 S = Antrag.Status
-OFFEN = (S.EINGEREICHT, S.VORPRUEFUNG, S.IN_BEARBEITUNG, S.BETEILIGUNG, S.ENTSCHEIDUNG)
 
 # Ergebnisse, wie der Bericht sie zusammenfasst, von Zustimmung bis Ablehnung.
 AUSGAENGE = {
@@ -61,6 +64,7 @@ class Fall:
 
     antrag: int
     kategorie: str
+    bezirk: str
     ausgang: str
     jahr: int
     tage: int
@@ -138,6 +142,7 @@ def bericht(stichtag: date) -> dict[str, Any]:
         'ergebnis': aufteilung(faelle),
         'positiv': sum(fall.positiv for fall in faelle),
         'themen': _themen(faelle),
+        'bezirke': _bezirke(faelle),
         'jahre': jahre,
         'jahresbild': _jahresbild(jahre),
         'offen': _offene(stichtag),
@@ -147,13 +152,18 @@ def bericht(stichtag: date) -> dict[str, Any]:
 
 def entschiedene() -> list[Fall]:
     zeilen = Entscheidung.objects.filter(antrag__oeffentlich=True).values_list(
-        'antrag', 'antrag__kategorie', 'ergebnis', 'erstellt_am', 'antrag__erstellt_am'
+        'antrag',
+        'antrag__kategorie',
+        'antrag__stadtbezirk',
+        'ergebnis',
+        'erstellt_am',
+        'antrag__erstellt_am',
     )
     faelle = []
-    for antrag, kategorie, ergebnis, entschieden_am, eingegangen_am in zeilen:
+    for antrag, kategorie, bezirk, ergebnis, entschieden_am, eingegangen_am in zeilen:
         tag = timezone.localdate(entschieden_am)
         tage = (tag - timezone.localdate(eingegangen_am)).days
-        faelle.append(Fall(antrag, kategorie, AUSGANG[E(ergebnis)], tag.year, tage))
+        faelle.append(Fall(antrag, kategorie, bezirk, AUSGANG[E(ergebnis)], tag.year, tage))
     return faelle
 
 
@@ -278,6 +288,43 @@ def _themen(faelle: list[Fall]) -> list[dict[str, Any]]:
     return sorted(themen, key=lambda thema: -thema['anliegen'])
 
 
+def _bezirke(faelle: list[Fall]) -> dict[str, Any]:
+    """Anliegen je Stadtbezirk als eingefärbte Karte und als Rangliste."""
+    anliegen = dict(
+        Antrag.objects.veroeffentlicht()
+        .exclude(stadtbezirk='')
+        .order_by()
+        .values('stadtbezirk')
+        .annotate(n=Count('pk'))
+        .values_list('stadtbezirk', 'n')
+    )
+    hoechstwert = max(anliegen.values(), default=0)
+    hoehe, umrisse = geo.umrisse()
+    bezirke = []
+    for umriss in sorted(umrisse, key=lambda umriss: -anliegen.get(umriss.name, 0)):
+        anzahl = anliegen.get(umriss.name, 0)
+        dort = [fall for fall in faelle if fall.bezirk == umriss.name]
+        bezirke.append(
+            {
+                'name': umriss.name,
+                'umriss': umriss,
+                'anliegen': anzahl,
+                'stufe': _stufe(anzahl, hoechstwert),
+                'breite': _prozent(anzahl / hoechstwert * 100 if hoechstwert else 0),
+                'entschieden': len(dort),
+                'positiv': sum(fall.positiv for fall in dort),
+                'dauer': mittlere_dauer(dort),
+                'tipp': _tipp(f'Stadtbezirk {umriss.name}', [(anzahl, 'Anliegen', 'bezirk')]),
+            }
+        )
+    return {'hoehe': hoehe, 'liste': bezirke if hoechstwert else [], 'hoechstwert': hoechstwert}
+
+
+def _stufe(wert: int, hoechstwert: int) -> int:
+    """Helligkeitsstufe 0 bis 5 für die Einfärbung."""
+    return math.ceil(wert / hoechstwert * FARBSTUFEN) if hoechstwert else 0
+
+
 # ── Jahre ────────────────────────────────────────────────────────────────────
 def _jahre(faelle: list[Fall], aktuelles_jahr: int) -> list[dict[str, Any]]:
     """Eingang nach Einreichungsjahr, Entscheidungen nach dem Jahr der Entscheidung."""
@@ -331,7 +378,7 @@ def _jahresbild(jahre: list[dict[str, Any]]) -> dict[str, Any]:
 
 # ── Offene Anliegen ──────────────────────────────────────────────────────────
 def _offene(stichtag: date) -> dict[str, Any]:
-    offen = Antrag.objects.veroeffentlicht().filter(status__in=OFFEN)
+    offen = Antrag.objects.veroeffentlicht().filter(status__in=Antrag.OFFEN)
     anzahl = dict(
         offen.order_by().values('status').annotate(n=Count('pk')).values_list('status', 'n')
     )
@@ -348,7 +395,7 @@ def _offene(stichtag: date) -> dict[str, Any]:
                 'anzahl': anzahl.get(status, 0),
                 'breite': _prozent(anzahl.get(status, 0) / hoechstwert * LAENGSTER_BALKEN),
             }
-            for status in OFFEN
+            for status in Antrag.OFFEN
         ]
         if hoechstwert
         else [],
@@ -396,6 +443,7 @@ ROHDATEN_SPALTEN = (
     'Aktenzeichen',
     'Eingegangen am',
     'Thema',
+    'Stadtbezirk',
     'Status',
     'Entschieden am',
     'Ergebnis',
@@ -425,6 +473,7 @@ def rohdaten() -> Iterator[tuple[str | int, ...]]:
         'aktenzeichen',
         'erstellt_am',
         'kategorie',
+        'stadtbezirk',
         'status',
         'ergebnis',
         'entschieden_am',
@@ -443,6 +492,7 @@ def rohdaten() -> Iterator[tuple[str | int, ...]]:
             antrag['aktenzeichen'],
             eingang.isoformat(),
             str(Antrag.Kategorie(antrag['kategorie']).label),
+            antrag['stadtbezirk'],
             str(S(antrag['status']).label),
             *entscheidung,
             *(antrag[stimme] for stimme in Abstimmung.Stimme.values),

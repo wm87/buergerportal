@@ -49,7 +49,7 @@ def test_sicherheitsheader(client):
     assert header['X-Frame-Options'] == 'DENY'
     assert header['X-Content-Type-Options'] == 'nosniff'
     assert header['Referrer-Policy'] == 'same-origin'
-    assert 'geolocation=()' in header['Permissions-Policy']
+    assert 'geolocation=(self)' in header['Permissions-Policy']
 
 
 def test_seiten_ohne_inline_code_und_fremde_server(client, als, amt, buerger, antrag):
@@ -58,8 +58,9 @@ def test_seiten_ohne_inline_code_und_fremde_server(client, als, amt, buerger, an
     aufrufe = [
         *((client, reverse(n)) for n in ('home', 'login', 'register_buerger', 'impressum')),
         *((client, reverse(n)) for n in ('datenschutz', 'barrierefreiheit')),
-        *((client, reverse(f'portal:{n}')) for n in ('antraege_liste', 'statistiken')),
+        *((client, reverse(f'portal:{n}')) for n in ('antraege_liste', 'karte', 'statistiken')),
         *((als(buerger), reverse(n)) for n in ('profil', 'passwort_aendern', 'portal:dashboard')),
+        (als(buerger), reverse('portal:antrag_erstellen')),
         *((als(person), detail) for person in (buerger, amt)),
         (als(amt), reverse('portal:behoerden_dashboard')),
     ]
@@ -70,7 +71,10 @@ def test_seiten_ohne_inline_code_und_fremde_server(client, als, amt, buerger, an
         assert not re.search(r'\s(style|on[a-z]+)="', seite), ziel
         assert '<style' not in seite, ziel
         # Der Dev-Server steht im Test stellvertretend für das gebaute Frontend.
-        fremd = re.findall(r'(?:src|href)="(https?://(?!localhost:5173)[^"]+)', seite)
+        # Verweise mit <a> lädt der Browser nicht von selbst, sie sind erlaubt.
+        fremd = re.findall(
+            r'<(?!a\s)[a-z]+\s[^>]*?(?:src|href)="(https?://(?!localhost:5173)[^"]+)', seite
+        )
         assert not fremd, ziel
 
 

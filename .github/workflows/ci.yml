@@ -86,9 +86,12 @@ jobs:
         run: docker compose -f compose.prod.yaml up --build --wait --wait-timeout 120
       - name: Rauchtest
         run: |
-          for pfad in / /portal/antraege/ /portal/statistiken/ /accounts/login/ /health/ready; do
+          for pfad in / /portal/antraege/ /portal/karte/ /portal/karte/anliegen.json /portal/statistiken/ /accounts/login/ /health/ready; do
             curl --fail --silent --show-error --output /dev/null "http://localhost:8000$pfad"
           done
+          # Die Karte lädt nur Ausschnitte ihres Pakets; der Server muss Teilabrufe beherrschen.
+          status=$(curl --silent --output /dev/null --range 0-126 --write-out '%{http_code}' http://localhost:8000/static/karte/leipzig.pmtiles)
+          test "$status" = 206
       - name: Protokolle bei Fehlern
         if: failure()
         run: docker compose -f compose.prod.yaml logs

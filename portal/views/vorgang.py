@@ -8,7 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from portal import services
+from portal import abfragen, services
 from portal.forms import (
     AntragForm,
     AntragStatusForm,
@@ -33,6 +33,7 @@ def detailseite(request: HttpRequest, antrag: Antrag, **formulare: Any) -> HttpR
         'aktiver_schritt': next((s for s in schritte if s.status == aktiv), None),
         'entscheidung': getattr(antrag, 'entscheidung', None),
         'user_stimme': None,
+        'in_der_naehe': abfragen.in_der_naehe(antrag),
     }
     if user.is_authenticated:
         kontext['kommentar_form'] = KommentarForm()

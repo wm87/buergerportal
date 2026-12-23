@@ -108,7 +108,7 @@ def test_stimmenbild_zaehlt_enthaltungen(nachbarin, amt, buerger, antrag):
         Abstimmung.objects.create(antrag=antrag, buerger=person, stimme=stimme)
     bild = antrag.stimmenbild
     assert (bild.dafuer, bild.dagegen, bild.enthalten, bild.gesamt) == (2, 0, 1, 3)
-    assert (bild.dafuer_prozent, bild.dagegen_prozent, bild.enthalten_prozent) == (67, 0, 33)
+    assert (bild.dafuer_prozent, bild.dagegen_prozent, bild.bis_enthalten) == (67, 0, 100)
 
 
 # ── Ablauf ───────────────────────────────────────────────────────────────────

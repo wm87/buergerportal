@@ -1,162 +1,356 @@
-"""Textbausteine für realistische Demo-Daten."""
+"""Textbausteine der Demo: erfundene Anliegen an echten Leipziger Orten.
 
-MANGELMELDER = [
-    (
-        'Schlagloch Hauptstraße 14 – Gefahr für Radfahrer',
-        'Auf der Hauptstraße 14 befindet sich seit mehreren Wochen ein tiefes Schlagloch von ca. 40 cm Durchmesser und 8 cm Tiefe. Mehrere Radfahrer sind bereits gestürzt. Der Belag ist großflächig aufgebrochen. Dringende Reparatur erforderlich, da die Stelle besonders nachts kaum sichtbar ist.',
-        'mangel',
-        'Hauptstraße 14, 12345 Musterstadt',
-    ),
-    (
-        'Defekte Straßenlaterne Parkweg',
-        'Die Straßenlaterne am Parkweg / Ecke Birkenallee ist seit drei Wochen ausgefallen. Der Bereich ist abends völlig unbeleuchtet. Besonders für ältere Bürger und Kinder auf dem Schulweg stellt dies ein erhebliches Sicherheitsrisiko dar. Ich bitte um schnellstmögliche Instandsetzung.',
-        'mangel',
-        'Parkweg 3, 12345 Musterstadt',
-    ),
-    (
-        'Vandalismus Spielplatz Rosenanger – Geräte beschädigt',
-        'Am Spielplatz Rosenanger wurden mehrere Geräte mutwillig beschädigt: Die Rutsche hat scharfe Metallkanten, eine Schaukel ist aus der Verankerung gerissen. Für spielende Kinder besteht akute Verletzungsgefahr. Bitte sofortige Sperrung und Reparatur veranlassen.',
-        'mangel',
-        'Rosenanger Spielplatz, 12345 Musterstadt',
-    ),
-    (
-        'Wasserschaden Unterführung Bahnhofstraße',
-        'In der Unterführung Bahnhofstraße tropft seit dem letzten Regen Wasser durch die Decke. Der Boden ist dauerhaft nass und rutschig. Es besteht Unfallgefahr. Außerdem drohen Frostschäden im Winter, falls die Feuchtigkeit nicht beseitigt wird.',
-        'mangel',
-        'Unterführung Bahnhofstraße, 12345 Musterstadt',
-    ),
-    (
-        'Überwucherter Gehweg Lindenstraße',
-        'Der Gehweg entlang der Lindenstraße zwischen Hausnummer 20 und 45 ist durch Heckenbewuchs auf weniger als 80 cm Breite eingeengt. Mit einem Kinderwagen oder Rollstuhl ist der Weg nicht mehr passierbar. Mehrere Anwohner haben bereits Beschwerden geäußert.',
-        'mangel',
-        'Lindenstraße 20-45, 12345 Musterstadt',
-    ),
-]
+Die Orte dienen nur der Anschauung. Zustände, Entscheidungen und Personen sind frei
+erfunden; Betriebe und Privatpersonen kommen bewusst nicht vor.
+"""
 
-NEUBAUTEN = [
-    (
-        'Neubau Fahrradparkhaus Hauptbahnhof – 500 gesicherte Stellplätze',
-        'Der Hauptbahnhof verfügt über keinerlei gesicherte Fahrradabstellmöglichkeiten. Täglich kommen hunderte Pendler mit dem Rad, die ihre Fahrräder ungesichert am Straßenrand abstellen müssen. Ich beantrage den Bau eines überdachten, gesicherten Fahrradparkhauses mit mindestens 500 Stellplätzen direkt am Bahnhofsvorplatz.',
-        'neubau',
-        'Hauptbahnhof, 12345 Musterstadt',
-    ),
-    (
-        'Errichtung Bürgerzentrum Stadtteil Ostviertel',
-        'Im Stadtteil Ostviertel fehlt ein zentraler Begegnungsort für Bürgerinnen und Bürger. Ein Bürgerzentrum mit Veranstaltungsräumen, Beratungsangeboten, Café und Co-Working-Space würde die Gemeinschaft stärken und soziale Isolation bekämpfen. Geeignete städtische Grundstücke sind vorhanden.',
-        'neubau',
-        'Zentrum Ostviertel, 12345 Musterstadt',
-    ),
-    (
-        'Kita-Neubau Stadtpark – 80 neue Plätze',
-        'Im Bereich Stadtpark fehlen dringend Betreuungsplätze für Kinder unter 3 Jahren. Wartelisten bei bestehenden Einrichtungen sind auf 18 Monate angewachsen. Auf dem städtischen Grundstück an der Gartenstraße 22 könnte eine 4-gruppige Kita mit 80 Plätzen errichtet werden.',
-        'neubau',
-        'Gartenstraße 22, 12345 Musterstadt',
-    ),
-    (
-        'Neubau Radschnellweg Innenstadt – Südvorstadt',
-        'Um den Radverkehr zu fördern und die Innenstadt zu entlasten, beantrage ich den Bau eines durchgehenden Radschnellwegs von der Südvorstadt bis zum Marktplatz. Der Weg sollte von motorisiertem Verkehr vollständig getrennt sein und eine Breite von mindestens 3,5 m aufweisen.',
-        'neubau',
-        'Südvorstadt – Marktplatz, 12345 Musterstadt',
-    ),
-    (
-        'Seniorenwohnanlage mit Pflegebereich Weststadt',
-        'Die demografische Entwicklung im Stadtteil Weststadt zeigt einen wachsenden Bedarf an altersgerechtem Wohnraum. Ich beantrage den Bau einer gemischten Seniorenwohnanlage mit 60 betreuten Wohnungen und einem integrierten Pflegebereich für 30 Personen.',
-        'neubau',
-        'Weststadt, 12345 Musterstadt',
-    ),
-]
+from typing import NamedTuple
 
-VORSCHLAEGE = [
-    (
-        'Einführung kostenloses WLAN in allen städtischen Parks',
-        'In Zeiten der Digitalisierung sollte öffentliches WLAN eine Selbstverständlichkeit sein. Ich schlage vor, in allen 20 größeren städtischen Parks kostenloses WLAN-Netz einzurichten. Dies fördert die Teilhabe aller Bürger, besonders junger Menschen und sozial schwächerer Gruppen.',
-        'vorschlag',
-        'Alle städtischen Parks, Musterstadt',
-    ),
-    (
-        'Einführung Bürgerbudget – 500.000 € direkte Mitbestimmung',
-        'Andere Städte machen es vor: Mit einem Bürgerbudget von 500.000 € jährlich können Bürgerinnen und Bürger direkt über Projekte in ihrem Viertel abstimmen. Ich schlage ein transparentes Online-Verfahren vor, das alle Altersgruppen einbezieht und niedrigschwellig zugänglich ist.',
-        'vorschlag',
-        'Stadtgebiet Musterstadt',
-    ),
-    (
-        'Nacht-Bürgerbus für Randgebiete freitags und samstags',
-        'In den Außenbezirken endet der öffentliche Nahverkehr bereits um 23 Uhr. Ich schlage die Einführung eines Nacht-Bürgerbusses an Wochenenden vor, der die wichtigsten Wohngebiete mit dem Stadtzentrum verbindet. Dies würde Taxikosten senken und die Verkehrssicherheit erhöhen.',
-        'vorschlag',
-        'Außenbezirke Musterstadt',
-    ),
-    (
-        'Repair-Café Netzwerk – Reparieren statt Wegwerfen',
-        'Um Ressourcen zu schonen und die Gemeinschaft zu stärken, schlage ich ein städtisch gefördertes Netzwerk von Repair-Cafés vor. Monatliche Veranstaltungen in jedem Stadtbezirk, wo Bürger mit ehrenamtlicher Hilfe Elektrogeräte, Kleidung und mehr reparieren können.',
-        'vorschlag',
-        'Alle Stadtbezirke, Musterstadt',
-    ),
-]
 
-BESCHWERDEN = [
-    (
-        'Dauerparker blockieren Feuerwehrzufahrt Bergstraße 8',
-        'Vor der Bergstraße 8 parken regelmäßig Fahrzeuge in der gekennzeichneten Feuerwehrzufahrt, sodass diese im Notfall nicht nutzbar wäre. Trotz mehrfacher Meldung beim Ordnungsamt ändert sich nichts. Ich bitte um verstärkte Kontrollen und konsequentes Abschleppen.',
+class Vorlage(NamedTuple):
+    """Ein Anliegen, das an mehreren Orten vorkommen kann.
+
+    ``{wo}`` steht im Text für den Ort mit Verhältniswort, etwa „am Südplatz“.
+    """
+
+    kategorie: str
+    titel: str
+    beschreibung: str
+    orte: tuple[str, ...]
+
+
+VORLAGEN = (
+    Vorlage(
+        'mangel',
+        'Tiefe Schlaglöcher {wo}',
+        '{Wo} hat sich der Belag auf rund 30 Metern gelöst. Die Löcher sind bis zu acht Zentimeter tief. Wer mit dem Rad unterwegs ist, weicht in den fließenden Verkehr aus. Bei Regen sind die Stellen nicht mehr zu erkennen.',
+        (
+            'in der Georg-Schwarz-Straße',
+            'in der Torgauer Straße',
+            'in der Zschocherschen Straße',
+            'in der Bornaischen Straße',
+            'in der Mockauer Straße',
+        ),
+    ),
+    Vorlage(
+        'mangel',
+        'Straßenlaternen ausgefallen {wo}',
+        'Seit drei Wochen sind {wo} vier Laternen nacheinander dunkel. Der Weg wird morgens von Schulkindern und abends von vielen Menschen auf dem Heimweg genutzt. Ich bitte um Reparatur, bevor die Tage noch kürzer werden.',
+        (
+            'im Arthur-Bretschneider-Park',
+            'im Volkspark Kleinzschocher',
+            'im Täubchenweg',
+            'in der Slevogtstraße',
+            'im Rabet',
+        ),
+    ),
+    Vorlage(
+        'mangel',
+        'Klettergerüst gesperrt: Spielplatz {wo}',
+        'Das große Klettergerüst {wo} ist seit dem Frühjahr mit Flatterband abgesperrt. Ein Hinweis, wann es weitergeht, fehlt. An warmen Tagen drängen sich alle Kinder an zwei Schaukeln.',
+        ('im Lene-Voigt-Park', 'im Mariannenpark', 'im Schönauer Park', 'im Friedenspark'),
+    ),
+    Vorlage(
+        'mangel',
+        'Gehweg durch Wurzeln angehoben {wo}',
+        'Baumwurzeln haben die Gehwegplatten {wo} um mehrere Zentimeter angehoben. Mit Rollator oder Kinderwagen ist kein Durchkommen, eine Nachbarin ist bereits gestürzt. Die Bäume sollen bleiben, der Weg muss aber sicher sein.',
+        (
+            'in der Waldstraße',
+            'in der Stieglitzstraße',
+            'in der Naunhofer Straße',
+            'in der Kantstraße',
+        ),
+    ),
+    Vorlage(
+        'mangel',
+        'Fußgängerampel schaltet zu kurz {wo}',
+        'Die Grünphase {wo} reicht nicht aus, um die Fahrbahn in normalem Tempo zu überqueren. Ältere Menschen bleiben regelmäßig auf der Mittelinsel stehen, zwischen Autos und Straßenbahn. Bitte prüfen Sie eine längere Schaltung.',
+        ('am Waldplatz', 'am Connewitzer Kreuz', 'in der Prager Straße', 'in der Ratzelstraße'),
+    ),
+    Vorlage(
+        'mangel',
+        'Radweg endet ohne Überleitung {wo}',
+        'Der Radweg {wo} hört unvermittelt an einer Bordsteinkante auf. Wer weiterfahren will, muss ohne Markierung in den Autoverkehr einfädeln. Eine abgesenkte Kante und ein Schutzstreifen würden genügen.',
+        ('in der Dresdner Straße', 'in der Lützner Straße', 'in der Delitzscher Straße'),
+    ),
+    Vorlage(
+        'mangel',
+        'Wartehäuschen beschädigt {wo}',
+        'An der Haltestelle {wo} fehlen zwei Glasscheiben, die Sitzbank ist herausgerissen. Bei Wind und Regen gibt es keinen Schutz mehr. Auf dem Boden liegen noch Splitter.',
+        ('am Huygensplatz', 'in der Wittenberger Straße', 'in der Holzhäuser Straße'),
+    ),
+    Vorlage(
+        'mangel',
+        'Brückengeländer lose {wo}',
+        'Am Brückengeländer {wo} haben sich mehrere Streben gelöst, eine Lücke ist breit genug für ein Kleinkind. Darunter geht es mehrere Meter in die Tiefe. Bitte sofort sichern.',
+        ('am Karl-Heine-Kanal', 'am Elsterflutbett'),
+    ),
+    Vorlage(
+        'mangel',
+        'Regenwasser staut sich {wo}',
+        'Nach jedem kräftigen Regen steht {wo} das Wasser knöchelhoch auf Fahrbahn und Gehweg. Die Einläufe sind offenbar verstopft. Im Winter wird daraus eine Eisfläche.',
+        ('in der Antonienstraße', 'in der Georg-Schumann-Straße', 'in der Arno-Nitzsche-Straße'),
+    ),
+    Vorlage(
+        'neubau',
+        'Begegnungszentrum für das Viertel {wo}',
+        '{Wo} fehlt ein Ort, an dem sich Nachbarn ohne Verzehrzwang treffen können. Ich schlage ein offenes Haus mit Beratung, Hausaufgabenhilfe und einem Saal für Vereine vor. Es soll auch abends und am Wochenende öffnen.',
+        ('am Volkmarsdorfer Markt', 'in der Stuttgarter Allee', 'in der Theodor-Heuss-Straße'),
+    ),
+    Vorlage(
+        'neubau',
+        'Überdachte Fahrradstellplätze {wo}',
+        '{Wo} stehen täglich mehrere hundert Räder an Laternen, Geländern und Bäumen. Ein überdachtes, beleuchtetes Parkhaus für Fahrräder würde Platz auf den Gehwegen schaffen und Diebstähle erschweren.',
+        ('am Willy-Brandt-Platz', 'am Bayerischen Platz', 'am Lindenauer Markt'),
+    ),
+    Vorlage(
+        'neubau',
+        'Neue Kita {wo}',
+        'Viele junge Familien sind in den letzten Jahren hergezogen, freie Betreuungsplätze gibt es im Umkreis kaum. Auf der städtischen Fläche {wo} wäre Raum für eine Kita mit 90 Plätzen und großem Garten.',
+        (
+            'in der Kurt-Eisner-Straße',
+            'in der Landsberger Straße',
+            'in der Sommerfelder Straße',
+            'in der Dieskaustraße',
+        ),
+    ),
+    Vorlage(
+        'neubau',
+        'Brücke für Fußgänger und Radfahrer {wo}',
+        'Der nächste Übergang ist {wo} mehr als einen Kilometer entfernt. Eine schmale Brücke nur für Menschen zu Fuß und mit dem Rad würde zwei Stadtteile verbinden und Schulwege deutlich verkürzen.',
+        ('am Elsterflutbett', 'an der Parthe', 'am Karl-Heine-Kanal'),
+    ),
+    Vorlage(
+        'neubau',
+        'Bolzplatz und Skateanlage {wo}',
+        'Jugendliche haben {wo} kaum Orte, an denen sie willkommen sind. Ein eingezäunter Bolzplatz und eine kleine Betonanlage für Skateboards wären das ganze Jahr nutzbar. Wir helfen gern bei der Planung mit.',
+        ('im Rabet', 'in der Ratzelstraße', 'im Arthur-Bretschneider-Park'),
+    ),
+    Vorlage(
+        'neubau',
+        'Geschützter Radweg {wo}',
+        '{Wo} teilen sich Straßenbahn, Lieferverkehr und Fahrräder eine enge Fahrbahn. Ein baulich getrennter Radweg würde allen helfen, auch dem Autoverkehr. Ich beantrage eine Planung auf ganzer Länge.',
+        (
+            'in der Eisenbahnstraße',
+            'in der Prager Straße',
+            'in der Georg-Schumann-Straße',
+            'in der Käthe-Kollwitz-Straße',
+        ),
+    ),
+    Vorlage(
+        'neubau',
+        'Bezahlbare Seniorenwohnungen {wo}',
+        'Wer im Alter eine kleinere, barrierefreie Wohnung sucht, muss oft den Stadtteil verlassen. {Wo} liegt ein städtisches Grundstück seit Jahren brach. Dort könnten 60 Wohnungen mit Gemeinschaftsraum entstehen.',
+        ('in der Merseburger Straße', 'in der Permoserstraße', 'in der Max-Liebermann-Straße'),
+    ),
+    Vorlage(
+        'neubau',
+        'Öffentliche Toilette {wo}',
+        'An schönen Tagen sind {wo} hunderte Menschen unterwegs, eine öffentliche Toilette gibt es nicht. Darunter leiden vor allem Familien, Ältere und die Grünanlagen. Ich wünsche mir eine barrierefreie, kostenlose Anlage.',
+        ('im Clara-Zetkin-Park', 'am Lindenauer Markt', 'am Cospudener See', 'im Rosental'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Trinkbrunnen {wo}',
+        'Die Sommer werden heißer, kostenloses Trinkwasser gibt es unterwegs kaum. Ein Brunnen {wo} würde allen helfen, die viel zu Fuß unterwegs sind, und nebenbei Plastikflaschen sparen.',
+        ('am Augustusplatz', 'am Südplatz', 'am Stannebeinplatz', 'im Rabet'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Autofreier Sonntag {wo}',
+        'Einmal im Monat könnte {wo} die Fahrbahn den Menschen gehören: mit Tischen vor den Häusern, Spielen und Musik. Anlieger und Rettungsdienste behalten Zufahrt. Ein Versuch über einen Sommer würde zeigen, ob es trägt.',
+        (
+            'in der Karl-Heine-Straße',
+            'in der Karl-Liebknecht-Straße',
+            'in der Georg-Schwarz-Straße',
+        ),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Öffentlicher Bücherschrank {wo}',
+        'Bücher tauschen statt wegwerfen: Ein wetterfester Schrank {wo} wäre Tag und Nacht zugänglich. Drei Nachbarinnen haben schon zugesagt, ihn zu pflegen. Die Stadt müsste nur den Standort genehmigen.',
+        ('am Huygensplatz', 'am Liviaplatz', 'am Eutritzscher Markt', 'am Albrecht-Dürer-Platz'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Mehr Sitzbänke mit Lehne {wo}',
+        'Viele ältere Menschen schaffen den Weg {wo} nur mit Pausen. Es fehlen Bänke mit Rücken- und Armlehnen, am besten im Schatten und alle 150 Meter. Vier Standorte habe ich mir schon angesehen.',
+        ('in der Stuttgarter Allee', 'im Friedenspark', 'am Auensee', 'im Johannapark'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Feierabendmarkt {wo}',
+        'Die Wochenmärkte schließen, bevor die meisten Berufstätigen Feierabend haben. Ein Markt {wo} einmal pro Woche von 16 bis 20 Uhr würde regionale Erzeuger stärken und den Platz beleben.',
+        ('am Wiedebachplatz', 'am Eutritzscher Markt', 'am Liebertwolkwitzer Markt'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Offene Reparaturwerkstatt {wo}',
+        'Toaster, Fahrräder, Hosen: Vieles landet im Müll, obwohl es sich leicht reparieren ließe. Ich schlage {wo} eine Werkstatt mit Werkzeug und ehrenamtlicher Hilfe vor. Ein leerer städtischer Raum würde reichen.',
+        ('in der Eisenbahnstraße', 'in der Zschocherschen Straße'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Sommerkino unter freiem Himmel {wo}',
+        'An fünf Abenden im August könnte {wo} eine Leinwand stehen: Eintritt frei, Decken mitbringen, Schluss um 23 Uhr. Das bringt Menschen zusammen, die sich sonst nicht begegnen.',
+        ('im Palmengarten', 'im Mariannenpark'),
+    ),
+    Vorlage(
+        'vorschlag',
+        'Nachtbus am Wochenende {wo}',
+        'Freitags und samstags fährt nach Mitternacht {wo} kein Bus mehr. Wer in der Stadt arbeitet oder feiert, ist auf ein Taxi angewiesen. Eine Fahrt pro Stunde bis vier Uhr würde schon viel verändern.',
+        ('am Liebertwolkwitzer Markt', 'in der Seehausener Straße', 'in der Linkelstraße'),
+    ),
+    Vorlage(
         'beschwerde',
-        'Bergstraße 8, 12345 Musterstadt',
+        'Zugeparkte Feuerwehrzufahrt {wo}',
+        'Fast jeden Abend steht {wo} mindestens ein Auto in der gekennzeichneten Feuerwehrzufahrt. Bei einem Brand ginge wertvolle Zeit verloren. Ich bitte um regelmäßige Kontrollen auch nach 20 Uhr.',
+        ('in der Könneritzstraße', 'in der Gohliser Straße', 'in der Riebeckstraße'),
     ),
-    (
-        'Lärmbelästigung Gaststätte Mondlicht – Nachtbetrieb bis 4 Uhr',
-        'Die Gaststätte Mondlicht in der Kellerstraße 5 betreibt seit Monaten einen Außenbereich bis 4 Uhr morgens mit Livemusik. Trotz Beschwerden der Anwohner und mehrfacher Polizeieinsätze hält sich der Betreiber nicht an die Sperrzeiten. Die Lebensqualität im gesamten Quartier leidet erheblich.',
+    Vorlage(
         'beschwerde',
-        'Kellerstraße 5, 12345 Musterstadt',
+        'Immer wieder Sperrmüll {wo}',
+        '{Wo} werden seit Monaten Matratzen, Kühlschränke und Farbeimer abgeladen. Kaum ist geräumt, liegt der nächste Haufen da. Bessere Beleuchtung und ein Hinweis auf die kostenlose Abholung könnten helfen.',
+        (
+            'in der Volbedingstraße',
+            'in der Industriestraße',
+            'in der Engertstraße',
+            'in der Hans-Driesch-Straße',
+        ),
     ),
-    (
-        'Illegale Müllentsorgung Industriegebiet West – täglich',
-        'Im Industriegebiet West werden täglich illegal Müllsäcke, Sperrmüll und zum Teil auch Sondermüll entsorgt. Die Situation hat sich in den letzten Monaten dramatisch verschlimmert. Ich bitte um Videoüberwachung und konsequente Verfolgung der Verursacher.',
+    Vorlage(
         'beschwerde',
-        'Industriegebiet West, Musterstadt',
+        'Es wird viel zu schnell gefahren {wo}',
+        '{Wo} hält sich kaum jemand an die erlaubte Geschwindigkeit, besonders früh und spät. Ein Schulweg kreuzt die Straße. Ich bitte um Messungen und eine Anzeige, die das Tempo sichtbar macht.',
+        (
+            'in der Linkelstraße',
+            'in der Zweinaundorfer Straße',
+            'in der Rödelstraße',
+            'in der Sommerfelder Straße',
+        ),
     ),
-]
-
-ANFRAGEN = [
-    (
-        'Antrag auf Einrichtung einer Tempo-30-Zone Schulstraße',
-        'Im Bereich der Schulstraße fahren trotz der Nähe zur Grundschule viele Fahrzeuge mit deutlich überhöhter Geschwindigkeit. Ich beantrage die Einrichtung einer Tempo-30-Zone vom Kreisverkehr bis zum Schulgebäude sowie die Aufstellung zusätzlicher Warnschilder.',
+    Vorlage(
+        'beschwerde',
+        'Kehrmaschine vor sechs Uhr morgens {wo}',
+        'Zweimal pro Woche beginnt die Reinigung {wo} noch vor sechs Uhr. Danach ist für die Anwohnenden an Schlaf nicht mehr zu denken. Eine Stunde später würde niemanden stören.',
+        ('am Nikolaikirchhof', 'am Burgplatz'),
+    ),
+    Vorlage(
+        'beschwerde',
+        'Überfüllte Papierkörbe {wo}',
+        'An jedem warmen Wochenende quellen {wo} die Papierkörbe über, Krähen und Füchse verteilen den Rest. Größere Behälter und eine zusätzliche Leerung am Sonntagabend würden das Problem lösen.',
+        ('im Clara-Zetkin-Park', 'am Cospudener See', 'am Kulkwitzer See', 'im Johannapark'),
+    ),
+    Vorlage(
+        'beschwerde',
+        'Leihroller blockieren den Gehweg {wo}',
+        '{Wo} liegen täglich Leihroller quer über dem Gehweg und auf den Leitstreifen. Für blinde Menschen ist das gefährlich. Feste Abstellflächen wie in anderen Städten wären eine einfache Lösung.',
+        ('am Augustusplatz', 'am Südplatz', 'am Waldplatz', 'am Wilhelm-Leuschner-Platz'),
+    ),
+    Vorlage(
+        'beschwerde',
+        'Baustelle ohne sicheren Fußweg {wo}',
+        'Seit Beginn der Bauarbeiten endet der Gehweg {wo} an einem Zaun. Eine Umleitung ist nicht ausgeschildert, die meisten laufen auf der Fahrbahn. Bitte richten Sie einen geschützten Notweg ein.',
+        ('in der Harkortstraße', 'in der Arthur-Hoffmann-Straße', 'in der Richard-Lehmann-Straße'),
+    ),
+    Vorlage(
         'anfrage',
-        'Schulstraße, 12345 Musterstadt',
+        'Ist Tempo 30 {wo} möglich?',
+        '{Wo} liegen eine Schule, zwei Kitas und ein Pflegeheim dicht beieinander. Welche Voraussetzungen müssen für Tempo 30 erfüllt sein, und wurde das schon geprüft? Über eine Einschätzung mit Zeitplan würde ich mich freuen.',
+        (
+            'in der Kurt-Eisner-Straße',
+            'in der Wittenberger Straße',
+            'in der Stötteritzer Straße',
+            'in der Seehausener Straße',
+        ),
     ),
-    (
-        'Anfrage: Barrierefreiheit U-Bahnhof Nordstadt',
-        'Der U-Bahnhof Nordstadt verfügt noch immer über keinen funktionsfähigen Aufzug. Für Menschen mit Behinderung, ältere Bürger und Eltern mit Kinderwagen ist der Bahnhof daher nicht nutzbar. Wann ist die Nachrüstung mit einem Aufzug geplant?',
+    Vorlage(
         'anfrage',
-        'U-Bahnhof Nordstadt, Musterstadt',
+        'Wann wird die Haltestelle {wo} barrierefrei?',
+        'Der Einstieg in die Straßenbahn ist {wo} nur über eine hohe Stufe möglich. Mit dem Rollstuhl bin ich auf fremde Hilfe angewiesen. Gibt es schon einen Termin für den Umbau?',
+        ('am Adler', 'am Stannebeinplatz', 'am Wiedebachplatz'),
     ),
-    (
-        'Anfrage: Öffnungszeiten Bürgerbüro – Abendöffnung gewünscht',
-        'Das Bürgerbüro ist montags bis freitags von 8-16 Uhr geöffnet. Für Berufstätige ist es nahezu unmöglich, in dieser Zeit einen Termin wahrzunehmen. Ich frage an, ob eine Abendöffnung bis 19 Uhr an zwei Tagen pro Woche möglich wäre.',
+    Vorlage(
         'anfrage',
-        'Bürgerbüro, Marktplatz, Musterstadt',
+        'Wann wird die Fahrbahn {wo} saniert?',
+        '{Wo} wird seit Jahren nur geflickt. Ist eine grundhafte Sanierung geplant, und werden Radwege und Bäume dabei mitgedacht? Bitte nennen Sie den aktuellen Stand der Planung.',
+        ('in der Dieskaustraße', 'in der Rückmarsdorfer Straße', 'in der Gorkistraße'),
     ),
-]
-
-UMWELT = [
-    (
-        'Schutz der Flussauen – Bebauung verhindern',
-        'Die geplante Bebauung der nördlichen Flussauen würde ein einzigartiges Ökosystem dauerhaft zerstören. Die Flussauen sind Lebensraum für über 300 Vogelarten und dienen als natürliche Hochwasserschutzzone. Ich beantrage ein dauerhaftes Bauverbot und die Ausweisung als Naturschutzgebiet.',
+    Vorlage(
+        'anfrage',
+        'Abendtermine im Bürgerbüro {wo}',
+        'Wer tagsüber arbeitet, bekommt {wo} kaum einen Termin. Wäre an zwei Tagen pro Woche eine Öffnung bis 20 Uhr denkbar? Auch ein Samstag im Monat würde vielen helfen.',
+        ('am Burgplatz', 'in der Stuttgarter Allee', 'in der Heiterblickallee'),
+    ),
+    Vorlage(
+        'anfrage',
+        'Ist ein Zebrastreifen {wo} geplant?',
+        'Viele Kinder überqueren {wo} allein die Straße, um zur Schule zu kommen. Gibt es Pläne für einen Zebrastreifen? Falls nicht: Was müssten wir als Elternvertretung einreichen?',
+        ('in der Slevogtstraße', 'in der Breisgaustraße', 'in der Naunhofer Straße'),
+    ),
+    Vorlage(
         'umwelt',
-        'Flussauen Nord, Musterstadt',
+        'Baumscheiben gemeinsam bepflanzen {wo}',
+        'Rund um die Straßenbäume {wo} ist der Boden kahl und festgetreten. Wir sind elf Nachbarn und würden die Flächen bepflanzen und gießen. Dafür brauchen wir eine Genehmigung und einfache Einfassungen.',
+        (
+            'in der Eisenbahnstraße',
+            'in der Lützner Straße',
+            'in der Riebeckstraße',
+            'in der Antonienstraße',
+        ),
     ),
-    (
-        'Pflanzung von 1000 Stadtbäumen bis 2026',
-        'Studien belegen, dass Stadtbäume die Luftqualität verbessern, Hitzeinseln reduzieren und das Wohlbefinden der Bewohner steigern. Ich schlage ein Programm zur Pflanzung von 1000 neuen Bäumen in den nächsten zwei Jahren vor, mit Fokus auf hitzebelastete Stadtbereiche.',
+    Vorlage(
         'umwelt',
-        'Stadtgebiet Musterstadt',
+        'Neue Straßenbäume {wo}',
+        '{Wo} heizen sich Asphalt und Fassaden im Sommer stark auf, Schatten gibt es kaum. Ich wünsche mir 40 neue Bäume, die Trockenheit vertragen, und dazu Regenwasser aus den Fallrohren.',
+        (
+            'in der Torgauer Straße',
+            'in der Brünner Straße',
+            'in der Permoserstraße',
+            'in der Ossietzkystraße',
+        ),
     ),
-    (
-        'Renaturierung Stadtbach Mühlenstraße',
-        'Der Stadtbach an der Mühlenstraße wurde in den 1960er Jahren in ein Betonbett gezwungen und ist seitdem ökologisch tot. Eine Renaturierung würde das Stadtbild aufwerten, Artenvielfalt fördern und als natürliche Klimaanlage wirken. Ähnliche Projekte in anderen Städten waren enorm erfolgreich.',
+    Vorlage(
         'umwelt',
-        'Mühlenstraße, 12345 Musterstadt',
+        'Blühwiese statt Rasen {wo}',
+        'Ein Teil der Rasenflächen {wo} wird kaum genutzt, aber alle drei Wochen gemäht. Eine Wiese aus heimischen Wildblumen bräuchte zwei Schnitte im Jahr und böte Insekten Nahrung. Liegewiese und Wege bleiben frei.',
+        (
+            'im Friedenspark',
+            'im Stünzer Park',
+            'im Volkspark Kleinzschocher',
+            'im Robert-Koch-Park',
+        ),
     ),
-]
-
-ALL_TEMPLATES = MANGELMELDER + NEUBAUTEN + VORSCHLAEGE + BESCHWERDEN + ANFRAGEN + UMWELT
+    Vorlage(
+        'umwelt',
+        'Schutz für wandernde Amphibien {wo}',
+        'Jedes Frühjahr überqueren {wo} hunderte Kröten und Molche die Wege zu ihren Laichgewässern, viele werden überfahren. Mobile Zäune und eine Sperrung in den Abendstunden von März bis April würden sie schützen.',
+        ('im Rosental', 'am Auensee', 'an der Nonne'),
+    ),
+    Vorlage(
+        'umwelt',
+        'Naturnahes Ufer {wo}',
+        'Das Ufer {wo} ist auf langen Strecken mit Steinen befestigt. Flache Buchten mit Schilf und Weiden wären Lebensraum für Fische und Eisvögel und hielten bei Hochwasser Wasser zurück.',
+        ('am Elsterflutbett', 'an der Parthe', 'am Karl-Heine-Kanal'),
+    ),
+    Vorlage(
+        'umwelt',
+        'Mehr Schatten {wo}',
+        '{Wo} werden im Hochsommer über 40 Grad gemessen, Sitzplätze liegen in der prallen Sonne. Große Bäume, Sonnensegel und ein flacher Wasserlauf würden den Platz auch an Hitzetagen nutzbar machen.',
+        (
+            'am Wilhelm-Leuschner-Platz',
+            'am Augustusplatz',
+            'am Lindenauer Markt',
+            'in der Stuttgarter Allee',
+        ),
+    ),
+    Vorlage(
+        'umwelt',
+        'Weniger Streusalz auf den Wegen {wo}',
+        'Im letzten Winter wurde {wo} trotz milder Temperaturen mehrfach Salz gestreut. An den Bäumen sind die Schäden schon zu sehen. Splitt oder Sand wären auf diesen Wegen ausreichend.',
+        ('im Palmengarten', 'im Wildpark'),
+    ),
+)
 
 ENTSCHEIDUNGEN = [
     (
@@ -182,20 +376,26 @@ ENTSCHEIDUNGEN = [
 ]
 
 KOMMENTARE_BUERGER = [
-    'Ich unterstütze dieses Anliegen vollständig! Das Problem besteht schon seit Jahren und ich freue mich, dass endlich etwas unternommen wird.',
-    'Danke, dass Sie dieses Thema ansprechen. Mir ist es ähnlich ergangen, ich habe das Problem schon mehrfach gemeldet.',
-    'Ich wohne direkt in der Nähe und kann die Schilderung nur bestätigen. Bitte schnell handeln!',
-    'Sehr wichtiges Anliegen. Auch meine Kinder sind betroffen. Ich hoffe auf eine rasche Lösung.',
-    'Das Problem betrifft nicht nur diese Straße, sondern die gesamte Umgebung. Eine umfassendere Lösung wäre wünschenswert.',
-    'Ich war skeptisch, aber nach Lektüre der Beschreibung sehe ich den Handlungsbedarf ein.',
-    'Bitte auch die benachbarte Situation in die Lösung einbeziehen – es gibt dort ähnliche Probleme.',
-    'Gut dokumentiert! So sollten alle Anliegen eingereicht werden. Das erleichtert die Bearbeitung.',
+    'Das kann ich nur bestätigen, ich gehe hier jeden Tag vorbei.',
+    'Danke fürs Aufschreiben. Ich habe das Thema schon vor einem Jahr angesprochen.',
+    'Unterstütze ich voll. Bitte gleich so planen, dass es auch mit dem Rollstuhl funktioniert.',
+    'Mich würden die Kosten interessieren. Gibt es dazu schon eine Schätzung?',
+    'Ich war erst skeptisch, die Begründung hat mich aber überzeugt.',
+    'Bitte die Anlieger früh einbeziehen, dann gibt es später weniger Ärger.',
+    'Unsere Hausgemeinschaft macht gern mit, wenn Hilfe gebraucht wird.',
+    'Gibt es Erfahrungen aus anderen Stadtteilen? In Schleußig wurde etwas Ähnliches gemacht.',
+    'Ich sehe das anders: Es gibt in der Gegend dringendere Probleme.',
+    'Als Mutter von zwei Kindern kann ich nur sagen: höchste Zeit!',
+    'Könnte man das erst einmal für ein paar Monate ausprobieren?',
+    'Gut beschrieben. Vielleicht noch ein Foto ergänzen, dann wird es noch deutlicher.',
+    'Wichtig wäre mir, dass die vorhandenen Bäume erhalten bleiben.',
+    'Ich habe dafür gestimmt und es in der Nachbarschaft weitererzählt.',
 ]
 
 KOMMENTARE_BEHOERDE = [
-    'Das Anliegen wurde aufgenommen und wird im Rahmen unserer Kapazitäten schnellstmöglich bearbeitet. Wir danken für Ihren Hinweis.',
-    'Die Fachabteilung wurde mit der Prüfung beauftragt. Ein Ortstermin ist für die nächste Woche geplant.',
-    'Nach erster Einschätzung besteht tatsächlich Handlungsbedarf. Wir werden das Anliegen mit hoher Priorität behandeln.',
-    'Die zuständige Abteilung hat den Antrag geprüft und stimmt der Notwendigkeit einer Intervention zu.',
-    'Wir haben die Situation vor Ort besichtigt und nehmen den Sachverhalt sehr ernst. Weitere Maßnahmen werden eingeleitet.',
+    'Vielen Dank für den Hinweis. Wir haben den Vorgang an die Fachabteilung gegeben und melden uns nach dem Ortstermin.',
+    'Der Ortstermin hat stattgefunden. Wir teilen Ihre Einschätzung und prüfen jetzt die Umsetzung.',
+    'Zur Frage nach den Kosten: Eine erste Schätzung liegt vor und wird Teil der Beschlussvorlage.',
+    'Wir stimmen uns gerade mit den Verkehrsbetrieben ab. Das Ergebnis veröffentlichen wir hier.',
+    'Danke für die vielen Rückmeldungen. Sie fließen in die Vorbereitung der Entscheidung ein.',
 ]

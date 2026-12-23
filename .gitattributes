@@ -2,3 +2,4 @@
 *.png binary
 uv.lock linguist-generated
 package-lock.json linguist-generated
+*.pmtiles binary

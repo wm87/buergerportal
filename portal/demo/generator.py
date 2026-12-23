@@ -1,11 +1,12 @@
 """Erzeugt zusammenhängende Demo-Daten über zehn Jahre."""
 
 import random
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
-from itertools import islice
-from typing import Any
+from itertools import cycle, islice
+from typing import Any, NamedTuple
 
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
@@ -24,7 +25,8 @@ from portal.models import (
 from portal.statistik import PLANTAGE
 from portal.workflow import SCHRITT_BETEILIGUNG, SCHRITT_ENTSCHEIDUNG, WORKFLOW_TEMPLATE
 
-from .inhalte import ALL_TEMPLATES, ENTSCHEIDUNGEN, KOMMENTARE_BEHOERDE, KOMMENTARE_BUERGER
+from .inhalte import ENTSCHEIDUNGEN, KOMMENTARE_BEHOERDE, KOMMENTARE_BUERGER, VORLAGEN
+from .orte import ORTE
 
 S = Antrag.Status
 E = Entscheidung.Ergebnis
@@ -50,10 +52,10 @@ LAUFEND: dict[S, tuple[int, int, int]] = {
 ERLEDIGT_NACH_TAGEN = 95
 
 BUERGER = (
-    ('max.mueller', 'Max', 'Müller', '12345'),
-    ('anna.schmidt', 'Anna', 'Schmidt', '12345'),
-    ('thomas.weber', 'Thomas', 'Weber', '12345'),
-    ('julia.bauer', 'Julia', 'Bauer', '12345'),
+    ('max.mueller', 'Max', 'Müller', '04229'),
+    ('anna.schmidt', 'Anna', 'Schmidt', '04315'),
+    ('thomas.weber', 'Thomas', 'Weber', '04155'),
+    ('julia.bauer', 'Julia', 'Bauer', '04277'),
 )
 # Weitere Bürger, die nur abstimmen. Ohne Passwort, eine Anmeldung ist nicht möglich.
 VORNAMEN = ('Lena', 'Paul', 'Emine', 'Jonas', 'Sofia', 'Karl', 'Aylin', 'Felix', 'Ruth', 'Milan')
@@ -113,6 +115,41 @@ ZUSTIMMUNG = {E.ABGELEHNT: (18, 58), E.VERTAGT: (38, 70)}
 MIT_STIMMEN = {S.BETEILIGUNG, S.ENTSCHEIDUNG, S.ENTSCHIEDEN, S.ABGESCHLOSSEN, S.ABGELEHNT}
 
 
+class Entwurf(NamedTuple):
+    """Ein Anliegen an einem bestimmten Ort, bevor es einen Status bekommt."""
+
+    kategorie: str
+    titel: str
+    beschreibung: str
+    ort: str
+    punkt: tuple[float, float]
+
+
+def alle_entwuerfe() -> list[Entwurf]:
+    """Jede Vorlage an jedem ihrer Orte; mehrfach genutzte Orte bekommen eigene Punkte."""
+    punkte = {ort: iter(koordinaten) for ort, koordinaten in ORTE.items()}
+    entwuerfe = []
+    for vorlage in VORLAGEN:
+        for ort in vorlage.orte:
+            texte = {'wo': ort, 'Wo': ort[0].upper() + ort[1:]}
+            entwuerfe.append(
+                Entwurf(
+                    vorlage.kategorie,
+                    vorlage.titel.format(**texte),
+                    vorlage.beschreibung.format(**texte),
+                    _ortsname(ort),
+                    next(punkte[ort]),
+                )
+            )
+    return entwuerfe
+
+
+def _ortsname(ort: str) -> str:
+    """Macht aus „in der Bornaischen Straße“ die Ortsangabe „Bornaische Straße“."""
+    name = re.sub(r'^(in der|an der|im|am) ', '', ort)
+    return re.sub(r'(isch|er)en (?=Straße)', r'\1e ', name).replace('schen Platz', 'scher Platz')
+
+
 @dataclass
 class DemoGenerator:
     """Gleicher Startwert ergibt gleiche Daten; das hält Vorführungen vergleichbar."""
@@ -130,12 +167,13 @@ class DemoGenerator:
     @transaction.atomic
     def erzeuge(self) -> None:
         self._konten()
+        entwuerfe = iter(self._gemischt(alle_entwuerfe()))
         # Zuerst, damit die laufenden Vorgänge nicht vom Tag der Erzeugung abhängen.
-        self._laufende_anliegen()
+        self._laufende_anliegen(entwuerfe)
         erstes_jahr = self.heute.year - len(JAHRESMENGEN) + 1
         for jahr, menge in enumerate(JAHRESMENGEN, start=erstes_jahr):
-            for vorlage in self.zufall.sample(ALL_TEMPLATES, menge):
-                self._erledigtes_anliegen(jahr, vorlage)
+            for entwurf in islice(entwuerfe, menge):
+                self._erledigtes_anliegen(jahr, entwurf)
         self._benachrichtigungen()
 
     # ── Konten ───────────────────────────────────────────────────────────────
@@ -148,9 +186,9 @@ class DemoGenerator:
                     demo,
                     vorname=vorname,
                     nachname=nachname,
-                    strasse=f'Musterstraße {self.zufall.randint(1, 50)}',
+                    strasse=f'Beispielweg {self.zufall.randint(1, 50)}',
                     plz=plz,
-                    ort='Musterstadt',
+                    ort='Leipzig',
                 )
             )
         self.stimmberechtigte = [*self.buerger, *self._weitere_buerger()]
@@ -162,7 +200,7 @@ class DemoGenerator:
                     rolle=Rolle.AMTSTRAEGER,
                     vorname=vorname,
                     nachname=nachname,
-                    behoerde='Stadtverwaltung Musterstadt',
+                    behoerde='Stadtverwaltung Leipzig',
                     abteilung=abteilung,
                     dienstbezeichnung=bezeichnung,
                 )
@@ -208,45 +246,49 @@ class DemoGenerator:
         return user
 
     # ── Anliegen ─────────────────────────────────────────────────────────────
-    def _erledigtes_anliegen(self, jahr: int, vorlage: tuple[str, str, str, str]) -> None:
+    def _erledigtes_anliegen(self, jahr: int, entwurf: Entwurf) -> None:
         beginn = date(jahr, 1, 1)
         ende = min(date(jahr, 12, 31), self.heute - timedelta(days=ERLEDIGT_NACH_TAGEN))
         if ende < beginn:  # Anfang des Jahres ist noch nichts erledigt.
             return
-        ablehnung = ABLEHNUNGEN_PROZENT.get(vorlage[2], 14)
+        ablehnung = ABLEHNUNGEN_PROZENT.get(entwurf.kategorie, 14)
         status = self._gewichtet({S.ABGELEHNT: ablehnung, S.ABGESCHLOSSEN: 100 - ablehnung})
-        self._anliegen(vorlage, status, self._zwischen(beginn, ende), self._dauer(vorlage[2]))
+        dauer = self._dauer(entwurf.kategorie)
+        self._anliegen(entwurf, status, self._zwischen(beginn, ende), dauer, self._ersteller())
 
-    def _laufende_anliegen(self) -> None:
-        vorlagen = iter(self.zufall.sample(ALL_TEMPLATES, sum(n for n, _, _ in LAUFEND.values())))
+    def _laufende_anliegen(self, entwuerfe: Iterator[Entwurf]) -> None:
+        # Reihum, damit jedes Demo-Konto eigene laufende Anliegen hat.
+        ersteller = cycle(self.buerger)
         for status, (anzahl, juengstes, aeltestes) in LAUFEND.items():
-            for vorlage in islice(vorlagen, anzahl):
-                dauer = self._dauer(vorlage[2])
+            for entwurf in islice(entwuerfe, anzahl):
+                dauer = self._dauer(entwurf.kategorie)
                 alter = self.zufall.randint(juengstes, aeltestes)
                 if status == S.ENTSCHIEDEN:
                     alter = dauer + self.zufall.randint(0, 2)
-                self._anliegen(vorlage, status, self.heute - timedelta(days=alter), dauer)
+                eingang = self.heute - timedelta(days=alter)
+                self._anliegen(entwurf, status, eingang, dauer, next(ersteller))
 
     def _dauer(self, kategorie: str) -> int:
         ueblich = UEBLICHE_DAUER[kategorie]
         return round(self.zufall.triangular(ueblich - 13, ueblich + 26, ueblich))
 
     def _anliegen(
-        self, vorlage: tuple[str, str, str, str], status: S, eingang: date, dauer: int
+        self, entwurf: Entwurf, status: S, eingang: date, dauer: int, ersteller: CustomUser
     ) -> None:
-        titel, beschreibung, kategorie, standort = vorlage
         in_beteiligung = status == S.BETEILIGUNG
         ergebnis = self._gewichtet(ERGEBNISSE[status]) if status in ERGEBNISSE else None
         antrag = Antrag.objects.create(
             aktenzeichen=f'BP-{eingang.year}-{next(self.nummern)}',
-            titel=titel,
-            beschreibung=beschreibung,
-            kategorie=kategorie,
-            standort=standort,
+            titel=entwurf.titel,
+            beschreibung=entwurf.beschreibung,
+            kategorie=entwurf.kategorie,
+            standort=entwurf.ort,
+            breitengrad=entwurf.punkt[0],
+            laengengrad=entwurf.punkt[1],
             status=status,
             prioritaet=self._gewichtet(dict(zip(Antrag.Prioritaet, (15, 45, 30, 10), strict=True))),
-            ersteller=self.zufall.choice(self.buerger),
-            zugewiesen_an=None if status == S.EINGEREICHT else self._zustaendig(kategorie),
+            ersteller=ersteller,
+            zugewiesen_an=None if status == S.EINGEREICHT else self._zustaendig(entwurf.kategorie),
             abstimmung_aktiv=in_beteiligung,
         )
         # Nur entschiedene Vorgänge weichen vom Plan ab.
@@ -264,6 +306,11 @@ class DemoGenerator:
         self._kommentare(antrag, eingang)
         if ergebnis:
             self._entscheidung(antrag, ergebnis, eingang, dauer)
+
+    def _ersteller(self) -> CustomUser:
+        """Jedes fünfte Anliegen stammt von einem der vier Konten, die sich anmelden können."""
+        eigene = self.zufall.random() < 0.2  # noqa: PLR2004
+        return self.zufall.choice(self.buerger if eigene else self.stimmberechtigte)
 
     def _zustaendig(self, kategorie: str) -> CustomUser:
         amt = ZUSTAENDIG.get(kategorie, 'Bürgerservice')
@@ -316,7 +363,7 @@ class DemoGenerator:
 
     def _kommentare(self, antrag: Antrag, eingang: date) -> None:
         texte = self.zufall.sample(KOMMENTARE_BUERGER, self.zufall.randint(0, 5))
-        beitraege = [(self.zufall.choice(self.buerger), text, False) for text in texte]
+        beitraege = [(self.zufall.choice(self.stimmberechtigte), text, False) for text in texte]
         if antrag.zugewiesen_an and self.zufall.random() < 0.65:  # noqa: PLR2004
             beitraege.append((antrag.zugewiesen_an, self.zufall.choice(KOMMENTARE_BEHOERDE), True))
         for autor, text, behoerde in beitraege:
@@ -391,6 +438,9 @@ class DemoGenerator:
             yield Typ.ENTSCHEIDUNG, text, entscheidung.erstellt_am, entscheidung.amtstraeger
 
     # ── Hilfen ───────────────────────────────────────────────────────────────
+    def _gemischt[T](self, werte: list[T]) -> list[T]:
+        return self.zufall.sample(werte, len(werte))
+
     def _gewichtet[T](self, gewichte: dict[T, int]) -> T:
         return self.zufall.choices(list(gewichte), weights=list(gewichte.values()))[0]
 
