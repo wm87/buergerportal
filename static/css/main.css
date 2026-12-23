@@ -2414,7 +2414,33 @@ button.card-link {
     padding: 28px
 }
 
-.konto-karte .konto-hinweis, .form-wiederhergestellt {
+.konto-adresse {
+    overflow-wrap: anywhere
+}
+
+.konto-titel {
+    margin-bottom: 16px;
+    font-size: 19px
+}
+
+.konto-angaben {
+    margin-bottom: 22px
+}
+
+.konto-angaben > div + div {
+    margin-top: 12px
+}
+
+.konto-angaben dt {
+    color: var(--ink-3);
+    font-size: 14px
+}
+
+.konto-angaben dd {
+    font-weight: 600
+}
+
+.konto-karte .konto-hinweis, .form-grid > .konto-hinweis, .form-wiederhergestellt {
     margin-bottom: 18px;
     padding: 11px 14px;
     border-radius: var(--r-md);

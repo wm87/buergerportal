@@ -3,6 +3,7 @@ from io import BytesIO
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from PIL import Image
@@ -12,6 +13,11 @@ from portal import services
 from portal.models import Antrag
 
 Rolle = CustomUser.Rolle
+
+
+@pytest.fixture(autouse=True)
+def _leerer_zwischenspeicher() -> None:
+    cache.clear()
 
 
 @pytest.fixture

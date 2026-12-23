@@ -32,7 +32,8 @@ def flag(name: str, *, default: bool) -> bool:
 
 
 def ganzzahl(name: str, default: int) -> int:
-    roh = os.environ.get(name, str(default))
+    # Leer gilt als nicht gesetzt; so reicht Docker Compose fehlende Werte durch.
+    roh = os.environ.get(name) or str(default)
     try:
         return int(roh)
     except ValueError as exc:

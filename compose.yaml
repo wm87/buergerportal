@@ -29,6 +29,12 @@ services:
     volumes:
       - ./frontend:/app/frontend:ro
 
+  # Fängt alle E-Mails ab und zeigt sie unter http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+
   web:
     build:
       context: .
@@ -42,6 +48,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:-django-insecure-nur-fuer-die-lokale-entwicklung}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       VITE_PORT: ${VITE_PORT:-5173}
+      MAIL_HOST: mail
+      MAIL_PORT: '1025'
+      MAIL_VERSCHLUESSELUNG: keine
       DB_NAME: ${DB_NAME:-buergerportal}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
@@ -55,6 +64,8 @@ services:
       db:
         condition: service_healthy
       vite:
+        condition: service_started
+      mail:
         condition: service_started
     healthcheck:
       test:

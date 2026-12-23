@@ -106,7 +106,7 @@ cd buergerportal
 docker compose up --build
 ```
 
-Danach ist das Portal unter <http://localhost:8000> erreichbar. Beim ersten Start entstehen rund 130 Demo-Anliegen und diese Konten:
+Danach ist das Portal unter <http://localhost:8000> erreichbar. E-Mails verlassen den Rechner nicht, sie landen im Postfach unter <http://localhost:8025>. Beim ersten Start entstehen rund 130 Demo-Anliegen und diese Konten:
 
 | Rolle         | Benutzername  | Passwort    |
 | ------------- | ------------- | ----------- |
@@ -117,7 +117,7 @@ Danach ist das Portal unter <http://localhost:8000> erreichbar. Beim ersten Star
 Die Demo-Konten lassen sich nur mit den Entwicklungseinstellungen anlegen.
 
 > [!TIP]
-> Ist ein Port belegt, kopieren Sie `.env.example` nach `.env` und ändern `WEB_PORT` oder `VITE_PORT`.
+> Ist ein Port belegt, kopieren Sie `.env.example` nach `.env` und ändern `WEB_PORT`, `VITE_PORT` oder `MAILPIT_PORT`.
 
 ## Architektur
 
@@ -251,6 +251,7 @@ Mit fehlendem oder unsicherem `SECRET_KEY`, `ALLOWED_HOSTS` oder `DB_PASSWORD` s
 
 - Content-Security-Policy ohne `unsafe-inline`; keine Verbindung zu fremden Servern, auch nicht für Schriften
 - Anmeldesperre nach fünf Fehlversuchen für 15 Minuten
+- Konten erst nach Bestätigung der E-Mail-Adresse aktiv; ob eine Adresse schon ein Konto hat, erfährt nur ihr Inhaber
 - Hochgeladene Bilder werden geprüft und neu kodiert, GPS- und Gerätedaten gehen dabei verloren
 - Uploads werden nur nach Rechteprüfung ausgeliefert
 - Container laufen ohne Root-Rechte, mit schreibgeschütztem Dateisystem und ohne Capabilities
@@ -262,8 +263,8 @@ Schwachstellen bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 Vor einem echten Einsatz fehlen mindestens:
 
 - **Rechtstexte:** Datenschutz, Impressum und Barrierefreiheit sind Vorlagen mit Platzhaltern.
-- **Identitätsprüfung:** Bürgerkonten sind ohne Bestätigung der E-Mail-Adresse aktiv. Eine Person kann mehrere Konten anlegen und damit mehrfach abstimmen.
-- **E-Mail-Versand:** Es gibt weder „Passwort vergessen“ noch Benachrichtigungen per E-Mail.
+- **Identitätsprüfung:** Jedes Konto braucht eine bestätigte E-Mail-Adresse, und jede Adresse gilt für ein Konto. Wer mehrere Postfächer hat, kann trotzdem mehrfach abstimmen.
+- **E-Mail-Versand:** Die Anwendung verschickt nur Bestätigungen von Adressen. „Passwort vergessen“ und Benachrichtigungen per E-Mail gibt es noch nicht.
 - **Löschkonzept:** Aufbewahrungsfristen und das Löschen von Konten durch die Nutzer sind nicht umgesetzt.
 - **Prüfungen:** Penetrationstest, Lasttest und eine Prüfung nach BITV 2.0 stehen aus.
 

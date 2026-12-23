@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>{{ nachricht.betreff }}</title>
+</head>
+<body style="margin:0;padding:0;background:#F3F6FA">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F6FA">
+    <tr>
+        <td align="center" style="padding:32px 16px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #DDE5EE;border-radius:14px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#17283D">
+                <tr>
+                    <td style="padding:24px 32px;border-bottom:1px solid #DDE5EE;font-size:17px;font-weight:700">{% portal_name %}</td>
+                </tr>
+                <tr>
+                    <td style="padding:32px;font-size:16px;line-height:1.6">
+                        <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3">{{ nachricht.betreff }}</h1>
+                        <p style="margin:0 0 16px">Guten Tag,</p>
+                        {% for absatz in nachricht.absaetze %}<p style="margin:0 0 16px">{{ absatz }}</p>
+                        {% endfor %}
+                        <p style="margin:28px 0"><a href="{{ nachricht.ziel }}" style="display:inline-block;padding:13px 22px;border-radius:10px;background:#165D91;color:#FFFFFF;font-weight:600;text-decoration:none">{{ nachricht.knopf }}</a></p>
+                        <p style="margin:0 0 16px;color:#586D82;font-size:14px">{{ nachricht.hinweis }}</p>
+                        <p style="margin:0;color:#586D82;font-size:14px">Falls die Schaltfläche nicht funktioniert, öffnen Sie diese Adresse:<br><a href="{{ nachricht.ziel }}" style="color:#165D91;word-break:break-all">{{ nachricht.ziel }}</a></p>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin:20px 0 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#586D82;font-size:13px">Diese Nachricht wurde automatisch verschickt.</p>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

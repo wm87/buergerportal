@@ -18,6 +18,7 @@
                 {{ form.non_field_errors }}
                 <div class="form-row">{{ form.vorname.as_field_group }}{{ form.nachname.as_field_group }}</div>
                 <div class="form-row">{{ form.email.as_field_group }}{{ form.telefon.as_field_group }}</div>
+                {% if user.neue_email %}<p class="konto-hinweis"><span class="konto-adresse">{{ user.neue_email }}</span> ist noch nicht bestätigt. <a href="{% url 'bestaetigung' %}">E-Mail erneut schicken</a></p>{% endif %}
                 {{ form.strasse.as_field_group }}
                 <div class="form-row form-row-plz">{{ form.plz.as_field_group }}{{ form.ort.as_field_group }}</div>
                 {{ form.bio.as_field_group }}

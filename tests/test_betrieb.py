@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from accounts.models import CustomUser
 from config import env
+from config.mail import mailer
 from core.netz import besucheradresse
 from core.protokoll import JsonFormatter, RequestIdFilter
 from portal.models import Antrag, Benachrichtigung, Kommentar
@@ -169,6 +170,8 @@ PRODUKTION = {
     'ALLOWED_HOSTS': 'portal.example.org',
     'DB_PASSWORD': 'geheim',
     'HINTER_PROXY': 'true',
+    'MAIL_HOST': 'smtp.example.org',
+    'MAIL_ABSENDER': 'Portal <portal@example.org>',
 }
 
 
@@ -192,6 +195,34 @@ def pruefe_produktion(**aenderung):
     )
 
 
+def test_probelauf_kommt_ohne_mailserver_aus():
+    ergebnis = pruefe_produktion(HTTPS_AKTIV='false', MAIL_HOST='', MAIL_PORT='')
+    assert 'ImproperlyConfigured' not in ergebnis.stderr
+
+
+@pytest.mark.parametrize(
+    ('art', 'port', 'starttls', 'tls'),
+    [(None, 587, True, False), ('tls', 465, False, True), ('keine', 25, False, False)],
+)
+def test_mailserver_aus_der_umgebung(monkeypatch, art, port, starttls, tls):
+    monkeypatch.setenv('MAIL_HOST', 'smtp.example.org')
+    if art:
+        monkeypatch.setenv('MAIL_VERSCHLUESSELUNG', art)
+    optionen = mailer()['OPTIONS']
+    assert (optionen['port'], optionen['use_tls'], optionen['use_ssl']) == (port, starttls, tls)
+    monkeypatch.setenv('MAIL_PORT', '2525')
+    assert mailer()['OPTIONS']['port'] == 2525
+
+
+@pytest.mark.parametrize('art', ['ssl', 'keine'])
+def test_mailserver_lehnt_unsichere_angaben_ab(monkeypatch, art):
+    monkeypatch.setenv('MAIL_HOST', 'smtp.example.org')
+    monkeypatch.setenv('MAIL_VERSCHLUESSELUNG', art)
+    monkeypatch.setenv('MAIL_PASSWORD', 'geheim')
+    with pytest.raises(ImproperlyConfigured, match='MAIL_'):
+        mailer()
+
+
 def test_produktionseinstellungen_bestehen_die_sicherheitspruefung():
     ergebnis = pruefe_produktion()
     assert ergebnis.returncode == 0, ergebnis.stderr
@@ -199,7 +230,13 @@ def test_produktionseinstellungen_bestehen_die_sicherheitspruefung():
 
 @pytest.mark.parametrize(
     'aenderung',
-    [{'SECRET_KEY': 'django-insecure-' + 'x' * 60}, {'SECRET_KEY': 'kurz'}, {'ALLOWED_HOSTS': '*'}],
+    [
+        {'SECRET_KEY': 'django-insecure-' + 'x' * 60},
+        {'SECRET_KEY': 'kurz'},
+        {'ALLOWED_HOSTS': '*'},
+        {'MAIL_HOST': ''},
+        {'MAIL_ABSENDER': None},
+    ],
 )
 def test_unsichere_produktion_startet_nicht(aenderung):
     ergebnis = pruefe_produktion(**aenderung)

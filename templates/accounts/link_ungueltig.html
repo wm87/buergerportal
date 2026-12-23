@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Link nicht mehr gültig – {% portal_name %}{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    {% if vergeben %}
+    <h1>Diese Adresse ist schon vergeben</h1>
+    <p>Sie wurde inzwischen für ein anderes Konto bestätigt. Melden Sie sich mit diesem Konto an.</p>
+    {% else %}
+    <h1>Dieser Link gilt nicht mehr</h1>
+    <p>Er ist abgelaufen oder wurde schon verwendet. Melden Sie sich an: Ist Ihre Adresse noch nicht bestätigt, können Sie dort eine neue E-Mail anfordern.</p>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'login' %}">Zur Anmeldung</a>
+</div>
+{% endblock %}

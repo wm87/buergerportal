@@ -1,0 +1,17 @@
+{% extends 'accounts/basis.html' %}
+{% block title %}E-Mail-Adresse bestätigen – {% portal_name %}{% endblock %}
+{% block einleitung %}
+    <h1>E-Mail-Adresse bestätigen</h1>
+    <p>Mit der Bestätigung gehört die Adresse fest zu diesem Konto.</p>
+{% endblock %}
+{% block karte %}
+    <dl class="konto-angaben">
+        <div><dt>E-Mail</dt><dd class="konto-adresse">{{ konto.neue_email }}</dd></div>
+        <div><dt>Benutzername</dt><dd class="konto-adresse">{{ konto.username }}</dd></div>
+    </dl>
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Ja, das ist meine Adresse</button>
+        <p class="form-hint">Sie haben dieses Konto nicht angelegt? Dann schließen Sie die Seite einfach.</p>
+    </form>
+{% endblock %}

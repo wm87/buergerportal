@@ -26,6 +26,12 @@ x-anwendung: &anwendung
     WEB_THREADS: ${WEB_THREADS:-4}
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     DB_POOL_MAX: ${DB_POOL_MAX:-6}
+    MAIL_HOST: ${MAIL_HOST:-}
+    MAIL_PORT: ${MAIL_PORT:-}
+    MAIL_VERSCHLUESSELUNG: ${MAIL_VERSCHLUESSELUNG:-starttls}
+    MAIL_USER: ${MAIL_USER:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_ABSENDER: ${MAIL_ABSENDER:-}
     DB_NAME: ${DB_NAME:-buergerportal}
     DB_USER: ${DB_USER:-buergerportal}
     DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}

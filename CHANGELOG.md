@@ -7,6 +7,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Vor dem Umstieg beachten
 
 - Migration `portal.0004` ergänzt Koordinaten und Stadtbezirk. Bestehende Anliegen behalten ihre Ortsangabe, erscheinen aber erst auf der Karte, wenn sie Koordinaten haben.
+- Die Anwendung braucht jetzt einen Mailserver: `MAIL_HOST` und `MAIL_ABSENDER` sind in Produktion Pflicht, siehe [docs/betrieb.md](docs/betrieb.md#e-mail).
+- Migration `accounts.0005` macht E-Mail-Adressen eindeutig. Teilen sich Konten eine Adresse, bricht sie ab und nennt die Benutzernamen. Bestehende Adressen gelten als bestätigt.
 - Migration `portal.0006` bringt Status, Schritte und Abstimmung älterer Vorgänge in Einklang. Vertagte Vorgänge sind danach wieder offen.
 - Den Status ändert nur noch der Ablauf. Im Django-Admin sind Status, Schritte und Entscheidungen schreibgeschützt.
 - Ein vorgeschalteter Server oder Zwischenspeicher muss für `/static/karte/leipzig.pmtiles` Teilabrufe (`Range`) durchreichen, siehe [docs/betrieb.md](docs/betrieb.md#karte).
@@ -19,6 +21,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Fallakte mit Lagekarte und Anliegen in der Nähe, die Abstimmung steht jetzt oben
 - Stadtbezirke in Liste, Statistik und CSV
 - Browsertests mit Playwright und axe prüfen die Demo vor jeder Veröffentlichung, in der CI in Chrome, Firefox und WebKit
+- Bestätigung der E-Mail-Adresse per Link, bei der Registrierung und nach einer Änderung im Profil
+- Die Entwicklungsumgebung fängt alle E-Mails in einem eigenen Postfach ab (Mailpit)
 - Seite „Nachrichten“ mit allen Benachrichtigungen, auch den gelesenen
 - Verwaltung: Filter für überschrittene Fristen, Rückzug eines Anliegens und Verlängern einer laufenden Abstimmung
 - Liste zeigt auf Wunsch nur Anliegen, deren Abstimmung gerade läuft
@@ -38,7 +42,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
 - Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung
 - Eine Vertagung ist vorläufig und lässt eine endgültige Entscheidung zu; abgelehnte Anliegen behalten den Status „Abgelehnt“
-- Registrierung und Profil melden nicht mehr, dass eine E-Mail-Adresse schon verwendet wird; die Administration findet solche Konten über einen Filter
+- Registrierung und Profil verraten nicht mehr, dass eine E-Mail-Adresse schon verwendet wird; das erfährt nur der Inhaber per E-Mail
 - Das Kennzeichen „Verifiziert“ entfällt bei Bürgerkonten, weil sie niemand prüft
 - Karte und Statistik nennen Anliegen, die nicht auf der Karte markiert sind; die Liste zeigt sie über den Bezirksfilter
 - Die Suche der Karte findet auch Wörter aus der Beschreibung

@@ -10,6 +10,13 @@ from core.formulare import GestaltungMixin
 
 from .models import CustomUser
 
+# Fehlercode der Anmeldung
+UNBESTAETIGT = 'unbestaetigt'
+
+
+class AdresseForm(GestaltungMixin, forms.Form):
+    email = forms.EmailField(label='E-Mail', widget=forms.EmailInput({'autocomplete': 'email'}))
+
 
 class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
     username = forms.CharField(
@@ -24,6 +31,10 @@ class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
 
     def confirm_login_allowed(self, user: Any) -> None:
         super().confirm_login_allowed(user)
+        if user.wartet_auf_bestaetigung:
+            raise ValidationError(
+                'Ihre E-Mail-Adresse ist noch nicht bestätigt.', code=UNBESTAETIGT
+            )
         if user.ist_amtstraeger and not user.verifiziert:
             raise ValidationError(
                 'Ihr Amtsträger-Konto wurde noch nicht freigeschaltet. '
@@ -32,19 +43,16 @@ class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
             )
 
 
-class RegistrierungForm(GestaltungMixin, UserCreationForm):
+class RegistrierungForm(AdresseForm, UserCreationForm):
     """Gemeinsame Felder und Regeln beider Registrierungswege.
 
-    Eine schon verwendete E-Mail-Adresse wird bewusst nicht gemeldet: Die Antwort würde
-    jedem verraten, wer hier ein Konto hat. Solange Adressen nicht bestätigt werden, könnte
-    außerdem jemand mit einer fremden Adresse deren Inhaber aussperren. Die Administration
-    findet mehrfach verwendete Adressen über einen Filter.
+    Eine schon verwendete E-Mail-Adresse meldet das Formular bewusst nicht: Die Antwort würde
+    jedem verraten, wer hier ein Konto hat. Der Inhaber erfährt davon per E-Mail.
     """
 
     rolle: CustomUser.Rolle
     sofort_verifiziert: bool
 
-    email = forms.EmailField(label='E-Mail', widget=forms.EmailInput({'autocomplete': 'email'}))
     vorname = forms.CharField(
         max_length=100, widget=forms.TextInput({'autocomplete': 'given-name'})
     )
@@ -67,6 +75,7 @@ class RegistrierungForm(GestaltungMixin, UserCreationForm):
         user: CustomUser = super().save(commit=False)
         user.rolle = self.rolle
         user.verifiziert = self.sofort_verifiziert
+        user.neue_email = self.cleaned_data['email']
         if commit:
             user.save()
         return user
@@ -84,7 +93,6 @@ class BuergerRegistrierungForm(RegistrierungForm):
         model = CustomUser
         fields = [
             'username',
-            'email',
             'vorname',
             'nachname',
             'strasse',
@@ -102,7 +110,6 @@ class AmtstraegerRegistrierungForm(RegistrierungForm):
         model = CustomUser
         fields = [
             'username',
-            'email',
             'vorname',
             'nachname',
             'behoerde',
@@ -119,13 +126,14 @@ class AmtstraegerRegistrierungForm(RegistrierungForm):
             self.fields[name].required = True
 
 
-class ProfilForm(GestaltungMixin, forms.ModelForm):
+class ProfilForm(AdresseForm, forms.ModelForm):
+    """Die E-Mail-Adresse speichert das Formular nicht selbst, sie muss erst bestätigt werden."""
+
     class Meta:
         model = CustomUser
         fields = [
             'vorname',
             'nachname',
-            'email',
             'telefon',
             'strasse',
             'plz',
@@ -137,8 +145,9 @@ class ProfilForm(GestaltungMixin, forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.initial['email'] = self.instance.email or self.instance.neue_email
         # Wie bei der Registrierung: Anliegen und Kommentare stehen unter einem Namen.
-        for name in ('vorname', 'nachname', 'email'):
+        for name in ('vorname', 'nachname'):
             self.fields[name].required = True
 
     def clean_profilbild(self) -> Any:

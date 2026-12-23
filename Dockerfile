@@ -55,6 +55,7 @@ COPY static ./static
 COPY --from=frontend-build /app/static/dist ./static/dist
 # Platzhalter: collectstatic lädt die Einstellungen, verwendet diese Werte aber nicht.
 RUN SECRET_KEY="$(head -c 64 /dev/urandom | base64 -w0)" ALLOWED_HOSTS=build DB_PASSWORD=build \
+    MAIL_HOST=build MAIL_ABSENDER=build \
     python manage.py collectstatic --noinput
 USER app
 EXPOSE 8000

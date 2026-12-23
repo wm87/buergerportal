@@ -2,6 +2,7 @@ from typing import Any
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class CustomUser(AbstractUser):
@@ -29,10 +30,20 @@ class CustomUser(AbstractUser):
     dienstausweis_nr = models.CharField('Dienstausweis-Nr.', max_length=50, blank=True)
     bio = models.TextField('Über mich', blank=True)
     registriert_am = models.DateTimeField(auto_now_add=True)
+    # Wartet auf Bestätigung, siehe accounts/bestaetigung.py
+    neue_email = models.EmailField('Unbestätigte E-Mail', blank=True, editable=False)
 
     class Meta:
         verbose_name = 'Benutzer'
         verbose_name_plural = 'Benutzer'
+        constraints = [
+            models.UniqueConstraint(
+                Lower('email'),
+                condition=~models.Q(email=''),
+                name='konto_email_eindeutig',
+                violation_error_message='Mit dieser E-Mail-Adresse besteht bereits ein Konto.',
+            )
+        ]
 
     def __str__(self) -> str:
         return f'{self.display_name} ({self.get_rolle_display()})'
@@ -58,6 +69,11 @@ class CustomUser(AbstractUser):
     def kann_verwalten(self) -> bool:
         """Ob das Konto Vorgänge bearbeiten darf. Maßgeblich für jede Rechteprüfung."""
         return self.is_active and self.verifiziert and self.ist_amtstraeger
+
+    @property
+    def wartet_auf_bestaetigung(self) -> bool:
+        """Ob nach der Registrierung noch niemand die E-Mail-Adresse bestätigt hat."""
+        return not self.email and bool(self.neue_email) and self.last_login is None
 
     @property
     def display_name(self) -> str:

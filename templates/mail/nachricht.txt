@@ -1,0 +1,12 @@
+{% autoescape off %}Guten Tag,
+
+{% for absatz in nachricht.absaetze %}{{ absatz }}
+
+{% endfor %}{{ nachricht.knopf }}:
+{{ nachricht.ziel }}
+
+{{ nachricht.hinweis }}
+
+{% portal_name %}
+Diese Nachricht wurde automatisch verschickt.
+{% endautoescape %}

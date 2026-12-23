@@ -1,0 +1,19 @@
+{% extends 'accounts/basis.html' %}
+{% block title %}E-Mail-Adresse bestätigen – {% portal_name %}{% endblock %}
+{% block einleitung %}
+    <h1>Bitte prüfen Sie Ihr Postfach</h1>
+    <p>Sie erhalten eine E-Mail an <strong class="konto-adresse">{{ konto.neue_email }}</strong>. {% if user.is_authenticated %}Die Adresse gilt, sobald Sie den Link darin geöffnet haben.{% else %}Öffnen Sie den Link darin, danach können Sie sich anmelden.{% endif %}</p>
+    <ul class="konto-vorteile">
+        <li>{% include 'components/icon.html' with name='frist' %}Der Link gilt drei Tage</li>
+        <li>{% include 'components/icon.html' with name='suche' %}Schauen Sie auch im Spam-Ordner nach</li>
+    </ul>
+{% endblock %}
+{% block karte %}
+    <h2 class="konto-titel">Nichts angekommen?</h2>
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        {{ form.email.as_field_group }}
+        <button class="btn btn-primary btn-full btn-lg" type="submit">E-Mail erneut schicken</button>
+        <p class="form-hint">Hier können Sie die Adresse auch berichtigen. An dieselbe Adresse verschicken wir höchstens fünf E-Mails pro Stunde.</p>
+    </form>
+{% endblock %}

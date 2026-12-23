@@ -38,6 +38,11 @@ SECURE_HSTS_PRELOAD = env.flag('HSTS_PRELOAD', default=False)
 # HSTS für Subdomains und Preload wirken über diese Anwendung hinaus und sind Betreiberentscheidung.
 SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 
+# Ohne bestätigte E-Mail-Adresse ist keine Anmeldung möglich. Beim Probelauf steht der Link im
+# Protokoll.
+if HTTPS_AKTIV and not (env.text('MAIL_HOST', '') and env.text('MAIL_ABSENDER', '')):
+    raise ImproperlyConfigured('MAIL_HOST und MAIL_ABSENDER müssen gesetzt sein.')
+
 # Nur aktivieren, wenn der Reverse Proxy diese Header selbst setzt und fremde Werte verwirft.
 if env.flag('HINTER_PROXY', default=False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

@@ -8,6 +8,7 @@ from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 from config import env
+from config.mail import mailer
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / '.env')
@@ -174,6 +175,10 @@ DEMO_DATEN_ERLAUBT = False
 DEMO_URL = DEMO_PFAD = DEMO_QUELLE = ''
 
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
+
+# ── E-Mail ───────────────────────────────────────────────────────────────────
+MAILERS = {'default': mailer()}
+DEFAULT_FROM_EMAIL = env.text('MAIL_ABSENDER', '') or f'{PORTAL_NAME} <portal@localhost>'
 
 # ── Protokollierung ──────────────────────────────────────────────────────────
 LOG_LEVEL = env.text('LOG_LEVEL', 'INFO').upper()

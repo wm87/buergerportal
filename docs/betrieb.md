@@ -4,24 +4,29 @@
 
 Alle Werte kommen aus Umgebungsvariablen oder `.env`. Fett gedruckte sind in Produktion Pflicht; fehlen sie, bricht der Start ab.
 
-| Variable               | Standard              | Bedeutung                                                              |
-| ---------------------- | --------------------- | ---------------------------------------------------------------------- |
-| **`SECRET_KEY`**       | –                     | Signaturschlüssel, mindestens 50 zufällige Zeichen                      |
-| **`ALLOWED_HOSTS`**    | –                     | Erlaubte Hostnamen, durch Komma getrennt; `*` ist nicht zulässig        |
-| **`DB_PASSWORD`**      | –                     | Passwort der Datenbank                                                 |
-| `DB_NAME`, `DB_USER`   | `buergerportal`       | Datenbank und Benutzer                                                 |
-| `DB_POOL_MAX`          | `6`                   | Verbindungen je Prozess; sollte über `WEB_THREADS` liegen              |
-| `CSRF_TRUSTED_ORIGINS` | leer                  | Zum Beispiel `https://portal.example.org`                              |
-| `HINTER_PROXY`         | `false`               | Wertet `X-Forwarded-Proto` und `X-Forwarded-For` aus                   |
-| `PROXY_ANZAHL`         | `1`                   | Eigene Proxys, die einen Eintrag an `X-Forwarded-For` anhängen         |
-| `HTTPS_AKTIV`          | `true`                | HTTPS-Umleitung, sichere Cookies, HSTS; nur für lokale Probeläufe aus  |
-| `HSTS_SEKUNDEN`        | `31536000`            | Gültigkeit von HSTS                                                    |
-| `HSTS_SUBDOMAINS`      | `false`               | HSTS auch für alle Subdomains                                          |
-| `HSTS_PRELOAD`         | `false`               | Aufnahme in die Preload-Listen der Browser erlauben                    |
-| `WEB_WORKERS`          | `2`                   | Gunicorn-Prozesse                                                      |
-| `WEB_THREADS`          | `4`                   | Threads je Prozess                                                     |
-| `LOG_LEVEL`            | `INFO`                | Protokollstufe                                                         |
-| `WEB_PORT`             | `8000`                | Port auf `127.0.0.1`                                                   |
+| Variable                     | Standard        | Bedeutung                                                             |
+| ---------------------------- | --------------- | --------------------------------------------------------------------- |
+| **`SECRET_KEY`**             | –               | Signaturschlüssel, mindestens 50 zufällige Zeichen                    |
+| **`ALLOWED_HOSTS`**          | –               | Erlaubte Hostnamen, durch Komma getrennt; `*` ist nicht zulässig      |
+| **`DB_PASSWORD`**            | –               | Passwort der Datenbank                                                |
+| `DB_NAME`, `DB_USER`         | `buergerportal` | Datenbank und Benutzer                                                |
+| `DB_POOL_MAX`                | `6`             | Verbindungen je Prozess; sollte über `WEB_THREADS` liegen             |
+| `CSRF_TRUSTED_ORIGINS`       | leer            | Zum Beispiel `https://portal.example.org`                             |
+| **`MAIL_HOST`**              | –               | Mailserver für Bestätigungen; nur beim Probelauf ohne TLS verzichtbar |
+| **`MAIL_ABSENDER`**          | –               | Zum Beispiel `Bürger Portal Leipzig <portal@example.org>`             |
+| `MAIL_USER`, `MAIL_PASSWORD` | leer            | Anmeldung am Mailserver                                               |
+| `MAIL_VERSCHLUESSELUNG`      | `starttls`      | `starttls`, `tls` oder `keine`                                        |
+| `MAIL_PORT`                  | je nach Art     | `587` für `starttls`, `465` für `tls`                                 |
+| `HINTER_PROXY`               | `false`         | Wertet `X-Forwarded-Proto` und `X-Forwarded-For` aus                  |
+| `PROXY_ANZAHL`               | `1`             | Eigene Proxys, die einen Eintrag an `X-Forwarded-For` anhängen        |
+| `HTTPS_AKTIV`                | `true`          | HTTPS-Umleitung, sichere Cookies, HSTS; nur für lokale Probeläufe aus |
+| `HSTS_SEKUNDEN`              | `31536000`      | Gültigkeit von HSTS                                                   |
+| `HSTS_SUBDOMAINS`            | `false`         | HSTS auch für alle Subdomains                                         |
+| `HSTS_PRELOAD`               | `false`         | Aufnahme in die Preload-Listen der Browser erlauben                   |
+| `WEB_WORKERS`                | `2`             | Gunicorn-Prozesse                                                     |
+| `WEB_THREADS`                | `4`             | Threads je Prozess                                                    |
+| `LOG_LEVEL`                  | `INFO`          | Protokollstufe                                                        |
+| `WEB_PORT`                   | `8000`          | Port auf `127.0.0.1`                                                  |
 
 Einen Schlüssel erzeugen:
 
@@ -38,7 +43,7 @@ docker compose -f compose.prod.yaml run --rm web python manage.py createsuperuse
 
 `migrate` läuft bei jedem Start einmal durch, bevor `web` Anfragen annimmt. Das neue Administrationskonto braucht im Admin zusätzlich die Rolle „Administrator“ und den Haken „Verifiziert“, um Vorgänge zu bearbeiten.
 
-Ein Probelauf ohne TLS ist mit `HTTPS_AKTIV=false` und `ALLOWED_HOSTS=localhost` möglich.
+Ein Probelauf ohne TLS ist mit `HTTPS_AKTIV=false` und `ALLOWED_HOSTS=localhost` möglich. Ohne `MAIL_HOST` stehen die E-Mails dann im Protokoll: `docker compose -f compose.prod.yaml logs web`.
 
 ## Reverse Proxy
 
@@ -57,12 +62,20 @@ location / {
 
 Ohne `HINTER_PROXY=true` sieht die Anwendung jede Anfrage unter der Adresse des Proxys und leitet endlos auf HTTPS um.
 
+## E-Mail
+
+Neue Konten können sich erst anmelden, wenn jemand den Link in der Bestätigung geöffnet hat; dasselbe gilt für eine geänderte Adresse. Der Link gilt drei Tage. Registrierungen ohne Bestätigung löscht die Anwendung nach sieben Tagen, jeweils bei der nächsten Anmeldung oder Registrierung.
+
+- Der Mailserver muss für die Domain von `MAIL_ABSENDER` senden dürfen (SPF, DKIM), sonst landen die Nachrichten im Spam.
+- Hat jemand keinen Zugriff auf sein Postfach, trägt die Administration die Adresse im Admin unter „E-Mail-Adresse“ ein. Damit gilt sie als bestätigt.
+- Schlägt der Versand fehl, steht der Grund im Protokoll. Betroffene können die E-Mail nach dem Anmelden mit ihrem Passwort erneut anfordern.
+
 ## Überwachung
 
-| Pfad            | Prüft                             | Verwendung             |
-| --------------- | --------------------------------- | ---------------------- |
-| `/health/live`  | Prozess antwortet                 | Neustart bei Ausfall   |
-| `/health/ready` | zusätzlich Zugriff auf Datenbank  | Aufnahme von Anfragen  |
+| Pfad            | Prüft                            | Verwendung            |
+| --------------- | -------------------------------- | --------------------- |
+| `/health/live`  | Prozess antwortet                | Neustart bei Ausfall  |
+| `/health/ready` | zusätzlich Zugriff auf Datenbank | Aufnahme von Anfragen |
 
 Beide antworten unabhängig vom Hostnamen und ohne HTTPS-Umleitung. In Produktion schreibt die Anwendung eine JSON-Zeile je Ereignis nach stdout. Jede Antwort trägt eine `X-Request-ID`, die auch in den Protokollen steht.
 
@@ -112,20 +125,20 @@ PostgreSQL 19 kann die Dateien von Version 17 nicht lesen. Version 2 verwendet d
 
 1. Mit der alten Version und laufender Datenbank sichern:
 
-   ```bash
-   docker compose exec -T db pg_dump -Fc -U postgres buergerportal > v1.dump
-   docker compose down
-   ```
+    ```bash
+    docker compose exec -T db pg_dump -Fc -U postgres buergerportal > v1.dump
+    docker compose down
+    ```
 
 2. Auf Version 2 wechseln, nur die Datenbank starten und einspielen:
 
-   ```bash
-   docker compose up -d --wait db
-   docker compose exec -T db pg_restore --no-owner -U postgres -d buergerportal < v1.dump
-   docker compose up --build --wait
-   ```
+    ```bash
+    docker compose up -d --wait db
+    docker compose exec -T db pg_restore --no-owner -U postgres -d buergerportal < v1.dump
+    docker compose up --build --wait
+    ```
 
-   Fehlende Migrationen laufen beim Start automatisch.
+    Fehlende Migrationen laufen beim Start automatisch.
 
 3. Den Ordner `media/` übernehmen.
 
