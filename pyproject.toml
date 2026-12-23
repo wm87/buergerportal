@@ -17,8 +17,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    # Bringt die passende mypy-Version mit. Ein eigener Eintrag würde Dependabot zu
+    # Versionen verleiten, die django-stubs noch nicht unterstützt.
     "django-stubs[compatible-mypy]>=6.1.3",
-    "mypy", # Version gibt django-stubs vor
     "pytest>=9.2",
     "pytest-cov>=7.1",
     "pytest-django>=4.14",
