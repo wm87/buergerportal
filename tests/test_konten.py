@@ -1,0 +1,144 @@
+"""Anmeldung, Registrierung, Profil und Freischaltung."""
+
+import pytest
+from django.contrib.admin.sites import site
+from django.contrib.auth import SESSION_KEY
+from django.urls import reverse
+
+from accounts.models import CustomUser
+
+PASSWORT = 'Kastanie-Brunnen-42'
+KONTO = {
+    'username': 'erika',
+    'email': 'erika@example.org',
+    'vorname': 'Erika',
+    'nachname': 'Muster',
+    'password1': PASSWORT,
+    'password2': PASSWORT,
+}
+DIENST = {
+    'behoerde': 'Stadt Musterhausen',
+    'abteilung': 'Bauamt',
+    'dienstbezeichnung': 'Sachbearbeitung',
+    'dienstausweis_nr': 'BA-2026-1',
+}
+pytestmark = pytest.mark.django_db
+
+
+def anmelden(client, username, passwort=PASSWORT, **extra):
+    return client.post(reverse('login'), {'username': username, 'password': passwort, **extra})
+
+
+def test_buergerkonto_ist_sofort_aktiv(client):
+    response = client.post(reverse('register_buerger'), KONTO | {'datenschutz': 'on'})
+    assert response.url == reverse('portal:dashboard')
+    user = CustomUser.objects.get(username='erika')
+    assert (user.rolle, user.verifiziert, user.get_full_name()) == ('buerger', True, 'Erika Muster')
+    assert client.session[SESSION_KEY] == str(user.pk)
+
+
+@pytest.mark.parametrize(
+    ('aenderung', 'feld'),
+    [
+        ({'datenschutz': ''}, 'datenschutz'),
+        ({'password1': 'kurz', 'password2': 'kurz'}, 'password2'),
+        ({'email': 'MAX@example.org'}, 'email'),
+    ],
+)
+def test_registrierung_lehnt_ab(client, buerger, aenderung, feld):
+    daten = KONTO | {'datenschutz': 'on'} | aenderung
+    response = client.post(reverse('register_buerger'), daten)
+    assert feld in response.context['form'].errors
+    assert not CustomUser.objects.filter(username='erika').exists()
+
+
+def test_rolle_laesst_sich_nicht_einschleusen(client):
+    extra = {'datenschutz': 'on', 'rolle': 'admin', 'is_staff': 'on', 'is_superuser': 'on'}
+    client.post(reverse('register_buerger'), KONTO | extra)
+    user = CustomUser.objects.get(username='erika')
+    assert (user.rolle, user.is_staff, user.is_superuser) == ('buerger', False, False)
+
+
+def test_amtstraeger_erst_nach_freigabe(client, rf, admin_user):
+    assert 'behoerde' in client.post(reverse('register_amtstraeger'), KONTO).context['form'].errors
+    client.post(reverse('register_amtstraeger'), KONTO | DIENST)
+    user = CustomUser.objects.get(username='erika')
+    assert (user.verifiziert, user.dienstausweis_nr) == (False, 'BA-2026-1')
+
+    response = anmelden(client, 'erika')
+    assert 'noch nicht freigeschaltet' in response.content.decode()
+    assert SESSION_KEY not in client.session
+
+    client.force_login(admin_user)
+    client.post(
+        reverse('admin:accounts_customuser_changelist'),
+        {'action': 'verifizieren', '_selected_action': [user.pk]},
+    )
+    client.logout()
+    assert anmelden(client, 'erika').url == reverse('portal:dashboard')
+
+
+def test_angemeldete_sehen_keine_registrierung(als, buerger):
+    for name in ('register_buerger', 'register_amtstraeger', 'login'):
+        assert als(buerger).get(reverse(name)).status_code == 302
+
+
+def test_abmelden_nur_per_post(als, buerger):
+    client = als(buerger)
+    assert client.get(reverse('logout')).status_code == 405
+    assert SESSION_KEY in client.session
+    assert client.post(reverse('logout')).url == reverse('home')
+    assert SESSION_KEY not in client.session
+
+
+def test_login_leitet_nicht_auf_fremde_seiten(client, buerger):
+    buerger.set_password(PASSWORT)
+    buerger.save()
+    assert anmelden(client, 'max', next='https://boese.example/').url == reverse('portal:dashboard')
+
+
+def test_sperre_nach_fuenf_fehlversuchen(client, buerger, settings):
+    settings.AXES_ENABLED = True
+    buerger.set_password(PASSWORT)
+    buerger.save()
+    antworten = [anmelden(client, 'max', 'falsch').status_code for _ in range(5)]
+    assert antworten == [200, 200, 200, 200, 429]
+    gesperrt = anmelden(client, 'max')
+    assert gesperrt.status_code == 429
+    assert 'vorübergehend gesperrt' in gesperrt.content.decode()
+
+
+def test_profil_speichern_haelt_namen_synchron(als, buerger, nachbarin):
+    client = als(buerger)
+    daten = {'vorname': 'Moritz', 'nachname': 'Müller', 'email': 'moritz@example.org'}
+    assert client.post(reverse('profil'), daten).status_code == 302
+    buerger.refresh_from_db()
+    assert (buerger.first_name, buerger.display_name) == ('Moritz', 'Moritz Müller')
+
+    doppelt = client.post(reverse('profil'), daten | {'email': nachbarin.email})
+    assert 'email' in doppelt.context['form'].errors
+
+
+def test_passwort_aendern(client, buerger):
+    buerger.set_password(PASSWORT)
+    buerger.save()
+    anmelden(client, 'max')
+    neu = 'Ahorn-Laterne-77'
+    daten = {'old_password': PASSWORT, 'new_password1': neu, 'new_password2': neu}
+    assert client.post(reverse('passwort_aendern'), daten).url == reverse('profil')
+    buerger.refresh_from_db()
+    assert buerger.check_password(neu)
+
+
+def test_anzeige_ohne_namen(db):
+    user = CustomUser(username='gast')
+    assert (user.initials, user.display_name, str(user)) == ('GA', 'gast', 'gast (Bürger/in)')
+    assert CustomUser(username='x', vorname='Erika', nachname='Muster').initials == 'EM'
+
+
+@pytest.mark.parametrize('model', [m for m in site._registry if m._meta.app_label != 'axes'])
+def test_adminlisten_und_formulare_laden(client, admin_user, antrag, model):
+    client.force_login(admin_user)
+    basis = f'admin:{model._meta.app_label}_{model._meta.model_name}'
+    assert client.get(reverse(f'{basis}_changelist')).status_code == 200
+    assert client.get(reverse(f'{basis}_add')).status_code == 200

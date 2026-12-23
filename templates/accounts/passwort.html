@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Passwort ändern – BürgerPortal{% endblock %}
+{% block content %}
+<div class="page page-narrow">
+    <div class="page-head"><div class="page-head-text"><h1>Passwort ändern</h1><p>Andere Sitzungen werden dabei abgemeldet.</p></div></div>
+    <div class="card form-card">
+        <form class="form-grid" method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.old_password.as_field_group }}
+            {{ form.new_password1.as_field_group }}
+            {{ form.new_password2.as_field_group }}
+            <div class="form-actions">
+                <a class="btn btn-secondary" href="{% url 'profil' %}">Abbrechen</a>
+                <button class="btn btn-primary" type="submit">Passwort ändern</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

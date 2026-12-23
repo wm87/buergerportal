@@ -1,0 +1,48 @@
+# Änderungen
+
+Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung [SemVer](https://semver.org/lang/de/).
+
+## [2.0.0] – unveröffentlicht
+
+### Vor dem Umstieg beachten
+
+- PostgreSQL 19 ersetzt 17 und verwendet ein neues Volume, siehe [docs/betrieb.md](docs/betrieb.md#umstieg-von-version-1-postgresql-17).
+- `docker-compose.yml` heißt jetzt `compose.yaml`; `requirements.txt` und `entrypoint.sh` entfallen.
+- `DJANGO_SETTINGS_MODULE` ist `config.settings.development` oder `config.settings.production`.
+- Neue Passwörter brauchen mindestens 12 Zeichen. Bestehende bleiben gültig.
+
+### Behoben
+
+- Detailseite stürzte ab, wenn eine Abstimmung lief und noch niemand abgestimmt hatte.
+- Stimmen wurden auch ohne laufende Abstimmung und nach Fristende angenommen.
+- Nicht freigeschaltete Amtsträger konnten Vorgänge bearbeiten, wenn sie eine Sitzung hatten.
+- Eine zweite Entscheidung zu einem Anliegen führte zu einem Serverfehler.
+- Beliebige statt nur aktive Schritte ließen sich abschließen; ohne neue Frist scheiterte das Abschließen ohne Hinweis.
+- Kommentar- und Stimmenzahlen in Listen vervielfachten sich gegenseitig.
+- Enthaltungen fehlten in der Anzeige.
+- Startseite zählte interne Anliegen mit.
+- Abmelden und „Alle gelesen“ waren per GET und damit von fremden Seiten auslösbar.
+- „Bearbeiten“ öffnete ein leeres Formular statt des eigenen Anliegens.
+- Der Dienstausweis wurde bei der Registrierung abgefragt, aber verworfen.
+- Mehrere Seiten waren auf Smartphones breiter als der Bildschirm; in der Statistik fehlten die Balken der Kategorien.
+- Jeder Start mit `make up` legte die Demo-Daten erneut an.
+
+### Neu
+
+- [Live-Demo](https://wm87.github.io/buergerportal/) auf GitHub Pages mit Ansichten für Gäste, Bürger und Verwaltung, automatisch aus `main` erzeugt
+- Eigene Anliegen bearbeiten, Passwort ändern, Benachrichtigung bei Zuweisung und Statuswechsel
+- Abstimmung öffnet und schließt mit dem Beteiligungsschritt
+- Anmeldesperre, Content-Security-Policy, geschützte Auslieferung von Uploads, Entfernen von Bildmetadaten
+- Zustandsprüfungen, JSON-Protokolle mit Request-ID, gehärteter Produktions-Stack
+- Testsuite mit Abdeckungsgrenze, strikte Typprüfung, CI
+
+### Geändert
+
+- Alle Abhängigkeiten auf dem neuesten verträglichen Stand; psycopg 3 ersetzt psycopg2
+- Schriften und Chart.js kommen vom eigenen Server statt von Google und cdnjs
+- Demo-Daten spielen in der fiktiven Stadt Musterstadt statt in einer echten Kommune
+- Interne Anliegen antworten Unbefugten mit 404 statt mit einem Hinweis auf ihre Existenz
+
+### Entfernt
+
+- `django-crispy-forms`, `crispy-bootstrap5` (ungenutzt) und `django-widget-tweaks`

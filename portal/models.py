@@ -1,105 +1,167 @@
-from datetime import timedelta, date
+import secrets
+from collections import Counter
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Self
 
 from django.conf import settings
+from django.contrib.auth.models import AnonymousUser
 from django.db import models
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.functional import cached_property
 
-# ── Workflow template: 7 steps every Antrag goes through ─────────────────────
-WORKFLOW_TEMPLATE = [
-    {
-        'nr': 1,
-        'bezeichnung': 'Einreichung & Dokumentation',
-        'beschreibung': 'Vollständige Einreichung des Antrags inkl. aller Unterlagen durch den Antragsteller.',
-        'rolle_label': 'Antragsteller',
-        'tage': 0,
-    },
-    {
-        'nr': 2,
-        'bezeichnung': 'Eingangsbestätigung & Vorprüfung',
-        'beschreibung': 'Vollständigkeitsprüfung, formale Kontrolle und Zuweisung an die zuständige Fachabteilung.',
-        'rolle_label': 'Sachbearbeiter',
-        'tage': 3,
-    },
-    {
-        'nr': 3,
-        'bezeichnung': 'Fachliche Prüfung',
-        'beschreibung': 'Inhaltliche und rechtliche Prüfung des Anliegens durch den zuständigen Sachbearbeiter.',
-        'rolle_label': 'Sachbearbeiter',
-        'tage': 14,
-    },
-    {
-        'nr': 4,
-        'bezeichnung': 'Bürgerbeteiligung & Abstimmung',
-        'beschreibung': 'Öffentliche Kommentierungs- und Abstimmungsphase für alle Bürgerinnen und Bürger.',
-        'rolle_label': 'Öffentlichkeit',
-        'tage': 30,
-    },
-    {
-        'nr': 5,
-        'bezeichnung': 'Entscheidungsvorbereitung',
-        'beschreibung': 'Aufbereitung der Erkenntnisse, Erstellung der Beschlussvorlage durch die Fachabteilung.',
-        'rolle_label': 'Abteilungsleiter',
-        'tage': 7,
-    },
-    {
-        'nr': 6,
-        'bezeichnung': 'Finale Entscheidung',
-        'beschreibung': 'Rechtsmittelfähige Entscheidung durch die zuständige Behörde.',
-        'rolle_label': 'Behördenleiter',
-        'tage': 5,
-    },
-    {
-        'nr': 7,
-        'bezeichnung': 'Bekanntmachung & Umsetzung',
-        'beschreibung': 'Offizielle Bekanntmachung der Entscheidung und Einleitung aller notwendigen Maßnahmen.',
-        'rolle_label': 'Sachbearbeiter',
-        'tage': 3,
-    },
-]
+if TYPE_CHECKING:
+    from accounts.models import CustomUser
+
+AKTENZEICHEN_VERSUCHE = 20
+
+
+def neues_aktenzeichen(jahr: int) -> str:
+    return f'BP-{jahr}-{secrets.randbelow(90_000) + 10_000}'
+
+
+@dataclass(frozen=True, slots=True)
+class Stimmenbild:
+    """Ausgezähltes Ergebnis einer Abstimmung."""
+
+    dafuer: int = 0
+    dagegen: int = 0
+    enthalten: int = 0
+
+    @property
+    def gesamt(self) -> int:
+        return self.dafuer + self.dagegen + self.enthalten
+
+    def _anteil(self, anzahl: int) -> int:
+        return round(anzahl / self.gesamt * 100) if self.gesamt else 0
+
+    @property
+    def dafuer_prozent(self) -> int:
+        return self._anteil(self.dafuer)
+
+    @property
+    def dagegen_prozent(self) -> int:
+        return self._anteil(self.dagegen)
+
+    @property
+    def enthalten_prozent(self) -> int:
+        return self._anteil(self.enthalten)
+
+
+def _anzahl(queryset: models.QuerySet[Any]) -> Coalesce:
+    """Zählt verknüpfte Zeilen je Antrag als Unterabfrage.
+
+    Mehrere ``Count`` über verschiedene Joins würden sich gegenseitig vervielfachen.
+    """
+    je_antrag = (
+        queryset.filter(antrag=OuterRef('pk'))
+        .order_by()
+        .values('antrag')
+        .annotate(anzahl=Count('pk'))
+        .values('anzahl')
+    )
+    return Coalesce(Subquery(je_antrag, output_field=models.IntegerField()), 0)
+
+
+class AntragQuerySet(models.QuerySet['Antrag']):
+    def veroeffentlicht(self) -> Self:
+        return self.filter(oeffentlich=True)
+
+    def sichtbar_fuer(self, user: CustomUser | AnonymousUser) -> Self:
+        if isinstance(user, AnonymousUser):
+            return self.veroeffentlicht()
+        if user.kann_verwalten:
+            return self.all()
+        return self.filter(Q(oeffentlich=True) | Q(ersteller=user))
+
+    def mit_zaehlern(self) -> Self:
+        return self.annotate(
+            kommentar_count=_anzahl(Kommentar.objects.filter(oeffentlich=True)),
+            stimmen_count=_anzahl(Abstimmung.objects.all()),
+        )
+
+    def mit_fortschritt(self) -> Self:
+        fertig = WorkflowSchritt.Status.ABGESCHLOSSEN
+        return self.annotate(
+            schritte_gesamt=_anzahl(WorkflowSchritt.objects.all()),
+            schritte_fertig=_anzahl(WorkflowSchritt.objects.filter(status=fertig)),
+        )
 
 
 class Antrag(models.Model):
-    KATEGORIE_CHOICES = [
-        ('mangel', 'Mangel / Infrastruktur'),
-        ('neubau', 'Neubau / Bauvorhaben'),
-        ('anfrage', 'Anfrage / Information'),
-        ('beschwerde', 'Beschwerde'),
-        ('vorschlag', 'Verbesserungsvorschlag'),
-        ('umwelt', 'Umwelt / Natur'),
-        ('sonstiges', 'Sonstiges'),
-    ]
-    STATUS_CHOICES = [
-        ('eingereicht', 'Eingereicht'),
-        ('vorpruefung', 'Vorprüfung'),
-        ('in_bearbeitung', 'In Bearbeitung'),
-        ('beteiligung', 'Bürgerbeteiligung'),
-        ('entscheidung', 'Entscheidungsvorbereitung'),
-        ('entschieden', 'Entschieden'),
-        ('abgeschlossen', 'Abgeschlossen'),
-        ('abgelehnt', 'Abgelehnt'),
-        ('zurueckgezogen', 'Zurückgezogen'),
-    ]
-    PRIORITAET_CHOICES = [
-        ('niedrig', 'Niedrig'),
-        ('mittel', 'Mittel'),
-        ('hoch', 'Hoch'),
-        ('kritisch', 'Kritisch'),
-    ]
+    class Kategorie(models.TextChoices):
+        MANGEL = 'mangel', 'Mangel / Infrastruktur'
+        NEUBAU = 'neubau', 'Neubau / Bauvorhaben'
+        ANFRAGE = 'anfrage', 'Anfrage / Information'
+        BESCHWERDE = 'beschwerde', 'Beschwerde'
+        VORSCHLAG = 'vorschlag', 'Verbesserungsvorschlag'
+        UMWELT = 'umwelt', 'Umwelt / Natur'
+        SONSTIGES = 'sonstiges', 'Sonstiges'
+
+    class Status(models.TextChoices):
+        EINGEREICHT = 'eingereicht', 'Eingereicht'
+        VORPRUEFUNG = 'vorpruefung', 'Vorprüfung'
+        IN_BEARBEITUNG = 'in_bearbeitung', 'In Bearbeitung'
+        BETEILIGUNG = 'beteiligung', 'Bürgerbeteiligung'
+        ENTSCHEIDUNG = 'entscheidung', 'Entscheidungsvorbereitung'
+        ENTSCHIEDEN = 'entschieden', 'Entschieden'
+        ABGESCHLOSSEN = 'abgeschlossen', 'Abgeschlossen'
+        ABGELEHNT = 'abgelehnt', 'Abgelehnt'
+        ZURUECKGEZOGEN = 'zurueckgezogen', 'Zurückgezogen'
+
+    class Prioritaet(models.TextChoices):
+        NIEDRIG = 'niedrig', 'Niedrig'
+        MITTEL = 'mittel', 'Mittel'
+        HOCH = 'hoch', 'Hoch'
+        KRITISCH = 'kritisch', 'Kritisch'
+
+    KATEGORIE_ICONS = {
+        Kategorie.MANGEL: '🔧',
+        Kategorie.NEUBAU: '🏗',
+        Kategorie.ANFRAGE: '📋',
+        Kategorie.BESCHWERDE: '⚠',
+        Kategorie.VORSCHLAG: '💡',
+        Kategorie.UMWELT: '🌿',
+        Kategorie.SONSTIGES: '📌',
+    }
+    STATUS_CSS = {
+        Status.EINGEREICHT: 'status-new',
+        Status.VORPRUEFUNG: 'status-review',
+        Status.IN_BEARBEITUNG: 'status-progress',
+        Status.BETEILIGUNG: 'status-vote',
+        Status.ENTSCHEIDUNG: 'status-decision',
+        Status.ENTSCHIEDEN: 'status-done',
+        Status.ABGESCHLOSSEN: 'status-closed',
+        Status.ABGELEHNT: 'status-rejected',
+        Status.ZURUECKGEZOGEN: 'status-withdrawn',
+    }
 
     titel = models.CharField(max_length=300)
     beschreibung = models.TextField()
-    kategorie = models.CharField(max_length=20, choices=KATEGORIE_CHOICES, default='sonstiges')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='eingereicht')
-    prioritaet = models.CharField(max_length=10, choices=PRIORITAET_CHOICES, default='mittel')
+    kategorie = models.CharField(
+        max_length=20, choices=Kategorie.choices, default=Kategorie.SONSTIGES
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.EINGEREICHT)
+    prioritaet = models.CharField(
+        'Priorität', max_length=10, choices=Prioritaet.choices, default=Prioritaet.MITTEL
+    )
     aktenzeichen = models.CharField(max_length=30, blank=True, unique=True, null=True)
 
-    ersteller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='antraege')
-    zugewiesen_an = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-                                      null=True, blank=True, related_name='zugewiesene_antraege')
+    ersteller = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='antraege'
+    )
+    zugewiesen_an = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='zugewiesene_antraege',
+    )
 
     bild = models.ImageField(upload_to='antraege/', null=True, blank=True)
     standort = models.CharField(max_length=300, blank=True)
-    oeffentlich = models.BooleanField(default=True)
+    oeffentlich = models.BooleanField('Öffentlich sichtbar', default=True)
 
     abstimmung_aktiv = models.BooleanField(default=False)
     abstimmung_ende = models.DateField(null=True, blank=True)
@@ -108,78 +170,100 @@ class Antrag(models.Model):
     aktualisiert_am = models.DateTimeField(auto_now=True)
     gesamtdeadline = models.DateField(null=True, blank=True)
 
+    objects = AntragQuerySet.as_manager()
+
     class Meta:
         verbose_name = 'Antrag'
         verbose_name_plural = 'Anträge'
         ordering = ['-erstellt_am']
+        indexes = [
+            models.Index(fields=['oeffentlich', '-erstellt_am'], name='antrag_oeffentlich_neu'),
+            models.Index(fields=['status', '-erstellt_am'], name='antrag_status_neu'),
+            models.Index(fields=['bild'], name='antrag_bild'),
+        ]
 
-    def __str__(self):
-        return f"[{self.aktenzeichen}] {self.titel}"
+    def __str__(self) -> str:
+        return f'[{self.aktenzeichen}] {self.titel}'
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         if not self.aktenzeichen:
-            import random
-            self.aktenzeichen = f"BP-{timezone.now().year}-{random.randint(10000, 99999)}"
+            self.aktenzeichen = self._freies_aktenzeichen()
         super().save(*args, **kwargs)
 
-    @property
-    def stimmen_gesamt(self):
-        return self.abstimmungen.count()
+    @classmethod
+    def _freies_aktenzeichen(cls) -> str:
+        jahr = timezone.localdate().year
+        for _ in range(AKTENZEICHEN_VERSUCHE):
+            kandidat = neues_aktenzeichen(jahr)
+            if not cls.objects.filter(aktenzeichen=kandidat).exists():
+                return kandidat
+        raise RuntimeError(f'Kein freies Aktenzeichen für {jahr} gefunden.')
+
+    @cached_property
+    def stimmenbild(self) -> Stimmenbild:
+        return Stimmenbild(**Counter(self.abstimmungen.values_list('stimme', flat=True)))
 
     @property
-    def stimmen_dafuer(self):
-        return self.abstimmungen.filter(stimme='dafuer').count()
+    def abstimmung_offen(self) -> bool:
+        """Ob gerade abgestimmt werden darf (Schalter gesetzt und Frist nicht abgelaufen)."""
+        return self.abstimmung_aktiv and (
+            self.abstimmung_ende is None or self.abstimmung_ende >= timezone.localdate()
+        )
 
     @property
-    def stimmen_dagegen(self):
-        return self.abstimmungen.filter(stimme='dagegen').count()
+    def fortschritt_prozent(self) -> int:
+        """Anteil erledigter Schritte; nutzt Werte aus ``mit_fortschritt()``, falls vorhanden."""
+        gesamt = getattr(self, 'schritte_gesamt', None)
+        fertig = getattr(self, 'schritte_fertig', None)
+        if gesamt is None or fertig is None:
+            status = [s.status for s in self.workflow_schritte.all()]
+            gesamt = len(status)
+            fertig = status.count(WorkflowSchritt.Status.ABGESCHLOSSEN)
+        return round(fertig / gesamt * 100) if gesamt else 0
 
     @property
-    def zustimmung_prozent(self):
-        g = self.stimmen_gesamt
-        return round(self.stimmen_dafuer / g * 100) if g else 0
+    def bearbeitbar(self) -> bool:
+        """Solange die Prüfung nicht begonnen hat, darf der Text noch geändert werden."""
+        return self.status == self.Status.EINGEREICHT
 
     @property
-    def aktiver_schritt(self):
-        return self.workflow_schritte.filter(status='aktiv').first()
+    def kategorie_icon(self) -> str:
+        return self.KATEGORIE_ICONS.get(self.Kategorie(self.kategorie), '📌')
 
-    @property
-    def fortschritt_prozent(self):
-        gesamt = self.workflow_schritte.count()
-        done = self.workflow_schritte.filter(status='abgeschlossen').count()
-        return round(done / gesamt * 100) if gesamt else 0
-
-    def get_status_css(self):
-        return {
-            'eingereicht': 'status-new',
-            'vorpruefung': 'status-review',
-            'in_bearbeitung': 'status-progress',
-            'beteiligung': 'status-vote',
-            'entscheidung': 'status-decision',
-            'entschieden': 'status-done',
-            'abgeschlossen': 'status-closed',
-            'abgelehnt': 'status-rejected',
-            'zurueckgezogen': 'status-withdrawn',
-        }.get(self.status, 'status-new')
+    def get_status_css(self) -> str:
+        return self.STATUS_CSS.get(self.Status(self.status), 'status-new')
 
 
 class WorkflowSchritt(models.Model):
-    STATUS_CHOICES = [
-        ('ausstehend', 'Ausstehend'),
-        ('aktiv', 'Aktiv'),
-        ('abgeschlossen', 'Abgeschlossen'),
-        ('ueberfaellig', 'Überfällig'),
-        ('uebersprungen', 'Übersprungen'),
-    ]
+    class Status(models.TextChoices):
+        AUSSTEHEND = 'ausstehend', 'Ausstehend'
+        AKTIV = 'aktiv', 'Aktiv'
+        ABGESCHLOSSEN = 'abgeschlossen', 'Abgeschlossen'
+        UEBERFAELLIG = 'ueberfaellig', 'Überfällig'
+        UEBERSPRUNGEN = 'uebersprungen', 'Übersprungen'
+
+    STATUS_CSS = {
+        Status.AUSSTEHEND: 'step-pending',
+        Status.AKTIV: 'step-active',
+        Status.ABGESCHLOSSEN: 'step-done',
+        Status.UEBERFAELLIG: 'step-overdue',
+        Status.UEBERSPRUNGEN: 'step-skipped',
+    }
+    BALD_FAELLIG_TAGE = 3
 
     antrag = models.ForeignKey(Antrag, on_delete=models.CASCADE, related_name='workflow_schritte')
     schritt_nr = models.PositiveSmallIntegerField()
     bezeichnung = models.CharField(max_length=200)
     beschreibung = models.TextField()
     rolle_label = models.CharField(max_length=100)
-    bearbeiter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-                                   null=True, blank=True, related_name='workflow_schritte')
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ausstehend')
+    bearbeiter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='workflow_schritte',
+    )
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.AUSSTEHEND)
     deadline = models.DateField()
     dauer_tage = models.PositiveSmallIntegerField(default=0)
     abgeschlossen_am = models.DateTimeField(null=True, blank=True)
@@ -188,118 +272,142 @@ class WorkflowSchritt(models.Model):
     class Meta:
         ordering = ['schritt_nr']
         unique_together = ['antrag', 'schritt_nr']
+        indexes = [models.Index(fields=['status', 'deadline'], name='schritt_status_deadline')]
 
-    def __str__(self):
-        return f"Schritt {self.schritt_nr}: {self.bezeichnung} ({self.antrag.aktenzeichen})"
-
-    @property
-    def ist_ueberfaellig(self):
-        return self.status == 'aktiv' and date.today() > self.deadline
+    def __str__(self) -> str:
+        return f'Schritt {self.schritt_nr}: {self.bezeichnung} ({self.antrag.aktenzeichen})'
 
     @property
-    def tage_bis_deadline(self):
-        if self.status not in ['aktiv', 'ausstehend']:
+    def ist_ueberfaellig(self) -> bool:
+        return self.status == self.Status.AKTIV and timezone.localdate() > self.deadline
+
+    @property
+    def tage_bis_deadline(self) -> int | None:
+        if self.status not in {self.Status.AKTIV, self.Status.AUSSTEHEND}:
             return None
-        return (self.deadline - date.today()).days
+        return (self.deadline - timezone.localdate()).days
 
-    def get_status_css(self):
+    @property
+    def tage_ueberfaellig(self) -> int:
+        return max(0, -(self.tage_bis_deadline or 0))
+
+    @property
+    def bald_faellig(self) -> bool:
+        tage = self.tage_bis_deadline
+        return tage is not None and 0 <= tage <= self.BALD_FAELLIG_TAGE
+
+    def get_status_css(self) -> str:
         if self.ist_ueberfaellig:
             return 'step-overdue'
-        return {
-            'ausstehend': 'step-pending',
-            'aktiv': 'step-active',
-            'abgeschlossen': 'step-done',
-            'uebersprungen': 'step-skipped',
-        }.get(self.status, 'step-pending')
-
-
-def erstelle_workflow(antrag):
-    """Auto-create 7 workflow steps when an Antrag is submitted."""
-    current_deadline = date.today()
-    for i, tpl in enumerate(WORKFLOW_TEMPLATE):
-        current_deadline += timedelta(days=tpl['tage'])
-        status = 'abgeschlossen' if tpl['nr'] == 1 else ('aktiv' if tpl['nr'] == 2 else 'ausstehend')
-        WorkflowSchritt.objects.create(
-            antrag=antrag,
-            schritt_nr=tpl['nr'],
-            bezeichnung=tpl['bezeichnung'],
-            beschreibung=tpl['beschreibung'],
-            rolle_label=tpl['rolle_label'],
-            deadline=current_deadline,
-            dauer_tage=tpl['tage'],
-            status=status,
-            abgeschlossen_am=timezone.now() if tpl['nr'] == 1 else None,
-        )
-    antrag.gesamtdeadline = current_deadline
-    antrag.save(update_fields=['gesamtdeadline'])
+        return self.STATUS_CSS.get(self.Status(self.status), 'step-pending')
 
 
 class Kommentar(models.Model):
     antrag = models.ForeignKey(Antrag, on_delete=models.CASCADE, related_name='kommentare')
     autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    text = models.TextField()
+    text = models.TextField(max_length=5000)
     ist_behoerden_kommentar = models.BooleanField(default=False)
     oeffentlich = models.BooleanField(default=True)
     erstellt_am = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Kommentar'
+        verbose_name_plural = 'Kommentare'
         ordering = ['erstellt_am']
+
+    def __str__(self) -> str:
+        return f'Kommentar von {self.autor} zu {self.antrag.aktenzeichen}'
 
 
 class Abstimmung(models.Model):
-    STIMME_CHOICES = [('dafuer', 'Dafür'), ('dagegen', 'Dagegen'), ('enthalten', 'Enthalten')]
+    class Stimme(models.TextChoices):
+        DAFUER = 'dafuer', 'Dafür'
+        DAGEGEN = 'dagegen', 'Dagegen'
+        ENTHALTEN = 'enthalten', 'Enthalten'
+
     antrag = models.ForeignKey(Antrag, on_delete=models.CASCADE, related_name='abstimmungen')
-    buerger = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='abstimmungen')
-    stimme = models.CharField(max_length=10, choices=STIMME_CHOICES)
+    buerger = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='abstimmungen'
+    )
+    stimme = models.CharField(max_length=10, choices=Stimme.choices)
     erstellt_am = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Stimme'
+        verbose_name_plural = 'Stimmen'
         unique_together = ['antrag', 'buerger']
+
+    def __str__(self) -> str:
+        return f'{self.get_stimme_display()} zu {self.antrag.aktenzeichen}'
 
 
 class Entscheidung(models.Model):
-    ERGEBNIS_CHOICES = [
-        ('genehmigt', 'Genehmigt'),
-        ('abgelehnt', 'Abgelehnt'),
-        ('teilgenehmigt', 'Teilweise genehmigt'),
-        ('vertagt', 'Vertagt'),
-        ('weitergeleitet', 'Weitergeleitet'),
-    ]
+    class Ergebnis(models.TextChoices):
+        GENEHMIGT = 'genehmigt', 'Genehmigt'
+        ABGELEHNT = 'abgelehnt', 'Abgelehnt'
+        TEILGENEHMIGT = 'teilgenehmigt', 'Teilweise genehmigt'
+        VERTAGT = 'vertagt', 'Vertagt'
+        WEITERGELEITET = 'weitergeleitet', 'Weitergeleitet'
+
+    ERGEBNIS_CSS = {
+        Ergebnis.GENEHMIGT: 'ergebnis-yes',
+        Ergebnis.ABGELEHNT: 'ergebnis-no',
+        Ergebnis.TEILGENEHMIGT: 'ergebnis-partial',
+        Ergebnis.VERTAGT: 'ergebnis-postponed',
+        Ergebnis.WEITERGELEITET: 'ergebnis-forwarded',
+    }
+
     antrag = models.OneToOneField(Antrag, on_delete=models.CASCADE, related_name='entscheidung')
-    amtstraeger = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='entscheidungen')
-    ergebnis = models.CharField(max_length=20, choices=ERGEBNIS_CHOICES)
-    begruendung = models.TextField()
-    massnahmen = models.TextField(blank=True)
+    amtstraeger = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='entscheidungen'
+    )
+    ergebnis = models.CharField(max_length=20, choices=Ergebnis.choices)
+    begruendung = models.TextField('Begründung')
+    massnahmen = models.TextField('Maßnahmen', blank=True)
     frist = models.DateField(null=True, blank=True)
     rechtsmittel = models.TextField(blank=True, help_text='Rechtsmittelbelehrung')
     erstellt_am = models.DateTimeField(auto_now_add=True)
 
-    def get_ergebnis_css(self):
-        return {
-            'genehmigt': 'ergebnis-yes',
-            'abgelehnt': 'ergebnis-no',
-            'teilgenehmigt': 'ergebnis-partial',
-            'vertagt': 'ergebnis-postponed',
-            'weitergeleitet': 'ergebnis-forwarded',
-        }.get(self.ergebnis, '')
+    class Meta:
+        verbose_name = 'Entscheidung'
+        verbose_name_plural = 'Entscheidungen'
+
+    def __str__(self) -> str:
+        return f'{self.get_ergebnis_display()}: {self.antrag.aktenzeichen}'
+
+    def get_ergebnis_css(self) -> str:
+        return self.ERGEBNIS_CSS.get(self.Ergebnis(self.ergebnis), '')
 
 
 class Benachrichtigung(models.Model):
-    TYP_CHOICES = [
-        ('status', 'Statusänderung'),
-        ('kommentar', 'Neuer Kommentar'),
-        ('abstimmung', 'Abstimmung gestartet'),
-        ('entscheidung', 'Entscheidung'),
-        ('deadline', 'Deadline-Warnung'),
-        ('zuweisung', 'Zuweisung'),
-    ]
-    empfaenger = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   related_name='benachrichtigungen')
-    typ = models.CharField(max_length=20, choices=TYP_CHOICES)
+    class Typ(models.TextChoices):
+        STATUS = 'status', 'Statusänderung'
+        KOMMENTAR = 'kommentar', 'Neuer Kommentar'
+        ABSTIMMUNG = 'abstimmung', 'Abstimmung gestartet'
+        ENTSCHEIDUNG = 'entscheidung', 'Entscheidung'
+        DEADLINE = 'deadline', 'Deadline-Warnung'
+        ZUWEISUNG = 'zuweisung', 'Zuweisung'
+
+    empfaenger = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='benachrichtigungen'
+    )
+    typ = models.CharField(max_length=20, choices=Typ.choices)
     antrag = models.ForeignKey(Antrag, on_delete=models.CASCADE, null=True, blank=True)
     text = models.TextField()
     gelesen = models.BooleanField(default=False)
     erstellt_am = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Benachrichtigung'
+        verbose_name_plural = 'Benachrichtigungen'
         ordering = ['-erstellt_am']
+        indexes = [
+            models.Index(
+                fields=['empfaenger', '-erstellt_am'],
+                condition=Q(gelesen=False),
+                name='benachrichtigung_ungelesen',
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.text

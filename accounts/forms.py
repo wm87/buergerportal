@@ -1,76 +1,138 @@
+from typing import Any
+
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+
+from core.bilder import bereinige_bild
+from core.formulare import GestaltungMixin
 
 from .models import CustomUser
 
 
-class UnifiedLoginForm(AuthenticationForm):
+class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
     username = forms.CharField(
         label='Benutzername',
-        widget=forms.TextInput(attrs={'placeholder': 'benutzername', 'autocomplete': 'username'})
+        widget=forms.TextInput(attrs={'autocomplete': 'username', 'autofocus': True}),
     )
     password = forms.CharField(
         label='Passwort',
-        widget=forms.PasswordInput(attrs={'placeholder': '••••••••', 'autocomplete': 'current-password'})
+        strip=False,
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}),
     )
 
+    def confirm_login_allowed(self, user: Any) -> None:
+        super().confirm_login_allowed(user)
+        if user.ist_amtstraeger and not user.verifiziert:
+            raise ValidationError(
+                'Ihr Amtsträger-Konto wurde noch nicht freigeschaltet. '
+                'Bitte warten Sie auf die Bestätigung durch die Administration.',
+                code='nicht_freigeschaltet',
+            )
 
-class BuergerRegistrierungForm(UserCreationForm):
-    email = forms.EmailField(required=True)
-    vorname = forms.CharField(max_length=100, required=True)
-    nachname = forms.CharField(max_length=100, required=True)
-    strasse = forms.CharField(max_length=200, required=False)
-    plz = forms.CharField(max_length=10, required=False)
-    ort = forms.CharField(max_length=100, required=False)
-    telefon = forms.CharField(max_length=30, required=False)
-    datenschutz = forms.BooleanField(required=True)
 
-    class Meta:
-        model = CustomUser
-        fields = ('username', 'email', 'vorname', 'nachname', 'strasse', 'plz', 'ort', 'telefon', 'password1',
-                  'password2')
+class RegistrierungForm(GestaltungMixin, UserCreationForm):
+    """Gemeinsame Felder und Regeln beider Registrierungswege."""
 
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        for f in ['email', 'vorname', 'nachname', 'strasse', 'plz', 'ort', 'telefon']:
-            setattr(user, f, self.cleaned_data.get(f, ''))
-        user.rolle = 'buerger'
-        user.verifiziert = True
-        user.first_name = user.vorname
-        user.last_name = user.nachname
+    rolle: CustomUser.Rolle
+    sofort_verifiziert: bool
+
+    email = forms.EmailField(label='E-Mail', widget=forms.EmailInput({'autocomplete': 'email'}))
+    vorname = forms.CharField(
+        max_length=100, widget=forms.TextInput({'autocomplete': 'given-name'})
+    )
+    nachname = forms.CharField(
+        max_length=100, widget=forms.TextInput({'autocomplete': 'family-name'})
+    )
+
+    def clean_email(self) -> str:
+        email: str = self.cleaned_data['email']
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise ValidationError(
+                'Mit dieser E-Mail-Adresse besteht bereits ein Konto.', code='doppelt'
+            )
+        return email
+
+    def save(self, commit: bool = True) -> CustomUser:
+        user: CustomUser = super().save(commit=False)
+        user.rolle = self.rolle
+        user.verifiziert = self.sofort_verifiziert
         if commit:
             user.save()
         return user
 
 
-class AmtstraegerRegistrierungForm(UserCreationForm):
-    email = forms.EmailField(required=True, label='Dienst-E-Mail')
-    vorname = forms.CharField(max_length=100, required=True)
-    nachname = forms.CharField(max_length=100, required=True)
-    behoerde = forms.CharField(max_length=200, required=True, label='Behörde')
-    abteilung = forms.CharField(max_length=200, required=True, label='Abteilung')
-    dienstbezeichnung = forms.CharField(max_length=200, required=True, label='Dienstbezeichnung')
-    dienstausweis = forms.CharField(max_length=50, required=True, label='Dienstausweis-Nr.')
+class BuergerRegistrierungForm(RegistrierungForm):
+    rolle = CustomUser.Rolle.BUERGER
+    sofort_verifiziert = True
+
+    datenschutz = forms.BooleanField(
+        label='Ich habe die Datenschutzhinweise gelesen und stimme der Verarbeitung zu.'
+    )
 
     class Meta:
         model = CustomUser
-        fields = ('username', 'email', 'vorname', 'nachname', 'behoerde', 'abteilung', 'dienstbezeichnung', 'password1',
-                  'password2')
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        for f in ['email', 'vorname', 'nachname', 'behoerde', 'abteilung', 'dienstbezeichnung']:
-            setattr(user, f, self.cleaned_data.get(f, ''))
-        user.rolle = 'amtstraeger'
-        user.verifiziert = False
-        user.first_name = user.vorname
-        user.last_name = user.nachname
-        if commit:
-            user.save()
-        return user
+        fields = [
+            'username',
+            'email',
+            'vorname',
+            'nachname',
+            'strasse',
+            'plz',
+            'ort',
+            'telefon',
+        ]
 
 
-class ProfilForm(forms.ModelForm):
+class AmtstraegerRegistrierungForm(RegistrierungForm):
+    rolle = CustomUser.Rolle.AMTSTRAEGER
+    sofort_verifiziert = False
+
     class Meta:
         model = CustomUser
-        fields = ['vorname', 'nachname', 'email', 'telefon', 'strasse', 'plz', 'ort', 'bio', 'profilbild']
+        fields = [
+            'username',
+            'email',
+            'vorname',
+            'nachname',
+            'behoerde',
+            'abteilung',
+            'dienstbezeichnung',
+            'dienstausweis_nr',
+        ]
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields['email'].label = 'Dienst-E-Mail'
+        # Ohne diese Angaben kann die Administration das Konto nicht prüfen.
+        for name in ('behoerde', 'abteilung', 'dienstbezeichnung', 'dienstausweis_nr'):
+            self.fields[name].required = True
+
+
+class ProfilForm(GestaltungMixin, forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = [
+            'vorname',
+            'nachname',
+            'email',
+            'telefon',
+            'strasse',
+            'plz',
+            'ort',
+            'bio',
+            'profilbild',
+        ]
+        widgets = {'bio': forms.Textarea({'rows': 3})}
+
+    def clean_email(self) -> str:
+        email: str = self.cleaned_data['email']
+        belegt = CustomUser.objects.exclude(pk=self.instance.pk).filter(email__iexact=email)
+        if email and belegt.exists():
+            raise ValidationError('Diese E-Mail-Adresse wird bereits verwendet.', code='doppelt')
+        return email
+
+    def clean_profilbild(self) -> Any:
+        bild = self.cleaned_data.get('profilbild')
+        return bereinige_bild(bild) if isinstance(bild, UploadedFile) else bild

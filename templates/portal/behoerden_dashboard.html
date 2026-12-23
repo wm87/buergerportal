@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Behörden-Dashboard{% endblock %}
+{% block title %}Behörden-Dashboard – BürgerPortal{% endblock %}
 {% block content %}
 <div class="page-wide">
     <header class="page-head dashboard-header">
@@ -89,7 +89,7 @@
     {% endif %}
 
     <div class="filter-bar dashboard-filter-bar">
-        <form method="get" class="dashboard-filter-form">
+        <form method="get" class="dashboard-filter-form"{% if demo %} data-demo-filter="20"{% endif %}>
             <label class="dashboard-filter-field dashboard-filter-search">
                 <span class="dashboard-filter-label">Suche</span>
                 <span class="search-wrap">
@@ -104,40 +104,41 @@
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Status</span>
-                <select class="input" name="status" onchange="this.form.submit()">
+                <select class="input" name="status" data-autosubmit>
                 <option value="">Alle Status</option>
                 {% for v,l in status_choices %}
-                <option value="{{ v }}" {% if status_f == v %}selected{% endif %}>{{ l }}</option>
+                <option value="{{ v }}"{% if status_f == v %} selected{% endif %}>{{ l }}</option>
                 {% endfor %}
                 </select>
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Kategorie</span>
-                <select class="input" name="kat" onchange="this.form.submit()">
+                <select class="input" name="kat" data-autosubmit>
                 <option value="">Alle Kategorien</option>
                 {% for v,l in kategorie_choices %}
-                <option value="{{ v }}" {% if kat_f == v %}selected{% endif %}>{{ l }}</option>
+                <option value="{{ v }}"{% if kat_f == v %} selected{% endif %}>{{ l }}</option>
                 {% endfor %}
                 </select>
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Priorität</span>
-                <select class="input" name="prio" onchange="this.form.submit()">
+                <select class="input" name="prio" data-autosubmit>
                 <option value="">Alle Prioritäten</option>
                 {% for v,l in prioritaet_choices %}
-                <option value="{{ v }}" {% if prio_f == v %}selected{% endif %}>{{ l }}</option>
+                <option value="{{ v }}"{% if prio_f == v %} selected{% endif %}>{{ l }}</option>
                 {% endfor %}
                 </select>
             </label>
             <label class="dashboard-filter-field">
                 <span class="dashboard-filter-label">Zuständigkeit</span>
-                <select class="input" name="assigned" onchange="this.form.submit()">
+                <select class="input" name="assigned" data-autosubmit>
                     <option value="">Alle Vorgänge</option>
                     <option value="me" {% if assigned_f == 'me' %}selected{% endif %}>Mir zugewiesen</option>
                 </select>
             </label>
             <div class="dashboard-filter-actions">
                 <button class="btn btn-primary btn-sm" type="submit">Filtern</button>
+                {% if demo %}<button class="btn btn-ghost btn-sm" type="reset">Zurücksetzen</button>{% endif %}
                 {% if status_f or kat_f or prio_f or assigned_f or q %}
                 <a class="btn btn-ghost btn-sm" href="{% url 'portal:behoerden_dashboard' %}">Zurücksetzen</a>
                 {% endif %}
@@ -151,26 +152,26 @@
                 <span class="dashboard-kicker">Arbeitsliste</span>
                 <h2>Alle Anliegen</h2>
             </div>
-            <span class="text-muted text-sm">{{ antraege.paginator.count }} Einträge</span>
+            <span class="text-muted text-sm"><span data-demo-anzahl>{{ antraege.paginator.count }}</span> Einträge</span>
         </div>
         <div class="dashboard-table-scroll">
             <table class="data-table" aria-label="Alle Anliegen in der Verwaltungsübersicht">
                 <thead>
                 <tr>
-                    <th>Aktenzeichen</th>
-                    <th>Kategorie</th>
-                    <th>Titel / Standort</th>
-                    <th>Status</th>
-                    <th>Priorität</th>
-                    <th>Workflow</th>
-                    <th>Deadline</th>
-                    <th>Zugewiesen</th>
-                    <th></th>
+                    <th scope="col">Aktenzeichen</th>
+                    <th scope="col">Kategorie</th>
+                    <th scope="col">Titel / Standort</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Priorität</th>
+                    <th scope="col">Workflow</th>
+                    <th scope="col">Deadline</th>
+                    <th scope="col">Zugewiesen</th>
+                    <th scope="col"><span class="sr-only">Aktion</span></th>
                 </tr>
                 </thead>
-                <tbody>
+                <tbody data-demo-liste>
                 {% for a in antraege %}
-                <tr class="prio-{{ a.prioritaet }}">
+                <tr class="prio-{{ a.prioritaet }}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-prio="{{ a.prioritaet }}" data-assigned="{% if a.zugewiesen_an == user %}me{% endif %}" data-q="{{ a.aktenzeichen }} {{ a.titel }}"{% endif %}>
                     <td class="col-id">{{ a.aktenzeichen }}</td>
                     <td><span class="kat-chip">{{ a.get_kategorie_display }}</span></td>
                     <td class="col-title">
@@ -188,13 +189,7 @@
                     <td><span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span></td>
                     <td><span class="prio-badge prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span></td>
                     <td>
-                        <div class="progress-bar-wrap" style="margin:0;gap:6px">
-                            <div class="progress-bar-track" style="width:64px">
-                                <div class="progress-bar-fill" data-pct="{{ a.fortschritt_prozent }}"
-                                     style="width:0"></div>
-                            </div>
-                            <span class="text-sm mono">{{ a.fortschritt_prozent }}%</span>
-                        </div>
+                        {% include 'components/fortschritt.html' with antrag=a %}
                     </td>
                     <td class="text-sm mono text-muted">{% if a.gesamtdeadline %}{{ a.gesamtdeadline|date:"d.m.Y" }}{% else %}—{% endif %}
                     </td>
@@ -211,19 +206,7 @@
                 </tbody>
             </table>
         </div>
-        {% if antraege.has_other_pages %}
-        <div class="card-footer">
-            <div class="pagination">
-                {% if antraege.has_previous %}<a
-                    class="page-btn"
-                    href="?page={{ antraege.previous_page_number }}&status={{ status_f|urlencode }}&kat={{ kat_f|urlencode }}&prio={{ prio_f|urlencode }}&assigned={{ assigned_f|urlencode }}&q={{ q|urlencode }}">←</a>{% endif %}
-                <span class="page-btn active">{{ antraege.number }}/{{ antraege.paginator.num_pages }}</span>
-                {% if antraege.has_next %}<a
-                    class="page-btn"
-                    href="?page={{ antraege.next_page_number }}&status={{ status_f|urlencode }}&kat={{ kat_f|urlencode }}&prio={{ prio_f|urlencode }}&assigned={{ assigned_f|urlencode }}&q={{ q|urlencode }}">→</a>{% endif %}
-            </div>
-        </div>
-        {% endif %}
+        {% if antraege.has_other_pages %}<div class="card-footer">{% include 'components/seiten.html' with seite=antraege %}</div>{% endif %}
     </section>
 </div>
 {% endblock %}

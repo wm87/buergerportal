@@ -1,0 +1,36 @@
+{% load humanize %}
+<section class="card" id="diskussion">
+    <div class="card-header"><h2>Diskussion</h2><span class="badge badge-blue">{{ kommentare|length }}</span></div>
+    <div class="card-body">
+        <div class="comment-list">
+            {% for k in kommentare %}
+            <article class="comment{% if k.ist_behoerden_kommentar %} official{% endif %}">
+                <div class="comment-head">
+                    <div class="comment-author">
+                        <div class="user-avatar" aria-hidden="true">{{ k.autor.initials }}</div>
+                        <div>
+                            <strong>{{ k.autor.display_name }}</strong>
+                            {% if k.ist_behoerden_kommentar %}<span class="official-label">Behörde{% if k.autor.abteilung %} · {{ k.autor.abteilung }}{% endif %}</span>{% endif %}
+                            <small>{{ k.autor.get_rolle_display }}</small>
+                        </div>
+                    </div>
+                    <time class="comment-date" datetime="{{ k.erstellt_am|date:'c' }}">{{ k.erstellt_am|naturalday }}</time>
+                </div>
+                <div class="comment-text">{{ k.text|linebreaks }}</div>
+            </article>
+            {% empty %}
+            <p class="text-muted text-sm comment-leer">Noch keine Kommentare.</p>
+            {% endfor %}
+        </div>
+        {% if kommentar_form %}
+        <form class="comment-form" action="{% url 'portal:kommentieren' antrag.pk %}" method="post">
+            {% csrf_token %}
+            {% if user.kann_verwalten %}<p class="form-hint">Ihr Beitrag erscheint als offizielle Stellungnahme der Behörde.</p>{% endif %}
+            {{ kommentar_form.text.as_field_group }}
+            <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">Absenden</button></div>
+        </form>
+        {% else %}
+        <p class="text-muted text-sm vote-hinweis"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Anmelden</a>, um zu kommentieren.</p>
+        {% endif %}
+    </div>
+</section>

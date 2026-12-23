@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Anmeldung vorübergehend gesperrt – BürgerPortal{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    <h1>Anmeldung vorübergehend gesperrt</h1>
+    <p>Es gab zu viele fehlgeschlagene Anmeldeversuche. Zum Schutz des Kontos ist die Anmeldung für 15 Minuten gesperrt.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
+</div>
+{% endblock %}

@@ -3,12 +3,8 @@
 {% block title %}BürgerPortal – Ihre Stimme zählt{% endblock %}
 {% block content %}
 <div id="home-root"></div>
+<noscript><div class="fehlerseite"><h1>BürgerPortal</h1><p>Die Startseite benötigt JavaScript. Alle Anliegen sind auch ohne erreichbar.</p><a class="btn btn-primary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a></div></noscript>
 {{ homepage_data|json_script:"homepage-data" }}
 {% endblock %}
 
-{% block extra_js %}
-{{ block.super }}
-{% vite_hmr_client %}
-{% vite_react_refresh %}
-{% vite_asset 'src/main.tsx' %}
-{% endblock %}
+{% block extra_js %}{% vite_react_refresh %}{% vite_asset 'src/home/main.tsx' %}{% endblock %}

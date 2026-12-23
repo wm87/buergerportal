@@ -1,49 +1,66 @@
+from typing import Any
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
 class CustomUser(AbstractUser):
-    ROLLE_CHOICES = [
-        ('buerger', 'Bürger/in'),
-        ('amtstraeger', 'Amtsträger/in'),
-        ('admin', 'Administrator'),
-    ]
-    rolle = models.CharField(max_length=20, choices=ROLLE_CHOICES, default='buerger')
+    class Rolle(models.TextChoices):
+        BUERGER = 'buerger', 'Bürger/in'
+        AMTSTRAEGER = 'amtstraeger', 'Amtsträger/in'
+        ADMIN = 'admin', 'Administrator'
+
+    rolle = models.CharField(max_length=20, choices=Rolle.choices, default=Rolle.BUERGER)
     vorname = models.CharField(max_length=100, blank=True)
     nachname = models.CharField(max_length=100, blank=True)
-    strasse = models.CharField(max_length=200, blank=True)
-    plz = models.CharField(max_length=10, blank=True)
+    strasse = models.CharField('Straße und Hausnummer', max_length=200, blank=True)
+    plz = models.CharField('PLZ', max_length=10, blank=True)
     ort = models.CharField(max_length=100, blank=True)
     telefon = models.CharField(max_length=30, blank=True)
     profilbild = models.ImageField(upload_to='profilbilder/', null=True, blank=True)
     verifiziert = models.BooleanField(default=False)
     abteilung = models.CharField(max_length=200, blank=True)
-    behoerde = models.CharField(max_length=200, blank=True)
+    behoerde = models.CharField('Behörde', max_length=200, blank=True)
     dienstbezeichnung = models.CharField(max_length=200, blank=True)
-    bio = models.TextField(blank=True)
+    dienstausweis_nr = models.CharField('Dienstausweis-Nr.', max_length=50, blank=True)
+    bio = models.TextField('Über mich', blank=True)
     registriert_am = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = 'Benutzer'
         verbose_name_plural = 'Benutzer'
 
-    def __str__(self):
-        return f"{self.get_full_name() or self.username} ({self.get_rolle_display()})"
+    def __str__(self) -> str:
+        return f'{self.display_name} ({self.get_rolle_display()})'
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        # Django und der Admin lesen first_name/last_name, die Oberfläche pflegt vorname/nachname.
+        if self.vorname or self.nachname:
+            self.first_name, self.last_name = self.vorname, self.nachname
+            if (felder := kwargs.get('update_fields')) is not None:
+                kwargs['update_fields'] = {*felder, 'first_name', 'last_name'}
+        super().save(*args, **kwargs)
 
     @property
-    def ist_buerger(self):
-        return self.rolle == 'buerger'
+    def ist_buerger(self) -> bool:
+        return self.rolle == self.Rolle.BUERGER
 
     @property
-    def ist_amtstraeger(self):
-        return self.rolle in ['amtstraeger', 'admin']
+    def ist_amtstraeger(self) -> bool:
+        """Ob das Konto eine Verwaltungsrolle trägt – unabhängig von der Freigabe."""
+        return self.rolle in {self.Rolle.AMTSTRAEGER, self.Rolle.ADMIN}
 
     @property
-    def display_name(self):
+    def kann_verwalten(self) -> bool:
+        """Ob das Konto Vorgänge bearbeiten darf. Maßgeblich für jede Rechteprüfung."""
+        return self.is_active and self.verifiziert and self.ist_amtstraeger
+
+    @property
+    def display_name(self) -> str:
         return self.get_full_name() or self.username
 
     @property
-    def initials(self):
+    def initials(self) -> str:
         if self.vorname and self.nachname:
-            return f"{self.vorname[0]}{self.nachname[0]}".upper()
-        return (self.username[0:2]).upper()
+            return f'{self.vorname[0]}{self.nachname[0]}'.upper()
+        return self.username[:2].upper()

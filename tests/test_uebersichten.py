@@ -1,0 +1,148 @@
+"""Listen, Übersichten und Startseite."""
+
+import json
+import re
+from datetime import timedelta
+from html import unescape
+from urllib.parse import parse_qs
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from portal.models import Abstimmung, Antrag, Benachrichtigung, Kommentar
+
+LISTE = 'portal:antraege_liste'
+BEHOERDE = 'portal:behoerden_dashboard'
+
+
+def startseitendaten(client):
+    seite = client.get('/').content.decode()
+    assert 'id="home-root"' in seite
+    return json.loads(re.search(r'id="homepage-data"[^>]*>(.*?)</script>', seite, re.DOTALL)[1])
+
+
+@pytest.mark.django_db
+def test_leere_startseite(client):
+    daten = startseitendaten(client)
+    assert daten['stats'] == {
+        'gesamt': 0,
+        'in_bearbeitung': 0,
+        'abgeschlossen': 0,
+        'abstimmung': 0,
+    }
+    assert daten['requests'] == []
+    assert daten['authenticated'] is False
+
+
+def test_startseite_zeigt_und_zaehlt_nur_oeffentliches(client, antrag_neu):
+    antrag_neu(status=Antrag.Status.IN_BEARBEITUNG)
+    antrag_neu(status=Antrag.Status.IN_BEARBEITUNG, oeffentlich=False)
+    daten = startseitendaten(client)
+    assert daten['stats']['in_bearbeitung'] == daten['stats']['gesamt'] == 1
+    assert len(daten['requests']) == 1
+
+
+def test_startseite_maskiert_html(client, antrag_neu):
+    antrag_neu(titel='</script><script>alert(1)</script>')
+    assert '<script>alert(1)' not in client.get('/').content.decode()
+
+
+def test_zaehler_vervielfachen_sich_nicht(client, antrag, buerger, nachbarin, amt):
+    for person in (buerger, nachbarin, amt):
+        Abstimmung.objects.create(antrag=antrag, buerger=person, stimme='dafuer')
+    for sichtbar in (True, True, False):
+        Kommentar.objects.create(antrag=antrag, autor=buerger, text='x', oeffentlich=sichtbar)
+    eintrag = client.get(reverse(LISTE)).context['antraege'][0]
+    assert (eintrag.kommentar_count, eintrag.stimmen_count) == (2, 3)
+
+
+@pytest.mark.parametrize(
+    ('anfrage', 'erwartet'),
+    [
+        ({'q': 'spielplatz'}, ['Spielplatz']),
+        ({'q': 'Parkweg'}, ['Laterne']),
+        ({'kat': 'umwelt'}, ['Spielplatz']),
+        ({'status': 'vorpruefung'}, ['Laterne']),
+        ({'kat': 'umwelt', 'status': 'vorpruefung'}, []),
+        ({'page': '999'}, ['Laterne', 'Spielplatz']),
+    ],
+)
+def test_liste_filtern(client, antrag_neu, anfrage, erwartet):
+    antrag_neu(titel='Laterne', standort='Parkweg 3', status='vorpruefung')
+    antrag_neu(titel='Spielplatz', kategorie='umwelt')
+    treffer = client.get(reverse(LISTE), anfrage).context['antraege']
+    assert sorted(a.titel for a in treffer) == erwartet
+
+
+def test_listen_brauchen_konstant_viele_abfragen(
+    client, als, amt, buerger, antrag_neu, django_assert_max_num_queries
+):
+    for _ in range(12):
+        antrag_neu(zugewiesen_an=amt)
+    with django_assert_max_num_queries(3):
+        client.get(reverse(LISTE))
+    verwaltung = als(amt)
+    with django_assert_max_num_queries(8):
+        verwaltung.get(reverse(BEHOERDE))
+    person = als(buerger)
+    with django_assert_max_num_queries(8):
+        person.get(reverse('portal:dashboard'))
+
+
+def test_blaettern_behaelt_filter(als, amt, antrag_neu):
+    for index in range(21):
+        antrag_neu(
+            titel=f'Vorgang {index}',
+            kategorie='mangel',
+            status='in_bearbeitung',
+            prioritaet='hoch',
+            zugewiesen_an=amt,
+        )
+    filter_werte = {
+        'status': 'in_bearbeitung',
+        'kat': 'mangel',
+        'prio': 'hoch',
+        'assigned': 'me',
+        'q': 'Vorgang',
+    }
+    response = als(amt).get(reverse(BEHOERDE), filter_werte)
+    assert response.context['antraege'].paginator.count == 21
+    seite = response.content.decode()
+    ziel = unescape(re.search(r'href="\?([^"]*page=2[^"]*)"', seite)[1])
+    assert parse_qs(ziel) == {k: [v] for k, v in filter_werte.items()} | {'page': ['2']}
+    for option in ('in_bearbeitung', 'mangel', 'hoch', 'me'):
+        assert f'<option value="{option}" selected>' in seite
+
+
+def test_ueberfaellige_schritte_mit_datum(als, amt, antrag):
+    frist = timezone.localdate() - timedelta(days=5)
+    antrag.workflow_schritte.filter(schritt_nr=2).update(deadline=frist)
+    response = als(amt).get(reverse(BEHOERDE))
+    assert response.context['stats']['overdue'] == 1
+    assert f'Frist {frist:%d.%m.%Y}' in response.content.decode()
+
+
+def test_persoenliche_uebersicht_zaehlt_alle_ungelesenen(als, buerger, antrag_neu):
+    laufend = antrag_neu(abstimmung_aktiv=True)
+    antrag_neu(abstimmung_aktiv=True, abstimmung_ende=timezone.localdate() - timedelta(days=1))
+    Benachrichtigung.objects.bulk_create(
+        Benachrichtigung(empfaenger=buerger, typ='status', text='x', antrag=laufend)
+        for _ in range(11)
+    )
+    kontext = als(buerger).get(reverse('portal:dashboard')).context
+    assert kontext['stats']['ungelesen'] == 11
+    assert len(kontext['notifs']) == 8
+    assert list(kontext['abstimmungen']) == [laufend]
+
+
+def test_benachrichtigungen_zaehlen_und_nur_per_post_lesen(als, buerger, nachbarin):
+    for person in (buerger, buerger, nachbarin):
+        Benachrichtigung.objects.create(empfaenger=person, typ='status', text='x')
+    client = als(buerger)
+    anzahl, gelesen = reverse('portal:notifs_count'), reverse('portal:notifs_gelesen')
+    assert client.get(gelesen).status_code == 405
+    assert client.get(anzahl).json() == {'count': 2}
+    assert client.post(gelesen).json() == {'ok': True}
+    assert client.get(anzahl).json() == {'count': 0}
+    assert Benachrichtigung.objects.filter(gelesen=False).get().empfaenger == nachbarin

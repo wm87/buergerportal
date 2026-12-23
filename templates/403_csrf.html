@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Sitzung abgelaufen – BürgerPortal{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    <h1>Das Formular ist abgelaufen</h1>
+    <p>Aus Sicherheitsgründen wurde die Eingabe nicht übernommen. Laden Sie die vorherige Seite neu und senden Sie das Formular noch einmal ab.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Kein Zugriff – BürgerPortal{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    <p class="fehlerseite-code" aria-hidden="true">403</p>
+    <h1>Kein Zugriff</h1>
+    <p>Für diesen Bereich fehlen Ihnen die Rechte. Melden Sie sich gegebenenfalls mit einem anderen Konto an.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
+    <a class="btn btn-secondary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a>
+</div>
+{% endblock %}

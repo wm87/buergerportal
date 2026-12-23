@@ -1,0 +1,9 @@
+node_modules
+static
+staticfiles
+media
+coverage
+templates
+package-lock.json
+*.md
+.venv

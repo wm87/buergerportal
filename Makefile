@@ -1,77 +1,65 @@
-# Variablen
 COMPOSE := docker compose
-EXEC    := $(COMPOSE) exec web
-MANAGE  := $(EXEC) python manage.py
+RUN     := $(COMPOSE) run --rm --no-deps web
+MANAGE  := $(COMPOSE) exec web python manage.py
 
-# Farben
-GREEN  := \033[0;32m
-YELLOW := \033[0;33m
-CYAN   := \033[0;36m
-RED    := \033[0;31m
-RESET  := \033[0m
+.DEFAULT_GOAL := help
+.PHONY: help up down logs shell migrations migrate seed reset-demo test lint typecheck format check frontend lock prod-up prod-down clean
 
-.PHONY: help up down build restart logs shell migrate seed clean quickstart wait-db test
+help: ## Zeigt diese Übersicht
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-z-]+:.*?## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-help: ## Zeigt diese Hilfe an
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
-	  awk 'BEGIN {FS = ":.*?## "}; {printf "$(CYAN)%-20s$(RESET) %s\n", $$1, $$2}'
+up: ## Startet die Entwicklungsumgebung
+	$(COMPOSE) up --build --wait
 
-## --- Hauptbefehl ---
-
-quickstart: build up migrations migrate seed ## Volles Setup: Start, Migration, Seed & Index
-	@echo "$(GREEN)╔═══════════════════════════════════════════════════════════╗$(RESET)"
-	@echo "$(GREEN)║  BürgerPortal bereit: http://localhost:8000               ║$(RESET)"
-	@echo "$(GREEN)║  Admin:      admin / admin1234                            ║$(RESET)"
-	@echo "$(GREEN)╚═══════════════════════════════════════════════════════════╝$(RESET)"
-
-## --- Docker Management ---
-
-build: ## Rebuild ohne Cache
-	$(COMPOSE) build --no-cache
-
-up:
-	$(COMPOSE) up -d
-	@echo "Warte auf Datenbank..."
-	@until $(MANAGE) migrate --check >/dev/null 2>&1; do \
-		printf "."; \
-		sleep 2; \
-	done
-	@echo "\n$(GREEN)✓ Datenbank bereit.$(RESET)"
-	@$(MANAGE) demo_data 2>/dev/null || true
-
-wait-db: ## Wartet, bis die Datenbank wirklich bereit ist
-	@echo "$(YELLOW)Warte auf Datenbank-Verbindung...$(RESET)"
-	@until $(COMPOSE) exec db pg_isready -U postgres > /dev/null 2>&1; do \
-		printf "."; sleep 1; \
-	done
-	@echo "$(GREEN) DB ist bereit!$(RESET)"
-
-down: ## Stoppt Container
+down: ## Stoppt die Entwicklungsumgebung, Daten bleiben erhalten
 	$(COMPOSE) down
 
-clean: ## Stoppt Container und löscht Volumes (Achtung: Datenverlust!)
-	$(COMPOSE) down -v --remove-orphans
+logs: ## Zeigt laufende Protokolle
+	$(COMPOSE) logs -f web vite
 
-## --- Django Management ---
-
-migrate: ## Führt Datenbank-Migrationen aus
-	$(MANAGE) migrate
+shell: ## Öffnet die Django-Shell
+	$(MANAGE) shell
 
 migrations: ## Erstellt neue Migrationen
 	$(MANAGE) makemigrations
 
-seed: ## Nur Demo-Daten einspielen
+migrate: ## Wendet Migrationen an
+	$(MANAGE) migrate
+
+seed: ## Legt Demo-Daten an, falls noch keine Anliegen existieren
 	$(MANAGE) demo_data
 
-shell: ## Django Shell
-	$(MANAGE) shell
+reset-demo: ## Löscht ALLE Anliegen und Konten und legt Demo-Daten neu an
+	$(MANAGE) demo_data --clear
 
-bash: ## Bash im Web-Container
-	$(EXEC) bash
+test: ## Backend-Tests mit Abdeckung
+	$(COMPOSE) up -d --wait db
+	$(RUN) pytest -n auto --cov
 
-logs: ## Live-Logs
-	$(COMPOSE) logs -f web
+lint: ## Prüft Stil und typische Fehler (Python)
+	$(RUN) sh -c "ruff format --check . && ruff check ."
 
-test: ## Führt Django- und Frontendtests aus
-	$(MANAGE) test
-	$(COMPOSE) exec vite npm test
+typecheck: ## Prüft Typen (Python)
+	$(RUN) mypy .
+
+format: ## Formatiert den gesamten Code
+	$(RUN) sh -c "ruff format . && ruff check --fix ."
+	npm run format
+
+frontend: ## Alle Frontend-Prüfungen einschließlich Build
+	npm run check
+
+check: lint typecheck test frontend ## Alles, was auch die CI prüft
+
+lock: ## Aktualisiert alle Abhängigkeiten auf die neuesten erlaubten Versionen
+	$(RUN) uv lock --upgrade
+	npm update
+
+prod-up: ## Startet den produktionsnahen Stack
+	$(COMPOSE) -f compose.prod.yaml up --build --wait
+
+prod-down: ## Stoppt den produktionsnahen Stack
+	$(COMPOSE) -f compose.prod.yaml down
+
+clean: ## Entfernt Container UND Datenbank der Entwicklungsumgebung
+	$(COMPOSE) down --volumes --remove-orphans

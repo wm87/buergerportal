@@ -1,61 +1,32 @@
 {% extends 'base.html' %}
-{% load widget_tweaks %}
 {% block title %}Anmelden – BürgerPortal{% endblock %}
 {% block content %}
 <div class="auth-shell">
     <div class="auth-card">
         <div class="auth-top">
-            <div class="auth-mark">⚖</div>
+            <div class="auth-mark" aria-hidden="true">⚖</div>
             <h1>Willkommen zurück</h1>
             <p>Melden Sie sich mit Ihrem BürgerPortal-Konto an.</p>
         </div>
-
-        <div class="auth-tabs">
-            <button class="auth-tab active" data-tab="login">Anmelden</button>
-            <button class="auth-tab" data-tab="register">Registrieren</button>
+        <div class="auth-tabs" role="tablist" aria-label="Anmelden oder registrieren">
+            <button class="auth-tab active" type="button" role="tab" id="reiter-login" aria-controls="tab-login" aria-selected="true">Anmelden</button>
+            <button class="auth-tab" type="button" role="tab" id="reiter-register" aria-controls="tab-register" aria-selected="false" tabindex="-1">Registrieren</button>
         </div>
-
         <div class="auth-body">
-            <!-- LOGIN -->
-            <div class="auth-tab-panel" id="tab-login">
+            <div class="auth-tab-panel" id="tab-login" role="tabpanel" aria-labelledby="reiter-login">
                 <form class="form-grid" method="post">
                     {% csrf_token %}
-                    <div class="form-group">
-                        <label class="form-label">Benutzername</label>
-                        {% render_field form.username class="input" %}
-                        {% if form.username.errors %}
-                        <div class="form-error">{{ form.username.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Passwort</label>
-                        {% render_field form.password class="input" %}
-                        {% if form.password.errors %}
-                        <div class="form-error">{{ form.password.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    {% if form.non_field_errors %}
-                    <div class="auth-info-box"
-                         style="background:var(--red-bg);color:var(--red-text);border-color:#FECACA">{{ form.non_field_errors.0 }}
-                    </div>
-                    {% endif %}
+                    {{ form.non_field_errors }}
+                    {{ form.username.as_field_group }}
+                    {{ form.password.as_field_group }}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                     <button class="btn btn-primary btn-full btn-lg" type="submit">Anmelden</button>
                 </form>
             </div>
-
-            <!-- REGISTER LINKS -->
-            <div class="auth-tab-panel" id="tab-register" style="display:none">
-                <p style="font-size:14px;color:var(--ink-3);margin-bottom:20px">Wählen Sie Ihren Kontotyp:</p>
-                <div style="display:flex;flex-direction:column;gap:12px">
-                    <a class="btn btn-primary btn-full btn-lg" href="{% url 'register_buerger' %}">
-                        👤 Als Bürger/in registrieren
-                    </a>
-                    <a class="btn btn-secondary btn-full btn-lg" href="{% url 'register_amtstraeger' %}">
-                        🏛 Als Amtsträger/in registrieren
-                    </a>
-                </div>
-                <p style="font-size:13px;color:var(--ink-4);margin-top:16px;line-height:1.6">Amtsträger-Konten werden
-                    nach Prüfung durch den Administrator freigeschaltet.</p>
+            <div class="auth-tab-panel" id="tab-register" role="tabpanel" aria-labelledby="reiter-register" hidden>
+                <p class="auth-hinweis">Wählen Sie Ihren Kontotyp. Amtsträger-Konten werden nach Prüfung durch die Administration freigeschaltet.</p>
+                <a class="btn btn-primary btn-full btn-lg" href="{% url 'register_buerger' %}">Als Bürger/in registrieren</a>
+                <a class="btn btn-secondary btn-full btn-lg" href="{% url 'register_amtstraeger' %}">Als Amtsträger/in registrieren</a>
             </div>
         </div>
     </div>

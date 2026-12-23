@@ -1,77 +1,59 @@
 {% extends 'base.html' %}
 {% block title %}Alle Anliegen – BürgerPortal{% endblock %}
 {% block content %}
-
 <div class="page">
     <div class="page-head">
-        <div>
+        <div class="page-head-text">
             <h1>Alle Anliegen</h1>
-            <p>{{ antraege.paginator.count }} Einträge gefunden</p>
+            <p><span data-demo-anzahl>{{ antraege.paginator.count }}</span> Einträge gefunden</p>
         </div>
-        <div class="page-head-actions">
-            {% if user.is_authenticated %}
-            <a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Anliegen einreichen</a>
-            {% endif %}
-        </div>
+        {% if user.is_authenticated %}
+        <div class="page-head-actions"><a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Anliegen einreichen</a></div>
+        {% endif %}
     </div>
 
-    <!-- Filter Bar -->
-    <div class="filter-bar">
-        <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;width:100%">
+    <search class="filter-bar">
+        <form class="filter-form" method="get"{% if demo %} data-demo-filter="12"{% endif %}>
             <div class="search-wrap">
-                <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-                <input class="input search-input" type="text" name="q" value="{{ suche }}"
-                       placeholder="Aktenzeichen, Stichwort, Standort…">
+                <span class="search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.350-4.350"/></svg></span>
+                <input class="input search-input" type="search" name="q" value="{{ suche }}" aria-label="Suche" placeholder="Aktenzeichen, Stichwort, Standort…">
             </div>
-
-            <select class="input" name="kat" onchange="this.form.submit()" style="width:auto">
+            <select class="input" name="kat" aria-label="Kategorie" data-autosubmit>
                 <option value="">Alle Kategorien</option>
-                {% for v, l in kategorie_choices %}
-                <option value="{{ v }}" {% if v == kategorie %}selected{% endif %}>{{ l }}</option>
-                {% endfor %}
+                {% for wert, label in kategorie_choices %}<option value="{{ wert }}"{% if wert == kategorie %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
-
-            <select class="input" name="status" onchange="this.form.submit()" style="width:auto">
+            <select class="input" name="status" aria-label="Status" data-autosubmit>
                 <option value="">Alle Status</option>
-                {% for v, l in status_choices %}
-                <option value="{{ v }}" {% if v == status_filter %}selected{% endif %}>{{ l }}</option>
-                {% endfor %}
+                {% for wert, label in status_choices %}<option value="{{ wert }}"{% if wert == status_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
-
-            <button class="btn btn-secondary" type="submit">🔍</button>
-            {% if suche or kategorie or status_filter %}
-            <a class="btn btn-secondary filter-reset" href="{% url 'portal:antraege_liste' %}">✕ Reset</a>
-            {% endif %}
+            <button class="btn btn-secondary" type="submit">Suchen</button>
+            {% if demo %}<button class="btn btn-secondary" type="reset">Zurücksetzen</button>{% endif %}
+            {% if suche or kategorie or status_filter %}<a class="btn btn-secondary filter-reset" href="{% url 'portal:antraege_liste' %}">Zurücksetzen</a>{% endif %}
         </form>
-    </div>
+    </search>
 
-    <!-- Cards Grid -->
-    <div class="cards-grid">
+    <div class="cards-grid" data-demo-liste>
         {% for a in antraege %}
-        <a class="antrag-card" href="{% url 'portal:antrag_detail' a.pk %}">
+        <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.beschreibung }}"{% endif %}>
             {% if a.bild %}
-            <div class="card-thumb"><img alt="{{ a.titel }}" src="{{ a.bild.url }}"></div>
+            <div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>
             {% else %}
-            <div class="card-thumb card-thumb-placeholder">
-                {% if a.kategorie == 'mangel' %}🔧{% elif a.kategorie == 'neubau' %}🏗{% elif a.kategorie == 'anfrage' %}📋{% elif a.kategorie == 'beschwerde' %}⚠{% elif a.kategorie == 'vorschlag' %}💡{% elif a.kategorie == 'umwelt' %}🌿{% else %}📌{% endif %}
-            </div>
+            <div class="card-thumb card-thumb-placeholder" aria-hidden="true">{{ a.kategorie_icon }}</div>
             {% endif %}
             <div class="card-content">
                 <div class="card-tags">
                     <span class="kat-chip">{{ a.get_kategorie_display }}</span>
                     <span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span>
                     <span class="prio-badge prio-{{ a.prioritaet }}">{{ a.get_prioritaet_display }}</span>
-                    {% if a.abstimmung_aktiv %}<span class="live-pill">LIVE</span>{% endif %}
+                    {% if a.abstimmung_offen %}<span class="live-pill">LIVE</span>{% endif %}
                 </div>
-                <div class="card-title-text">{{ a.titel|truncatechars:75 }}</div>
+                <h2 class="card-title-text">{{ a.titel|truncatechars:75 }}</h2>
                 <div class="card-excerpt">{{ a.beschreibung|truncatechars:110 }}</div>
-                {% if a.standort %}
-                <div class="card-location">📍 {{ a.standort|truncatechars:45 }}</div>
-                {% endif %}
+                {% if a.standort %}<div class="card-location"><span aria-hidden="true">📍</span> {{ a.standort|truncatechars:45 }}</div>{% endif %}
                 <div class="card-meta-row">
                     <div class="card-meta-stats">
-                        <span>💬 {{ a.kommentar_count }}</span>
-                        <span>🗳 {{ a.stimmen_count }}</span>
+                        <span><span aria-hidden="true">💬</span> {{ a.kommentar_count }}<span class="sr-only"> Kommentare</span></span>
+                        <span><span aria-hidden="true">🗳</span> {{ a.stimmen_count }}<span class="sr-only"> Stimmen</span></span>
                     </div>
                     <span class="card-meta-date">{{ a.erstellt_am|date:"d.m.Y" }}</span>
                 </div>
@@ -79,37 +61,13 @@
         </a>
         {% empty %}
         <div class="empty-state">
-            <div class="empty-icon">📭</div>
-            <h3>Keine Anliegen gefunden</h3>
+            <div class="empty-icon" aria-hidden="true">📭</div>
+            <h2>Keine Anliegen gefunden</h2>
             <p>Versuchen Sie andere Suchbegriffe oder <a href="{% url 'portal:antraege_liste' %}">setzen Sie die Filter zurück</a>.</p>
-            {% if user.is_authenticated %}
-            <a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>
-            {% endif %}
+            {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>{% endif %}
         </div>
         {% endfor %}
     </div>
-
-    <!-- Pagination -->
-    {% if antraege.has_other_pages %}
-    <div class="pagination">
-        {% if antraege.has_previous %}
-        <a class="page-btn" href="?page={{ antraege.previous_page_number }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">←</a>
-        {% endif %}
-
-        {% for n in antraege.paginator.page_range %}
-            {% if n == antraege.number %}
-            <span class="page-btn active">{{ n }}</span>
-            {% elif n > antraege.number|add:"-3" and n < antraege.number|add:"3" %}
-            <a class="page-btn" href="?page={{ n }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">{{ n }}</a>
-            {% endif %}
-        {% endfor %}
-
-        {% if antraege.has_next %}
-        <a class="page-btn" href="?page={{ antraege.next_page_number }}&q={{ suche }}&kat={{ kategorie }}&status={{ status_filter }}">→</a>
-        {% endif %}
-    </div>
-    {% endif %}
-
+    {% include 'components/seiten.html' with seite=antraege %}
 </div>
-
 {% endblock %}

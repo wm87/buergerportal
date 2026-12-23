@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Ungültige Anfrage – BürgerPortal{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    <p class="fehlerseite-code" aria-hidden="true">400</p>
+    <h1>Ungültige Anfrage</h1>
+    <p>Die Anfrage konnte nicht verarbeitet werden.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
+    <a class="btn btn-secondary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a>
+</div>
+{% endblock %}

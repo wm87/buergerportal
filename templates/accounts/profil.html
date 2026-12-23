@@ -1,14 +1,13 @@
 {% extends 'base.html' %}
-{% load widget_tweaks %}
-{% block title %}Mein Profil{% endblock %}
+{% block title %}Mein Profil – BürgerPortal{% endblock %}
 {% block content %}
 <div class="page page-narrow">
     <div class="page-head">
-        <div class="page-head-text"><h1>Mein Profil</h1>
-            <p>Persönliche Daten verwalten</p></div>
+        <div class="page-head-text"><h1>Mein Profil</h1><p>Persönliche Daten verwalten</p></div>
         <div class="page-head-actions">
             <span class="role-chip role-{{ user.rolle }}">{{ user.get_rolle_display }}</span>
             {% if user.verifiziert %}<span class="badge badge-green">✓ Verifiziert</span>{% endif %}
+            <a class="btn btn-secondary btn-sm" href="{% url 'passwort_aendern' %}">Passwort ändern</a>
         </div>
     </div>
     <div class="card">
@@ -16,55 +15,15 @@
         <div class="card-body">
             <form class="form-grid" enctype="multipart/form-data" method="post">
                 {% csrf_token %}
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">Vorname</label>
-                        {% render_field form.vorname class="input" %}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Nachname</label>
-                        {% render_field form.nachname class="input" %}
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">E-Mail</label>
-                        {% render_field form.email class="input" %}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Telefon</label>
-                        {% render_field form.telefon class="input" %}
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Straße & Hausnummer</label>
-                    {% render_field form.strasse class="input" %}
-                </div>
-                <div class="form-row">
-                    <div class="form-group" style="max-width:120px">
-                        <label class="form-label">PLZ</label>
-                        {% render_field form.plz class="input" %}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Ort</label>
-                        {% render_field form.ort class="input" %}
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Über mich</label>
-                    {% render_field form.bio class="input" rows="3" %}
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Profilbild</label>
-                    {% if user.profilbild %}
-                    <img src="{{ user.profilbild.url }}" alt="Profilbild"
-                         style="display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:2px solid var(--border);">
-                    {% endif %}
-                    {% render_field form.profilbild class="input" %}
-                </div>
-                <div class="form-actions">
-                    <button class="btn btn-primary" type="submit">Speichern</button>
-                </div>
+                {{ form.non_field_errors }}
+                <div class="form-row">{{ form.vorname.as_field_group }}{{ form.nachname.as_field_group }}</div>
+                <div class="form-row">{{ form.email.as_field_group }}{{ form.telefon.as_field_group }}</div>
+                {{ form.strasse.as_field_group }}
+                <div class="form-row form-row-plz">{{ form.plz.as_field_group }}{{ form.ort.as_field_group }}</div>
+                {{ form.bio.as_field_group }}
+                {% if user.profilbild %}<img class="profilbild-vorschau" src="{{ user.profilbild.url }}" alt="Aktuelles Profilbild">{% endif %}
+                {{ form.profilbild.as_field_group }}
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Speichern</button></div>
             </form>
         </div>
     </div>

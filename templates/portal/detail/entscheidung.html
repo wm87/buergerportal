@@ -1,0 +1,11 @@
+<section class="entscheidung-banner {{ entscheidung.get_ergebnis_css }}">
+    <h2 class="entscheidung-result-text">Offizielle Entscheidung: {{ entscheidung.get_ergebnis_display }}</h2>
+    <dl class="entscheidung-body">
+        <dt>Begründung</dt><dd>{{ entscheidung.begruendung|linebreaksbr }}</dd>
+        {% if entscheidung.massnahmen %}<dt>Geplante Maßnahmen</dt><dd>{{ entscheidung.massnahmen|linebreaksbr }}</dd>{% endif %}
+        {% if entscheidung.frist %}<dt>Umsetzungsfrist</dt><dd>{{ entscheidung.frist|date:"d.m.Y" }}</dd>{% endif %}
+        {% if entscheidung.rechtsmittel %}<dt>Rechtsmittelbelehrung</dt><dd>{{ entscheidung.rechtsmittel|linebreaksbr }}</dd>{% endif %}
+        <dt>Entschieden durch</dt>
+        <dd>{{ entscheidung.amtstraeger.display_name }}{% if entscheidung.amtstraeger.abteilung %}, {{ entscheidung.amtstraeger.abteilung }}{% endif %} am {{ entscheidung.erstellt_am|date:"d.m.Y" }}</dd>
+    </dl>
+</section>

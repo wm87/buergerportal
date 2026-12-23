@@ -1,12 +1,24 @@
+# Geheimnisse und lokale Daten
 .env
-.venv/
-node_modules/
-static/dist/
-staticfiles/
 media/
+
+# Python
+.venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend und statische Dateien
+node_modules/
+coverage/
+static/dist/
+staticfiles/
+
+# Editoren
 .idea/
+.vscode/

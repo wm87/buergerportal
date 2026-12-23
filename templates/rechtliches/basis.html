@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page page-narrow">
+    <div class="page-head"><div class="page-head-text"><h1>{% block ueberschrift %}{% endblock %}</h1></div></div>
+    {% if demo %}<div class="auth-info-box" role="note"><strong>Demo:</strong> Diese Seite gehört zu einem privaten Softwareprojekt und ist kein Angebot einer Behörde. Ausgeliefert wird sie über GitHub Pages; dabei verarbeitet GitHub technisch notwendige Zugriffsdaten wie die IP-Adresse.</div>{% endif %}
+    <div class="auth-info-box" role="note"><strong>Vorlage:</strong> Diese Seite muss der Betreiber vor einer Veröffentlichung ausfüllen und rechtlich prüfen lassen.</div>
+    <div class="card card-body textseite">{% block text %}{% endblock %}</div>
+</div>
+{% endblock %}

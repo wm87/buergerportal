@@ -1,57 +1,64 @@
-{% load static %}<!DOCTYPE html>
+{% load static django_vite %}<!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block beschreibung %}Anliegen einreichen, mitdiskutieren und jeden Bearbeitungsschritt bis zur Entscheidung verfolgen.{% endblock %}">
+    <meta name="theme-color" content="#165D91">
+    {% if demo %}{% include 'demo/kopf.html' %}{% endif %}
     <title>{% block title %}BürgerPortal{% endblock %}</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect">
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet">
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
     <link href="{% static 'css/main.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
+    {% vite_hmr_client %}
+    {% vite_asset 'src/site/main.ts' %}
 </head>
 <body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+{% if demo %}{% include 'demo/leiste.html' %}{% endif %}
 
-<nav class="navbar">
+{% url 'portal:antraege_liste' as url_liste %}
+{% url 'portal:statistiken' as url_statistik %}
+{% url 'portal:behoerden_dashboard' as url_behoerden %}
+{% url 'portal:dashboard' as url_dashboard %}
+<header class="navbar">
     <div class="nav-inner">
         <a class="nav-logo" href="{% url 'home' %}">
-            <div class="nav-logo-mark" style="background:var(--brand);color:#fff;border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">B</div>
-            <div class="nav-logo-text">
+            {% include 'components/logo.html' %}
+            <span class="nav-logo-text">
                 <span class="nav-logo-name">BürgerPortal</span>
                 <span class="nav-logo-sub">Transparent · Demokratisch</span>
-            </div>
+            </span>
         </a>
-        <div class="nav-links">
-            <a class="nav-link" href="{% url 'portal:antraege_liste' %}">Anliegen</a>
-            <a class="nav-link" href="{% url 'portal:statistiken' %}">Statistiken</a>
-            {% if user.is_authenticated %}
-            {% if user.ist_amtstraeger %}
-            <a class="nav-link" href="{% url 'portal:behoerden_dashboard' %}">Behörden-Dashboard</a>
-            {% else %}
-            <a class="nav-link" href="{% url 'portal:dashboard' %}">Mein Bereich</a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+            <a class="nav-link" href="{{ url_liste }}"{% if request.path == url_liste %} aria-current="page"{% endif %}>Anliegen</a>
+            <a class="nav-link" href="{{ url_statistik }}"{% if request.path == url_statistik %} aria-current="page"{% endif %}>Statistiken</a>
+            {% if user.kann_verwalten %}
+            <a class="nav-link" href="{{ url_behoerden }}"{% if request.path == url_behoerden %} aria-current="page"{% endif %}>Behörden-Dashboard</a>
+            {% elif user.is_authenticated %}
+            <a class="nav-link" href="{{ url_dashboard }}"{% if request.path == url_dashboard %} aria-current="page"{% endif %}>Mein Bereich</a>
             {% endif %}
-            {% endif %}
-        </div>
+        </nav>
         <div class="nav-right">
             {% if user.is_authenticated %}
             <a class="nav-cta" href="{% url 'portal:antrag_erstellen' %}">+ Anliegen</a>
             <div class="nav-user">
-                <button class="nav-user-btn" data-dropdown-toggle="user-dd" style="position:relative">
-                    <div class="user-avatar">{% if user.profilbild %}<img src="{{ user.profilbild.url }}" alt="{{ user.initials }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">{% else %}{{ user.initials }}{% endif %}</div>
+                <button class="nav-user-btn" type="button" data-menue="user-dd" aria-expanded="false" aria-controls="user-dd">
+                    <span class="user-avatar">{% if user.profilbild %}<img src="{{ user.profilbild.url }}" alt="">{% else %}{{ user.initials }}{% endif %}</span>
                     <span>{{ user.vorname|default:user.username }}</span>
-                    <span class="nav-badge hidden" id="notif-badge">0</span>
+                    <span class="nav-badge" id="notif-badge" data-url="{% url 'portal:notifs_count' %}" hidden></span>
                 </button>
                 <div class="dropdown" id="user-dd">
                     <div class="dropdown-header">
                         <div class="dropdown-name">{{ user.display_name }}</div>
-                        <div class="dropdown-role">{{ user.get_rolle_display }}{% if user.ist_amtstraeger and user.abteilung %} · {{ user.abteilung }}{% endif %}
-                        </div>
+                        <div class="dropdown-role">{{ user.get_rolle_display }}{% if user.ist_amtstraeger and user.abteilung %} · {{ user.abteilung }}{% endif %}</div>
                     </div>
-                    <a href="{% url 'profil' %}">⚙ Profil</a>
-                    <a href="{% url 'portal:antraege_liste' %}">📋 Alle Anliegen</a>
-                    {% if user.ist_amtstraeger %}<a href="{% url 'portal:behoerden_dashboard' %}">🏛 Dashboard</a>{% endif %}
+                    <a href="{% url 'profil' %}">Profil</a>
+                    <a href="{{ url_liste }}">Alle Anliegen</a>
+                    {% if user.kann_verwalten %}<a href="{{ url_behoerden }}">Dashboard</a>{% endif %}
+                    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
                     <div class="dropdown-sep"></div>
-                    <a class="logout" href="{% url 'logout' %}">↩ Abmelden</a>
+                    {% include 'components/abmelden.html' %}
                 </div>
             </div>
             {% else %}
@@ -59,57 +66,56 @@
             <a class="nav-cta" href="{% url 'register_buerger' %}">Registrieren</a>
             {% endif %}
         </div>
-        <button class="mob-btn" id="mob-btn">☰</button>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü">☰</button>
     </div>
-    <div class="mob-menu" id="mob-menu">
-        <a href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a>
-        <a href="{% url 'portal:statistiken' %}">Statistiken</a>
+    <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
+        <a href="{{ url_liste }}">Alle Anliegen</a>
+        <a href="{{ url_statistik }}">Statistiken</a>
         {% if user.is_authenticated %}
         <a href="{% url 'portal:antrag_erstellen' %}">+ Anliegen einreichen</a>
-        <a href="{% url 'portal:dashboard' %}">Mein Bereich</a>
-        {% if user.ist_amtstraeger %}<a href="{% url 'portal:behoerden_dashboard' %}">Behörden-Dashboard</a>{% endif %}
+        {% if user.kann_verwalten %}<a href="{{ url_behoerden }}">Behörden-Dashboard</a>{% else %}<a href="{{ url_dashboard }}">Mein Bereich</a>{% endif %}
         <a href="{% url 'profil' %}">Profil</a>
-        <a href="{% url 'logout' %}">Abmelden</a>
+        {% include 'components/abmelden.html' %}
         {% else %}
         <a href="{% url 'login' %}">Anmelden</a>
         <a href="{% url 'register_buerger' %}">Registrieren</a>
         {% endif %}
-    </div>
-</nav>
+    </nav>
+</header>
 
 {% if messages %}
-<div class="toasts">
+<div class="toasts" role="status">
     {% for m in messages %}
-    <div class="toast toast-{% if m.tags == 'error' %}error{% elif m.tags == 'warning' %}warning{% elif m.tags == 'success' %}success{% else %}info{% endif %}">
+    <div class="toast toast-{{ m.level_tag|default:'info' }}">
         <span>{{ m }}</span>
-        <button class="toast-close">✕</button>
+        <button class="toast-close" type="button" aria-label="Meldung schließen">✕</button>
     </div>
     {% endfor %}
 </div>
 {% endif %}
 
-<main style="flex:1">{% block content %}{% endblock %}</main>
+<main id="inhalt" tabindex="-1">{% block content %}{% endblock %}</main>
 
 <footer>
     <div class="footer-inner">
         <div class="footer-brand">
-            <div class="nav-logo" style="margin-bottom:0">
-                <div class="nav-logo-mark" style="background:var(--brand);color:#fff;border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">B</div>
-                <span class="nav-logo-name" style="font-size:15px">BürgerPortal</span>
+            <div class="nav-logo">
+                {% include 'components/logo.html' %}
+                <span class="nav-logo-name">BürgerPortal</span>
             </div>
-            <p style="color:var(--ink-3)">Demokratische Bürgerbeteiligung — transparent, nachvollziehbar, wirksam.</p>
+            <p>Demokratische Bürgerbeteiligung — transparent, nachvollziehbar, wirksam.</p>
         </div>
         <div class="footer-col">
-            <h4>Portal</h4>
-            <a href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a>
-            <a href="{% url 'portal:statistiken' %}">Statistiken</a>
+            <h2>Portal</h2>
+            <a href="{{ url_liste }}">Alle Anliegen</a>
+            <a href="{{ url_statistik }}">Statistiken</a>
             <a href="{% url 'portal:antrag_erstellen' %}">Anliegen einreichen</a>
         </div>
         <div class="footer-col">
-            <h4>Konto</h4>
+            <h2>Konto</h2>
             {% if user.is_authenticated %}
             <a href="{% url 'profil' %}">Mein Profil</a>
-            <a href="{% url 'logout' %}">Abmelden</a>
+            {% include 'components/abmelden.html' %}
             {% else %}
             <a href="{% url 'login' %}">Anmelden</a>
             <a href="{% url 'register_buerger' %}">Registrieren</a>
@@ -117,16 +123,14 @@
             {% endif %}
         </div>
         <div class="footer-col">
-            <h4>Rechtliches</h4>
-            <a href="#">Datenschutz (DSGVO)</a>
-            <a href="#">Impressum</a>
-            <a href="#">Barrierefreiheit</a>
+            <h2>Rechtliches</h2>
+            <a href="{% url 'datenschutz' %}">Datenschutz</a>
+            <a href="{% url 'impressum' %}">Impressum</a>
+            <a href="{% url 'barrierefreiheit' %}">Barrierefreiheit</a>
         </div>
     </div>
-    <div class="footer-bottom">© {% now "Y" %} BürgerPortal — Alle Rechte vorbehalten</div>
+    <div class="footer-bottom">© {% now "Y" %} BürgerPortal</div>
 </footer>
-
-<script src="{% static 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

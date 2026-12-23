@@ -1,0 +1,56 @@
+<aside class="detail-sidebar">
+    {% if user == antrag.ersteller and antrag.bearbeitbar %}
+    <div class="card">
+        <div class="card-header"><h2>Mein Anliegen</h2></div>
+        <div class="card-body"><a class="btn btn-secondary btn-full" href="{% url 'portal:antrag_bearbeiten' antrag.pk %}">Bearbeiten</a></div>
+    </div>
+    {% endif %}
+
+    {% if status_form %}
+    <div class="card karte-verwaltung">
+        <div class="card-header"><h2>Behörden-Aktionen</h2></div>
+        <div class="card-body">
+            <details class="action-details"{% if status_form.errors %} open{% endif %}>
+                <summary>Status und Zuweisung</summary>
+                <form class="action-form" action="{% url 'portal:vorgang_aktualisieren' antrag.pk %}" method="post">
+                    {% csrf_token %}
+                    {{ status_form.non_field_errors }}
+                    {% for feld in status_form %}{{ feld.as_field_group }}{% endfor %}
+                    <button class="btn btn-primary btn-sm" type="submit">Speichern</button>
+                </form>
+            </details>
+            {% if entscheidung_form %}
+            <div class="divider"></div>
+            <details class="action-details"{% if entscheidung_form.errors %} open{% endif %}>
+                <summary>Entscheidung treffen</summary>
+                <form class="action-form" action="{% url 'portal:entscheiden' antrag.pk %}" method="post">
+                    {% csrf_token %}
+                    {{ entscheidung_form.non_field_errors }}
+                    {% for feld in entscheidung_form %}{{ feld.as_field_group }}{% endfor %}
+                    <button class="btn btn-primary btn-sm" type="submit">Entscheidung speichern</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header"><h2>Metadaten</h2></div>
+        <dl class="card-body metadaten">
+            <dt>Aktenzeichen</dt><dd class="mono">{{ antrag.aktenzeichen }}</dd>
+            <dt>Eingereicht</dt><dd>{{ antrag.erstellt_am|date:"d.m.Y" }}</dd>
+            <dt>Gesamtfrist</dt><dd>{{ antrag.gesamtdeadline|date:"d.m.Y"|default:"—" }}</dd>
+            <dt>Fortschritt</dt><dd class="fw-600">{{ antrag.fortschritt_prozent }}%</dd>
+            {% if aktiver_schritt %}
+            <dt class="volle-breite">Aktiver Schritt</dt>
+            <dd class="volle-breite"><strong>{{ aktiver_schritt.bezeichnung }}</strong><br><span class="text-sm text-muted">{{ aktiver_schritt.rolle_label }}</span></dd>
+            {% endif %}
+        </dl>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>Teilen</h2></div>
+        <div class="card-body"><button class="btn btn-secondary btn-full btn-sm" type="button" data-link-kopieren>Link kopieren</button></div>
+    </div>
+</aside>

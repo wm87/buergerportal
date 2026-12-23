@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Mein Bereich – BürgerPortal{% endblock %}
 {% block content %}
 <div class="page">
     <div class="page-head">
@@ -8,110 +8,74 @@
             <h1>Guten Tag, {{ user.vorname|default:user.username }}</h1>
             <p>Übersicht Ihrer Anliegen und laufender Abstimmungen</p>
         </div>
-        <div class="page-head-actions">
-            <a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Neues Anliegen</a>
-        </div>
+        <div class="page-head-actions"><a class="btn btn-primary" href="{% url 'portal:antrag_erstellen' %}">+ Neues Anliegen</a></div>
     </div>
 
-    <div class="kpi-grid">
-        <div class="kpi-card kpi-accent">
-            <div class="kpi-label">Eingereicht</div>
-            <div class="kpi-value">{{ stats.total }}</div>
-            <div class="kpi-sub">Anliegen gesamt</div>
-        </div>
-        <div class="kpi-card kpi-warning">
-            <div class="kpi-label">Aktiv</div>
-            <div class="kpi-value">{{ stats.in_bearbeitung }}</div>
-            <div class="kpi-sub">In Bearbeitung</div>
-        </div>
-        <div class="kpi-card kpi-success">
-            <div class="kpi-label">Abgeschlossen</div>
-            <div class="kpi-value">{{ stats.abgeschlossen }}</div>
-            <div class="kpi-sub">Erledigt</div>
-        </div>
-        <div class="kpi-card kpi-danger">
-            <div class="kpi-label">Ungelesen</div>
-            <div class="kpi-value">{{ stats.ungelesen }}</div>
-            <div class="kpi-sub">Benachrichtigungen</div>
-        </div>
-    </div>
+    <section class="kpi-grid" aria-label="Kennzahlen">
+        <div class="kpi-card kpi-accent"><div class="kpi-label">Eingereicht</div><div class="kpi-value">{{ stats.total }}</div><div class="kpi-sub">Anliegen gesamt</div></div>
+        <div class="kpi-card kpi-warning"><div class="kpi-label">Aktiv</div><div class="kpi-value">{{ stats.in_bearbeitung }}</div><div class="kpi-sub">In Bearbeitung</div></div>
+        <div class="kpi-card kpi-success"><div class="kpi-label">Abgeschlossen</div><div class="kpi-value">{{ stats.abgeschlossen }}</div><div class="kpi-sub">Erledigt</div></div>
+        <div class="kpi-card kpi-danger"><div class="kpi-label">Ungelesen</div><div class="kpi-value">{{ stats.ungelesen }}</div><div class="kpi-sub">Benachrichtigungen</div></div>
+    </section>
 
     <div class="dash-grid">
-        <div class="card dash-card-wide">
-            <div class="card-header">
-                <h3>Meine Anliegen</h3>
-                <a class="card-link" href="{% url 'portal:antraege_liste' %}">Alle ansehen →</a>
-            </div>
-            {% if meine_antraege %}
+        <section class="card dash-card-wide">
+            <div class="card-header"><h2>Meine Anliegen</h2><a class="card-link" href="{% url 'portal:antraege_liste' %}">Alle Anliegen im Portal →</a></div>
             {% for a in meine_antraege %}
             <div class="antrag-row-item">
                 <span class="antrag-row-akz">{{ a.aktenzeichen }}</span>
                 <div class="antrag-row-title"><a href="{% url 'portal:antrag_detail' a.pk %}">{{ a.titel|truncatechars:65 }}</a></div>
                 <div class="antrag-row-meta">
-                    <div class="progress-bar-wrap" style="margin:0;gap:6px">
-                        <div class="progress-bar-track" style="width:60px">
-                            <div class="progress-bar-fill" data-pct="{{ a.fortschritt_prozent }}" style="width:0"></div>
-                        </div>
-                        <span class="text-sm text-muted">{{ a.fortschritt_prozent }}%</span>
-                    </div>
+                    {% include 'components/fortschritt.html' with antrag=a %}
                     <span class="status-badge {{ a.get_status_css }}">{{ a.get_status_display }}</span>
                     <span class="antrag-row-date">{{ a.erstellt_am|naturalday }}</span>
                 </div>
             </div>
-            {% endfor %}
-            {% else %}
+            {% empty %}
             <div class="empty-state">
-                <div class="empty-icon">📋</div>
+                <div class="empty-icon" aria-hidden="true">📋</div>
                 <h3>Noch keine Anliegen</h3>
                 <p>Reichen Sie Ihr erstes Anliegen ein.</p>
                 <a class="btn btn-primary btn-sm" href="{% url 'portal:antrag_erstellen' %}">Jetzt einreichen</a>
             </div>
-            {% endif %}
-        </div>
+            {% endfor %}
+        </section>
 
-        <div class="card">
+        <section class="card">
             <div class="card-header">
-                <h3>🔔 Benachrichtigungen</h3>
-                {% if notifs %}
-                <button class="card-link" id="mark-all-read">Alle gelesen</button>
-                {% endif %}
+                <h2>Benachrichtigungen</h2>
+                {% if notifs %}<form id="alle-gelesen" action="{% url 'portal:notifs_gelesen' %}" method="post">{% csrf_token %}<button class="card-link" type="submit">Alle gelesen</button></form>{% endif %}
             </div>
             <div class="notif-feed">
                 {% for n in notifs %}
                 <div class="notif-item">
-                    <div class="notif-dot {% if n.gelesen %}read{% endif %}"></div>
-                    <div style="flex:1">
+                    <div class="notif-dot" aria-hidden="true"></div>
+                    <div class="notif-inhalt">
                         <div class="notif-text">{{ n.text }}</div>
-                        {% if n.antrag %}<a class="notif-link" href="{% url 'portal:antrag_detail' n.antrag.pk %}">Anzeigen
-                        →</a>{% endif %}
+                        {% if n.antrag_id %}<a class="notif-link" href="{% url 'portal:antrag_detail' n.antrag_id %}">Anzeigen →</a>{% endif %}
                     </div>
                     <div class="notif-time">{{ n.erstellt_am|naturalday }}</div>
                 </div>
                 {% empty %}
-                <div class="empty-state" style="padding:28px"><p>Keine neuen Benachrichtigungen.</p></div>
+                <div class="empty-state empty-state-kompakt"><p>Keine neuen Benachrichtigungen.</p></div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
 
-        <div class="card">
-            <div class="card-header">
-                <h3>🗳 Laufende Abstimmungen</h3>
-                <span class="badge badge-blue">Jetzt abstimmen</span>
-            </div>
+        <section class="card">
+            <div class="card-header"><h2>Laufende Abstimmungen</h2><span class="badge badge-blue">Jetzt abstimmen</span></div>
             <div class="vote-mini">
                 {% for a in abstimmungen %}
                 <a class="vote-mini-item" href="{% url 'portal:antrag_detail' a.pk %}">
                     <div class="vote-mini-title">{{ a.titel|truncatechars:55 }}</div>
-                    <div class="vote-mini-bar">
-                        <div class="vote-mini-fill" data-pct="{{ a.zustimmung_prozent }}" style="width:0"></div>
-                    </div>
-                    <div class="vote-mini-pct">{{ a.zustimmung_prozent }}%</div>
+                    <div class="vote-mini-bar" aria-hidden="true"><div class="vote-mini-fill" data-pct="{{ a.stimmenbild.dafuer_prozent }}"></div></div>
+                    <div class="vote-mini-pct">{{ a.stimmenbild.dafuer_prozent }}%<span class="sr-only"> Zustimmung</span></div>
                 </a>
                 {% empty %}
-                <div class="empty-state" style="padding:28px"><p>Keine laufenden Abstimmungen.</p></div>
+                <div class="empty-state empty-state-kompakt"><p>Keine laufenden Abstimmungen.</p></div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

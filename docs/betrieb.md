@@ -1,0 +1,119 @@
+# Betrieb
+
+## Konfiguration
+
+Alle Werte kommen aus Umgebungsvariablen oder `.env`. Fett gedruckte sind in Produktion Pflicht; fehlen sie, bricht der Start ab.
+
+| Variable               | Standard              | Bedeutung                                                              |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------- |
+| **`SECRET_KEY`**       | –                     | Signaturschlüssel, mindestens 50 zufällige Zeichen                      |
+| **`ALLOWED_HOSTS`**    | –                     | Erlaubte Hostnamen, durch Komma getrennt; `*` ist nicht zulässig        |
+| **`DB_PASSWORD`**      | –                     | Passwort der Datenbank                                                 |
+| `DB_NAME`, `DB_USER`   | `buergerportal`       | Datenbank und Benutzer                                                 |
+| `DB_POOL_MAX`          | `6`                   | Verbindungen je Prozess; sollte über `WEB_THREADS` liegen              |
+| `CSRF_TRUSTED_ORIGINS` | leer                  | Zum Beispiel `https://portal.example.org`                              |
+| `HINTER_PROXY`         | `false`               | Wertet `X-Forwarded-Proto` und `X-Forwarded-For` aus                   |
+| `PROXY_ANZAHL`         | `1`                   | Zahl der Proxys vor der Anwendung                                      |
+| `HTTPS_AKTIV`          | `true`                | HTTPS-Umleitung, sichere Cookies, HSTS; nur für lokale Probeläufe aus  |
+| `HSTS_SEKUNDEN`        | `31536000`            | Gültigkeit von HSTS                                                    |
+| `HSTS_SUBDOMAINS`      | `false`               | HSTS auch für alle Subdomains                                          |
+| `HSTS_PRELOAD`         | `false`               | Aufnahme in die Preload-Listen der Browser erlauben                    |
+| `WEB_WORKERS`          | `2`                   | Gunicorn-Prozesse                                                      |
+| `WEB_THREADS`          | `4`                   | Threads je Prozess                                                     |
+| `LOG_LEVEL`            | `INFO`                | Protokollstufe                                                         |
+| `WEB_PORT`             | `8000`                | Port auf `127.0.0.1`                                                   |
+
+Einen Schlüssel erzeugen:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+## Starten
+
+```bash
+docker compose -f compose.prod.yaml up --build --wait
+docker compose -f compose.prod.yaml run --rm web python manage.py createsuperuser
+```
+
+`migrate` läuft bei jedem Start einmal durch, bevor `web` Anfragen annimmt. Das neue Administrationskonto braucht im Admin zusätzlich die Rolle „Administrator“ und den Haken „Verifiziert“, um Vorgänge zu bearbeiten.
+
+Ein Probelauf ohne TLS ist mit `HTTPS_AKTIV=false` und `ALLOWED_HOSTS=localhost` möglich.
+
+## Reverse Proxy
+
+Der Stack lauscht nur auf `127.0.0.1` und erwartet davor einen Proxy, der TLS beendet. Der Proxy muss die `X-Forwarded-*`-Header selbst setzen, sonst könnten Clients ihre Adresse fälschen und die Anmeldesperre umgehen. Beispiel für nginx mit `HINTER_PROXY=true`:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Request-ID $request_id;
+    client_max_body_size 12m;
+}
+```
+
+Ohne `HINTER_PROXY=true` sieht die Anwendung jede Anfrage unter der Adresse des Proxys und leitet endlos auf HTTPS um.
+
+## Überwachung
+
+| Pfad            | Prüft                             | Verwendung             |
+| --------------- | --------------------------------- | ---------------------- |
+| `/health/live`  | Prozess antwortet                 | Neustart bei Ausfall   |
+| `/health/ready` | zusätzlich Zugriff auf Datenbank  | Aufnahme von Anfragen  |
+
+Beide antworten unabhängig vom Hostnamen und ohne HTTPS-Umleitung. In Produktion schreibt die Anwendung eine JSON-Zeile je Ereignis nach stdout. Jede Antwort trägt eine `X-Request-ID`, die auch in den Protokollen steht.
+
+## Datensicherung
+
+Zu sichern sind die Datenbank und das Volume `media`.
+
+```bash
+docker compose -f compose.prod.yaml exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > portal.dump
+docker compose -f compose.prod.yaml exec -T web tar -C /app -cf - media > media.tar
+```
+
+Datenbank wiederherstellen, **überschreibt den aktuellen Stand**:
+
+```bash
+docker compose -f compose.prod.yaml exec -T db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < portal.dump
+```
+
+## Umstieg von Version 1 (PostgreSQL 17)
+
+PostgreSQL 19 kann die Dateien von Version 17 nicht lesen. Version 2 verwendet deshalb ein neues Volume, `postgres19_data`. Das alte Volume `postgres_data` bleibt unverändert liegen und dient als Rückweg.
+
+1. Mit der alten Version und laufender Datenbank sichern:
+
+   ```bash
+   docker compose exec -T db pg_dump -Fc -U postgres buergerportal > v1.dump
+   docker compose down
+   ```
+
+2. Auf Version 2 wechseln, nur die Datenbank starten und einspielen:
+
+   ```bash
+   docker compose up -d --wait db
+   docker compose exec -T db pg_restore --no-owner -U postgres -d buergerportal < v1.dump
+   docker compose up --build --wait
+   ```
+
+   Fehlende Migrationen laufen beim Start automatisch.
+
+3. Den Ordner `media/` übernehmen.
+
+Unter PowerShell beschädigt die Umleitung mit `>` und `<` Binärdateien in Versionen vor 7.4. Dort Git Bash verwenden.
+
+## Aktualisieren
+
+```bash
+docker compose run --rm --no-deps web uv lock --upgrade
+npm update
+docker compose up --build --wait
+```
+
+Danach alle Prüfungen ausführen. Dependabot schlägt Aktualisierungen wöchentlich vor.
+
+TypeScript bleibt vorerst bei Version 6: `typescript-eslint` unterstützt Version 7 noch nicht.

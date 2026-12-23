@@ -1,81 +1,134 @@
+from typing import Any
+
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
+from django.core.validators import MinLengthValidator
+from django.db.models import QuerySet
 
-from .models import Antrag, Kommentar, Entscheidung, WorkflowSchritt
+from accounts.models import CustomUser
+from core.bilder import bereinige_bild
+from core.formulare import GestaltungMixin
+
+from .models import Antrag, Entscheidung, Kommentar
 
 
-class AntragForm(forms.ModelForm):
+def _verwaltungskonten() -> QuerySet[CustomUser]:
+    rollen = [CustomUser.Rolle.AMTSTRAEGER, CustomUser.Rolle.ADMIN]
+    return CustomUser.objects.filter(rolle__in=rollen, verifiziert=True, is_active=True).order_by(
+        'last_name', 'first_name'
+    )
+
+
+class PersonenFeld(forms.ModelChoiceField):
+    def label_from_instance(self, obj: CustomUser) -> str:
+        return f'{obj.display_name} · {obj.abteilung}' if obj.abteilung else obj.display_name
+
+
+class DatumsFeld(forms.DateInput):
+    """Natives Datumsfeld; Browser erwarten den Wert im ISO-Format."""
+
+    input_type = 'date'
+
+    def __init__(self) -> None:
+        super().__init__(format='%Y-%m-%d')
+
+
+class BildInput(forms.ClearableFileInput):
+    template_name = 'components/bild_input.html'
+
+
+class AntragForm(GestaltungMixin, forms.ModelForm):
+    titel = forms.CharField(
+        max_length=300,
+        validators=[MinLengthValidator(10)],
+        help_text='Kurz und prägnant, mindestens 10 Zeichen',
+    )
+    beschreibung = forms.CharField(
+        label='Ausführliche Beschreibung',
+        max_length=20_000,
+        validators=[MinLengthValidator(30)],
+        help_text='Mindestens 30 Zeichen; je genauer, desto schneller die Bearbeitung',
+        widget=forms.Textarea({'rows': 7}),
+    )
+
     class Meta:
         model = Antrag
-        fields = ['titel', 'kategorie', 'beschreibung', 'standort', 'bild', 'prioritaet', 'oeffentlich']
+        fields = [
+            'titel',
+            'kategorie',
+            'beschreibung',
+            'standort',
+            'bild',
+            'prioritaet',
+            'oeffentlich',
+        ]
+        labels = {'standort': 'Standort oder Adresse'}
         widgets = {
-            'titel': forms.TextInput(attrs={'placeholder': 'Kurz und prägnant beschreiben'}),
-            'beschreibung': forms.Textarea(
-                attrs={'rows': 6, 'placeholder': 'Detaillierte Beschreibung, Hintergründe, betroffene Personen…'}),
-            'standort': forms.TextInput(attrs={'placeholder': 'z. B. Hauptstraße 12, 10115 Berlin'}),
+            'standort': forms.TextInput({'placeholder': 'z. B. Hauptstraße 12, 10115 Berlin'}),
+            'bild': BildInput(),
         }
 
-    def clean_titel(self):
-        t = self.cleaned_data.get('titel', '')
-        if len(t) < 10:
-            raise forms.ValidationError('Mindestens 10 Zeichen erforderlich.')
-        return t
-
-    def clean_beschreibung(self):
-        b = self.cleaned_data.get('beschreibung', '')
-        if len(b) < 30:
-            raise forms.ValidationError('Mindestens 30 Zeichen für eine aussagekräftige Beschreibung.')
-        return b
+    def clean_bild(self) -> Any:
+        bild = self.cleaned_data.get('bild')
+        return bereinige_bild(bild) if isinstance(bild, UploadedFile) else bild
 
 
-class KommentarForm(forms.ModelForm):
+class KommentarForm(GestaltungMixin, forms.ModelForm):
     class Meta:
         model = Kommentar
         fields = ['text']
-        widgets = {'text': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Ihr Kommentar…'})}
-        labels = {'text': ''}
+        labels = {'text': 'Kommentar hinzufügen'}
+        widgets = {'text': forms.Textarea({'rows': 3})}
 
 
-class EntscheidungForm(forms.ModelForm):
+class EntscheidungForm(GestaltungMixin, forms.ModelForm):
+    kompakt = True
+
     class Meta:
         model = Entscheidung
         fields = ['ergebnis', 'begruendung', 'massnahmen', 'frist', 'rechtsmittel']
+        labels = {'frist': 'Umsetzungsfrist', 'rechtsmittel': 'Rechtsmittelbelehrung'}
+        help_texts = {'rechtsmittel': ''}
         widgets = {
-            'begruendung': forms.Textarea(attrs={'rows': 5}),
-            'massnahmen': forms.Textarea(attrs={'rows': 4}),
-            'rechtsmittel': forms.Textarea(attrs={'rows': 3}),
-            'frist': forms.DateInput(attrs={'type': 'date'}),
+            'begruendung': forms.Textarea({'rows': 5}),
+            'massnahmen': forms.Textarea({'rows': 4}),
+            'rechtsmittel': forms.Textarea({'rows': 3}),
+            'frist': DatumsFeld(),
         }
 
 
-class WorkflowSchrittForm(forms.ModelForm):
-    class Meta:
-        model = WorkflowSchritt
-        fields = ['bearbeiter', 'notiz', 'deadline']
-        widgets = {
-            'notiz': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Notiz zu diesem Schritt…'}),
-            'deadline': forms.DateInput(attrs={'type': 'date'}),
-        }
-        labels = {
-            'bearbeiter': 'Zuweisen an',
-            'notiz': 'Abschlussnotiz',
-            'deadline': 'Deadline anpassen',
-        }
+class WorkflowSchrittForm(GestaltungMixin, forms.Form):
+    kompakt = True
 
-    def __init__(self, *args, **kwargs):
+    bearbeiter = PersonenFeld(
+        queryset=CustomUser.objects.none(), required=False, empty_label='Ich selbst'
+    )
+    deadline = forms.DateField(
+        label='Frist anpassen',
+        required=False,
+        widget=DatumsFeld(),
+        help_text='Leer lassen, um die bisherige Frist zu behalten',
+    )
+    notiz = forms.CharField(
+        label='Abschlussnotiz', required=False, widget=forms.Textarea({'rows': 2})
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        from accounts.models import CustomUser
-        self.fields['bearbeiter'].queryset = CustomUser.objects.filter(rolle__in=['amtstraeger', 'admin'])
-        self.fields['bearbeiter'].required = False
+        self.fields['bearbeiter'].queryset = _verwaltungskonten()  # type: ignore[attr-defined]
 
 
-class AntragStatusForm(forms.ModelForm):
+class AntragStatusForm(GestaltungMixin, forms.ModelForm):
+    kompakt = True
+
+    zugewiesen_an = PersonenFeld(queryset=CustomUser.objects.none(), required=False)
+
     class Meta:
         model = Antrag
         fields = ['status', 'prioritaet', 'zugewiesen_an', 'abstimmung_aktiv', 'abstimmung_ende']
-        widgets = {'abstimmung_ende': forms.DateInput(attrs={'type': 'date'})}
+        labels = {'abstimmung_aktiv': 'Abstimmung geöffnet', 'abstimmung_ende': 'Abstimmung bis'}
+        widgets = {'abstimmung_ende': DatumsFeld()}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        from accounts.models import CustomUser
-        self.fields['zugewiesen_an'].queryset = CustomUser.objects.filter(rolle__in=['amtstraeger', 'admin'])
-        self.fields['zugewiesen_an'].required = False
+        self.fields['zugewiesen_an'].queryset = _verwaltungskonten()  # type: ignore[attr-defined]

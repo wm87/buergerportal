@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Seite nicht gefunden – BürgerPortal{% endblock %}
+{% block content %}
+<div class="fehlerseite">
+    <p class="fehlerseite-code" aria-hidden="true">404</p>
+    <h1>Seite nicht gefunden</h1>
+    <p>Die Seite gibt es nicht, oder sie ist nicht öffentlich.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
+    <a class="btn btn-secondary" href="{% url 'portal:antraege_liste' %}">Alle Anliegen</a>
+</div>
+{% endblock %}

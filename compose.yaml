@@ -1,0 +1,72 @@
+# Lokale Entwicklung: docker compose up --build
+# Quelltext ist eingebunden, Änderungen an Python, Templates und Frontend wirken sofort.
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-buergerportal}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      # Seit PostgreSQL 18 liegt der Datenpfad versionsabhängig unterhalb dieses Verzeichnisses.
+      - postgres19_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  vite:
+    build:
+      context: .
+      target: frontend-dev
+    init: true
+    environment:
+      VITE_PORT: ${VITE_PORT:-5173}
+    ports:
+      - '127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+    volumes:
+      - ./frontend:/app/frontend:ro
+
+  web:
+    build:
+      context: .
+      target: development
+    init: true
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py demo_data
+      && exec python manage.py runserver 0.0.0.0:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-nur-fuer-die-lokale-entwicklung}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      VITE_PORT: ${VITE_PORT:-5173}
+      DB_NAME: ${DB_NAME:-buergerportal}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_HOST: db
+      DB_PORT: '5432'
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8000}:8000'
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      vite:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+volumes:
+  postgres19_data:
