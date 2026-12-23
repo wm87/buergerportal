@@ -2,12 +2,13 @@ type Kriterien = Record<string, string>;
 
 const normal = (text: string) => text.toLocaleLowerCase('de').trim();
 
-/** Prüft einen Eintrag gegen die Filter; `q` sucht im Text, alles andere vergleicht exakt. */
+/** Prüft einen Eintrag gegen die Filter; `q` sucht im Text, sonst muss ein Wort genau passen. */
 export function passt(eintrag: DOMStringMap, kriterien: Kriterien): boolean {
   return Object.entries(kriterien).every(([feld, wert]) => {
     if (!wert) return true;
     const inhalt = eintrag[feld] ?? '';
-    return feld === 'q' ? normal(inhalt).includes(normal(wert)) : inhalt === wert;
+    if (feld === 'q') return normal(inhalt).includes(normal(wert));
+    return inhalt.split(' ').includes(wert);
   });
 }
 
@@ -40,6 +41,8 @@ export function starteFilter() {
   leer.textContent = 'Keine Anliegen gefunden. Versuchen Sie andere Suchbegriffe oder Filter.';
   (liste.closest('.dashboard-table-scroll') ?? liste).after(leer, seiten);
 
+  liste.tabIndex = -1;
+
   const zeige = (seite: number) => {
     const kriterien = Object.fromEntries(
       [...new FormData(formular)].filter((e): e is [string, string] => typeof e[1] === 'string'),
@@ -58,6 +61,8 @@ export function starteFilter() {
         return knopf(String(nummer), `Seite ${nummer}`, nummer === seite, () => {
           zeige(nummer);
           liste.scrollIntoView({ block: 'start' });
+          // Der angeklickte Knopf ist ersetzt; der Fokus geht mit zum Anfang der Liste.
+          liste.focus({ preventScroll: true });
         });
       }),
     );

@@ -87,6 +87,67 @@ test.describe('Kartenseite', () => {
   });
 });
 
+for (const [lage, viewport] of [
+  ['hochkant', { width: 375, height: 750 }],
+  ['quer', { width: 740, height: 360 }],
+] as const) {
+  test.describe(`auf dem Handy ${lage}`, () => {
+    test.use({ viewport });
+
+    test('zeigt ein Anliegen aus der Liste auf der Karte', async ({ page }) => {
+      await page.goto('portal/karte/');
+      await expect(page.locator('.kartenseite.bereit')).toBeVisible();
+      const eintrag = page.locator('.karte-liste button').nth(8);
+      const nummer = (await eintrag.getAttribute('data-id')) ?? '';
+      await eintrag.click();
+      await expect(page.locator('.karte-blase h2')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.karte-zu')).toBeInViewport({ ratio: 1 });
+      await page.locator('.karte-zu').click();
+      const wieder = page.locator(`.karte-liste button[data-id="${nummer}"]`);
+      await expect(wieder).toBeFocused();
+      await expect(wieder).toBeInViewport();
+    });
+  });
+}
+
+test('Eingaben während des Ladens bleiben erhalten', async ({ page }) => {
+  const freigabe = Promise.withResolvers<undefined>();
+  await page.route('**/anliegen.json', async (route) => {
+    await freigabe.promise;
+    await route.continue();
+  });
+  await page.goto('portal/karte/');
+  await page.getByRole('searchbox').fill('gibtesnicht');
+  freigabe.resolve(undefined);
+  await expect(page.locator('.karte-rest')).toHaveText('Kein Anliegen passt zu diesen Filtern.');
+  await expect(page.getByRole('searchbox')).toHaveValue('gibtesnicht');
+});
+
+test('Anliegen am selben Ort lassen sich einzeln öffnen', async ({ page }) => {
+  // Alle Anliegen auf einen Punkt legen; das trennt auch die größte Zoomstufe nicht.
+  await page.route('**/anliegen.json', async (route) => {
+    const daten = (await (await route.fetch()).json()) as { anliegen: { punkt: number[] }[] };
+    const anliegen = daten.anliegen
+      .slice(0, 3)
+      .map((fall) => ({ ...fall, punkt: [12.3747, 51.3404] }));
+    await route.fulfill({ json: { anliegen } });
+  });
+  await page.goto('portal/karte/');
+  await expect(page.locator('.kartenseite.bereit')).toBeVisible();
+  await page.locator('.karte-liste button').first().click();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  const flaeche = page.locator('.karte-flaeche');
+  const { width = 0, height = 0 } = (await flaeche.boundingBox()) ?? {};
+  await flaeche.click({ position: { x: width / 2, y: height / 2 + 100 } });
+  const blase = page.locator('.karte-blase');
+  await expect(blase.getByRole('heading')).toHaveText('3 Anliegen an diesem Ort');
+  const zweites = blase.getByRole('button').nth(2);
+  const titel = await zweites.locator('strong').innerText();
+  await zweites.click();
+  await expect(blase.getByRole('heading')).toHaveText(titel);
+});
+
 test('zeigt den eigenen Standort nur auf Wunsch', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ longitude: 13.4, latitude: 52.52 });

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { starteBenachrichtigungen } from './benachrichtigungen';
 import { starteBalken, starteEinblenden } from './darstellung';
-import { starteAutosubmit, starteDateiauswahl } from './formulare';
+import { starteDateiauswahl } from './formulare';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -11,17 +11,6 @@ afterEach(() => {
 });
 
 describe('Formulare', () => {
-  it('sendet Filter bei Auswahl ab', () => {
-    document.body.innerHTML = '<form><select data-autosubmit><option>a</option></select></form>';
-    const absenden = vi.fn((ereignis: Event) => {
-      ereignis.preventDefault();
-    });
-    document.querySelector('form')?.addEventListener('submit', absenden);
-    starteAutosubmit();
-    fireEvent.change(screen.getByRole('combobox'));
-    expect(absenden).toHaveBeenCalledOnce();
-  });
-
   it('zeigt den Dateinamen und stellt den Hinweis nach dem Leeren wieder her', () => {
     document.body.innerHTML = `
       <div data-dateiauswahl><span class="file-zone-text">Foto wählen</span><input type="file"></div>
@@ -89,30 +78,23 @@ describe('Darstellung', () => {
 });
 
 describe('Benachrichtigungen', () => {
-  const seite = `
-    <span id="notif-badge" data-url="/count" hidden></span><i class="notif-dot"></i>
-    <form id="alle-gelesen" action="/gelesen" method="post"><button>Alle gelesen</button></form>`;
+  const seite = '<span id="notif-badge" data-url="/count" hidden></span>';
   const antworte = (count: number) =>
     vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ count })));
 
-  it('zeigt die Anzahl und leert sie nach „Alle gelesen“', async () => {
-    const fetchMock = antworte(120);
-    vi.stubGlobal('fetch', fetchMock);
+  it.each([
+    [1, '1', '1 ungelesene Nachricht'],
+    [120, '99+', '120 ungelesene Nachrichten'],
+  ])('zeigt %i als %s', async (anzahl, text, beschriftung) => {
+    vi.stubGlobal('fetch', antworte(anzahl));
     document.body.innerHTML = seite;
     starteBenachrichtigungen();
     const badge = document.getElementById('notif-badge');
     await waitFor(() => {
-      expect(badge).toHaveTextContent('99+');
+      expect(badge).toHaveTextContent(text);
     });
     expect(badge).toBeVisible();
-
-    fireEvent.submit(screen.getByRole<HTMLButtonElement>('button').form ?? document);
-    await waitFor(() => {
-      expect(badge).not.toBeVisible();
-    });
-    expect(document.querySelector('.notif-dot')).toHaveClass('read');
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(fetchMock.mock.lastCall?.[0]).toMatch(/\/gelesen$/);
+    expect(badge).toHaveAccessibleName(beschriftung);
   });
 
   it('übersteht Netzwerkfehler und fragt regelmäßig erneut', async () => {

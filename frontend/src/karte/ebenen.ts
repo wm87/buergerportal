@@ -20,6 +20,9 @@ export const anliegenVon = (punkt: FeatureLike) => punkt.get('anliegen') as Anli
 export const mitglieder = (gruppiert: FeatureLike) =>
   (gruppiert.get('features') ?? []) as AnliegenPunkt[];
 
+/** Näher beieinander liegende Marker werden zusammengefasst, in Pixeln. */
+export const GRUPPENABSTAND = 44;
+
 /** Marker der Anliegen. Nahe beieinander liegende werden zusammengefasst, die Auswahl nie. */
 export function anliegenEbene() {
   const alle = new Map<number, AnliegenPunkt>();
@@ -30,7 +33,7 @@ export function anliegenEbene() {
   let gezeigt: number | null = null;
 
   const gruppen = new VectorLayer({
-    source: new Cluster({ distance: 44, minDistance: 22, source: quelle }),
+    source: new Cluster({ distance: GRUPPENABSTAND, minDistance: 22, source: quelle }),
     style: (objekt) => {
       const punkte = mitglieder(objekt);
       const erster = punkte[0];

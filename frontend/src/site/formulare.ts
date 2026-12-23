@@ -1,10 +1,3 @@
-/** Filterlisten senden ihr Formular direkt bei einer Auswahl ab. */
-export function starteAutosubmit() {
-  for (const liste of document.querySelectorAll<HTMLSelectElement>('select[data-autosubmit]')) {
-    liste.addEventListener('change', () => liste.form?.requestSubmit());
-  }
-}
-
 /** Zeigt den gewählten Dateinamen an und nimmt Dateien per Drag-and-drop entgegen. */
 export function starteDateiauswahl() {
   for (const zone of document.querySelectorAll<HTMLElement>('[data-dateiauswahl]')) {

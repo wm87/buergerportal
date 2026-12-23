@@ -30,7 +30,7 @@ export { expect };
 export const SEITEN = [
   '',
   'portal/antraege/',
-  'portal/antraege/?status=beteiligung → Fallakte',
+  'portal/antraege/?status=abstimmung → Fallakte',
   'portal/antraege/?status=abgelehnt → Fallakte',
   'portal/karte/',
   'portal/statistiken/',
@@ -39,10 +39,11 @@ export const SEITEN = [
   'accounts/registrieren/amtstraeger/',
   'datenschutz/',
   'buerger/portal/',
+  'buerger/portal/nachrichten/',
   'buerger/portal/antraege/neu/',
   'buerger/accounts/profil/',
   'verwaltung/portal/behoerden/',
-  'verwaltung/portal/antraege/?status=beteiligung → Fallakte',
+  'verwaltung/portal/antraege/?status=abstimmung → Fallakte',
 ];
 
 export async function oeffne(page: Page, seite: string) {

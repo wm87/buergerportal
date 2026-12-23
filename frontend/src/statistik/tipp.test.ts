@@ -68,6 +68,14 @@ describe('Anzeige der Werte', () => {
     expect(anzeige).not.toBeVisible();
   });
 
+  it('bleibt nach dem Antippen stehen, bis woanders getippt wird', () => {
+    fireEvent.pointerDown(marken[0] ?? diagramm, { pointerType: 'touch' });
+    fireEvent.pointerLeave(diagramm, { pointerType: 'touch' });
+    expect(anzeige).toBeVisible();
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+    expect(anzeige).not.toBeVisible();
+  });
+
   it('lässt sich mit den Pfeiltasten durchgehen und sagt die Werte an', () => {
     fireEvent.keyDown(diagramm, { key: 'ArrowRight' });
     fireEvent.keyDown(diagramm, { key: 'ArrowRight' });

@@ -56,6 +56,15 @@ test('Diagramme zeigen ihre Werte mit Maus und Pfeiltasten', async ({ page }) =>
   await expect(page.locator('.tipp')).toContainText('Stadtbezirk');
 });
 
+test('Säulen eines Jahres stehen nebeneinander', async ({ page }) => {
+  await page.goto('portal/statistiken/');
+  const jahr = page.locator('.marke', { has: page.locator('.saeule-rechts') }).last();
+  const links = await jahr.locator('.saeule-links').boundingBox();
+  const rechts = await jahr.locator('.saeule-rechts').boundingBox();
+  if (!links || !rechts) throw new Error('Säulen fehlen');
+  expect(links.x + links.width).toBeLessThan(rechts.x);
+});
+
 test('Themen und Bezirke führen zu den passenden Anliegen', async ({ page }) => {
   await page.goto('portal/statistiken/');
   const thema = page.locator('.thema', { hasText: 'Umwelt / Natur' });

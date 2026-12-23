@@ -129,7 +129,7 @@
     list-style: none
 }
 
-.karte-liste button {
+.karte-liste button, .karte-gruppe button {
     display: flex;
     gap: 12px;
     width: 100%;
@@ -141,11 +141,11 @@
     text-align: left
 }
 
-.karte-liste button:hover {
+.karte-liste button:hover, .karte-gruppe button:hover {
     background: var(--surface-2)
 }
 
-.karte-liste button:focus-visible {
+.karte-liste button:focus-visible, .karte-gruppe button:focus-visible {
     outline-offset: -3px
 }
 
@@ -153,18 +153,18 @@
     background: var(--brand-bg)
 }
 
-.karte-liste .stand-punkt {
+.karte-liste .stand-punkt, .karte-gruppe .stand-punkt {
     margin-top: 6px
 }
 
-.karte-liste strong {
+.karte-liste strong, .karte-gruppe strong {
     display: block;
     font-size: 14.5px;
     font-weight: 600;
     line-height: 1.4
 }
 
-.karte-liste small {
+.karte-liste small, .karte-gruppe small {
     display: block;
     margin-top: 2px;
     color: var(--ink-3);
@@ -595,6 +595,19 @@
     width: auto
 }
 
+.karte-rahmen > .karte-blase {
+    max-height: calc(100% - 42px);
+    overflow-y: auto
+}
+
+.karte-gruppe {
+    max-height: 260px;
+    margin: 10px -20px -16px;
+    overflow-y: auto;
+    list-style: none;
+    border-top: 1px solid var(--border)
+}
+
 .karte-rahmen > .karte-blase::after {
     display: none
 }
@@ -612,7 +625,8 @@
 
     .karte-rahmen {
         order: -1;
-        height: min(66dvh, 560px)
+        height: clamp(360px, 66dvh, 560px);
+        scroll-margin-top: var(--nav-h)
     }
 
     .karte-panel {
@@ -691,6 +705,12 @@
     margin-top: 8px;
     color: var(--ink-3);
     font-size: 14px
+}
+
+@media (scripting: none) {
+    .ortswahl {
+        display: none
+    }
 }
 
 .ortswahl:not(.bereit) {

@@ -1,6 +1,6 @@
 import { defaults as bedienelemente } from 'ol/control/defaults';
 import type { Coordinate } from 'ol/coordinate';
-import { createEmpty, extend, getCenter } from 'ol/extent';
+import { createEmpty, extend, getCenter, getHeight, getWidth } from 'ol/extent';
 import type { Extent } from 'ol/extent';
 import Feature from 'ol/Feature';
 import Point from 'ol/geom/Point';
@@ -21,6 +21,7 @@ import {
   anliegenVon,
   bezirksEbene,
   bezirksname,
+  GRUPPENABSTAND,
   ladeBezirke,
   mitglieder,
   umlandEbene,
@@ -30,8 +31,9 @@ import { ladeSymbole, STANDFARBEN } from './marker';
 import { zeitleiste } from './zeitleiste';
 
 const HOECHSTENS_IN_LISTE = 60;
-/** Schmalere Karten zeigen die Auswahl am unteren Rand statt am Marker. */
+/** Kleinere Karten zeigen die Auswahl am unteren Rand statt am Marker. */
 const SCHMAL = 640;
+const NIEDRIG = 440;
 const RAND_STADT = [20, 20, 96, 20];
 
 type Modus = 'anliegen' | 'bezirke';
@@ -41,6 +43,14 @@ const knopfUnter = (ereignis: Event, auswahl = 'button') =>
 
 export async function starteKartenseite(wurzel: HTMLElement) {
   const { kacheln = '', symbole = '' } = wurzel.dataset;
+  const formular = suche('.karte-filter', wurzel) as HTMLFormElement;
+  const feld = (name: string) =>
+    formular.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+  const { fall, ...ausgang } = ausAdresse(location.search);
+  feld('q').value = ausgang.suche;
+  feld('kat').value = ausgang.kategorie;
+  feld('bezirk').value = ausgang.bezirk;
+
   const [{ anliegen: alle }, bezirke] = await Promise.all([
     fetch(wurzel.dataset.anliegen ?? '').then(
       (antwort) => antwort.json() as Promise<{ anliegen: Anliegen[] }>,
@@ -51,7 +61,7 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   ]);
   const nachId = new Map(alle.map((anliegen) => [anliegen.id, anliegen]));
 
-  const formular = suche('.karte-filter', wurzel) as HTMLFormElement;
+  const rahmen = suche('.karte-rahmen', wurzel);
   const stand = suche('.karte-stand', wurzel);
   const ergebnis = suche('.karte-ergebnis', wurzel);
   const liste = suche('.karte-liste', wurzel);
@@ -91,8 +101,13 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   view.fit(STADT, { padding: RAND_STADT });
 
   // ── Zustand ────────────────────────────────────────────────────────────────
-  const { fall, ...ausgang } = ausAdresse(location.search);
-  let filter: Filter = ausgang;
+  // Wer schon während des Ladens tippt oder wählt, soll das nicht noch einmal tun müssen.
+  let filter: Filter = {
+    ...ausgang,
+    suche: feld('q').value,
+    kategorie: feld('kat').value,
+    bezirk: feld('bezirk').value,
+  };
   let treffer: Anliegen[] = [];
   let auswahl: number | null = null;
   let modus: Modus = 'anliegen';
@@ -181,10 +196,12 @@ export async function starteKartenseite(wurzel: HTMLElement) {
     );
   }
 
-  liste.addEventListener('click', (ereignis) => {
-    const knopf = knopfUnter(ereignis, 'button[data-id]');
-    if (knopf) waehle(Number(knopf.dataset.id), { zoome: true, fokus: true });
-  });
+  for (const bereich of [liste, blase]) {
+    bereich.addEventListener('click', (ereignis) => {
+      const knopf = knopfUnter(ereignis, 'button[data-id]');
+      if (knopf) waehle(Number(knopf.dataset.id), { zoome: true, fokus: true });
+    });
+  }
   const deute = (ereignis: Event) => {
     const knopf = knopfUnter(ereignis, 'button[data-id]');
     punkte.deute(knopf ? Number(knopf.dataset.id) : null);
@@ -199,23 +216,56 @@ export async function starteKartenseite(wurzel: HTMLElement) {
 
   // ── Auswahl ────────────────────────────────────────────────────────────────
   function schliesse() {
-    auswahl = null;
     blase.hidden = true;
     verankert.setPosition(undefined);
-    punkte.waehle(null);
+    markiere(null);
+  }
+
+  function markiere(id: number | null) {
+    auswahl = id;
+    punkte.deute(null);
+    punkte.waehle(id);
+    for (const knopf of liste.querySelectorAll<HTMLButtonElement>('button[data-id]')) {
+      knopf.setAttribute('aria-pressed', String(knopf.dataset.id === String(id)));
+    }
     merkeAdresse();
   }
 
-  function fuelleBlase(anliegen: Anliegen) {
-    const schliessen = el(
+  function schliessknopf() {
+    const knopf = el(
       'button',
       { class: 'karte-zu', type: 'button', 'aria-label': 'Schließen' },
       symbol(symbole, 'schliessen'),
     );
-    schliessen.addEventListener('click', () => {
+    knopf.addEventListener('click', () => {
+      const zuletzt = auswahl;
       schliesse();
-      liste.querySelector<HTMLButtonElement>(`button[data-id="${anliegen.id}"]`)?.focus();
+      const ziel = liste.querySelector<HTMLButtonElement>(`button[data-id="${zuletzt ?? ''}"]`);
+      (ziel ?? flaeche).focus();
     });
+    return knopf;
+  }
+
+  /** Zeigt die Blase am Ort oder, wenn die Karte dafür zu klein ist, an ihrem unteren Rand. */
+  function zeigeBlase(ort: Coordinate, { zoome = false, fokus = false } = {}) {
+    const klein = flaeche.clientWidth < SCHMAL || flaeche.clientHeight < NIEDRIG;
+    blase.hidden = false;
+    if (klein) {
+      verankert.setPosition(undefined);
+      rahmen.append(blase);
+    } else {
+      verankert.setElement(blase);
+      verankert.setPosition(ort);
+    }
+    fuehreHin(ort, klein ? -70 : 100, zoome);
+    if (!fokus) return;
+    // Auf schmalen Bildschirmen steht die Liste unter der Karte.
+    rahmen.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' });
+    blase.focus({ preventScroll: true });
+  }
+
+  function fuelleBlase(anliegen: Anliegen) {
+    const ort = [anliegen.ort, anliegen.bezirk && `Stadtbezirk ${anliegen.bezirk}`];
     const stimmen =
       anliegen.stimmen === 0
         ? null
@@ -223,7 +273,11 @@ export async function starteKartenseite(wurzel: HTMLElement) {
             'div',
             { class: 'karte-blase-stimmen' },
             el('b', {}, `${anliegen.dafuer}\u00a0% dafür`),
-            el('span', {}, `${zahl(anliegen.stimmen)} Stimmen`),
+            el(
+              'span',
+              {},
+              `${zahl(anliegen.stimmen)} ${anliegen.stimmen === 1 ? 'Stimme' : 'Stimmen'}`,
+            ),
             el('progress', {
               max: '100',
               value: String(anliegen.dafuer),
@@ -231,15 +285,10 @@ export async function starteKartenseite(wurzel: HTMLElement) {
             }),
           );
     blase.replaceChildren(
-      schliessen,
+      schliessknopf(),
       el('span', { class: `status-badge ${anliegen.statusKlasse}` }, anliegen.status),
       el('h2', {}, el('a', { href: anliegen.url }, anliegen.titel)),
-      el(
-        'p',
-        { class: 'karte-blase-ort' },
-        symbol(symbole, 'ort'),
-        `${anliegen.ort}, Stadtbezirk ${anliegen.bezirk}`,
-      ),
+      el('p', { class: 'karte-blase-ort' }, symbol(symbole, 'ort'), ort.filter(Boolean).join(', ')),
       ...(stimmen ? [stimmen] : []),
       el(
         'a',
@@ -248,7 +297,18 @@ export async function starteKartenseite(wurzel: HTMLElement) {
         symbol(symbole, 'pfeil'),
       ),
     );
-    blase.hidden = false;
+  }
+
+  /** Mehrere Anliegen am selben Ort trennt auch die größte Zoomstufe nicht. */
+  function waehleOrt(anliegen: Anliegen[], ort: Coordinate) {
+    markiere(null);
+    const eintraege = el('ol', { class: 'karte-gruppe' }, ...anliegen.map(eintrag));
+    blase.replaceChildren(
+      schliessknopf(),
+      el('h2', {}, `${zahl(anliegen.length)} Anliegen an diesem Ort`),
+      eintraege,
+    );
+    zeigeBlase(ort, { fokus: true });
   }
 
   function waehle(id: number, { zoome = false, fokus = false } = {}) {
@@ -256,24 +316,9 @@ export async function starteKartenseite(wurzel: HTMLElement) {
     const ort = punkte.ort(id);
     if (!anliegen || !ort) return;
     if (modus !== 'anliegen') setzeModus('anliegen');
-    auswahl = id;
-    punkte.deute(null);
-    punkte.waehle(id);
+    markiere(id);
     fuelleBlase(anliegen);
-    const schmal = flaeche.clientWidth < SCHMAL;
-    if (schmal) {
-      verankert.setPosition(undefined);
-      suche('.karte-rahmen', wurzel).append(blase);
-    } else {
-      verankert.setElement(blase);
-      verankert.setPosition(ort);
-    }
-    fuehreHin(ort, schmal ? -70 : 100, zoome);
-    for (const knopf of liste.querySelectorAll<HTMLButtonElement>('button[data-id]')) {
-      knopf.setAttribute('aria-pressed', String(knopf.dataset.id === String(id)));
-    }
-    merkeAdresse();
-    if (fokus) blase.focus({ preventScroll: true });
+    zeigeBlase(ort, { zoome, fokus });
   }
 
   /** Bringt einen Ort in die Mitte. `versatz` schiebt ihn in Pixeln nach unten. */
@@ -286,7 +331,7 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   }
 
   const zoomeAuf = (ausschnitt: Extent, padding: number[]) => {
-    view.fit(ausschnitt, { duration: dauer(500), padding, maxZoom: 16.5 });
+    view.fit(ausschnitt, { duration: dauer(500), padding });
   };
 
   // ── Zeigen und Klicken auf der Karte ───────────────────────────────────────
@@ -318,7 +363,12 @@ export async function starteKartenseite(wurzel: HTMLElement) {
       const geometrie = punkt.getGeometry();
       if (geometrie) extend(ausschnitt, geometrie.getExtent());
     }
-    zoomeAuf(ausschnitt, [80, 70, 130, 70]);
+    const kleinsterAbstand = GRUPPENABSTAND * view.getResolutionForZoom(view.getMaxZoom());
+    if (Math.max(getWidth(ausschnitt), getHeight(ausschnitt)) < kleinsterAbstand) {
+      waehleOrt(gruppe.map(anliegenVon), getCenter(ausschnitt));
+    } else {
+      zoomeAuf(ausschnitt, [80, 70, 130, 70]);
+    }
   });
   karte.on('pointermove', ({ pixel, dragging }) => {
     if (dragging) return;
@@ -329,11 +379,6 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   karte.on('moveend', zeigeListe);
 
   // ── Filter ─────────────────────────────────────────────────────────────────
-  const feld = (name: string) =>
-    formular.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
-  feld('q').value = filter.suche;
-  feld('kat').value = filter.kategorie;
-  feld('bezirk').value = filter.bezirk;
   formular.addEventListener('submit', (ereignis) => {
     ereignis.preventDefault();
   });

@@ -57,17 +57,19 @@ describe('Meldungen', () => {
 
 describe('Link kopieren', () => {
   it.each([
-    [() => Promise.resolve(), '✓ Kopiert'],
-    [() => Promise.reject(new Error('verweigert')), 'Kopieren nicht möglich'],
-  ])('meldet das Ergebnis und stellt die Beschriftung wieder her', async (writeText, text) => {
-    vi.stubGlobal('navigator', { clipboard: { writeText } });
-    document.body.innerHTML = '<button data-link-kopieren>Link kopieren</button>';
+    [{ writeText: () => Promise.resolve() }, 'Kopiert'],
+    [{ writeText: () => Promise.reject(new Error('verweigert')) }, 'Kopieren nicht möglich'],
+    [undefined, 'Kopieren nicht möglich'],
+  ])('meldet das Ergebnis und stellt die Beschriftung wieder her', async (clipboard, text) => {
+    vi.stubGlobal('navigator', { clipboard });
+    document.body.innerHTML = '<button data-link-kopieren><svg></svg>Link kopieren</button>';
     starteLinkKopieren();
     fireEvent.click(screen.getByRole('button'));
     await vi.advanceTimersByTimeAsync(0);
     expect(screen.getByRole('button')).toHaveTextContent(text);
     await vi.advanceTimersByTimeAsync(2000);
     expect(screen.getByRole('button')).toHaveTextContent('Link kopieren');
+    expect(document.querySelector('button svg')).not.toBeNull();
     vi.unstubAllGlobals();
   });
 });

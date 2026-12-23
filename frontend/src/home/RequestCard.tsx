@@ -37,9 +37,17 @@ export function RequestCard({ request }: { request: PublicRequest }) {
         )}
         <div className="card-meta-row">
           <div className="card-meta-stats">
-            <Kennzahl icon="kommentar" wert={request.commentCount} label="Kommentare" />
+            <Kennzahl
+              icon="kommentar"
+              wert={request.commentCount}
+              label={request.commentCount === 1 ? 'Kommentar' : 'Kommentare'}
+            />
             {request.votingActive && (
-              <Kennzahl icon="stimme" wert={request.voteCount} label="Stimmen" />
+              <Kennzahl
+                icon="stimme"
+                wert={request.voteCount}
+                label={request.voteCount === 1 ? 'Stimme' : 'Stimmen'}
+              />
             )}
           </div>
           <span className="card-meta-date">{request.createdAt}</span>

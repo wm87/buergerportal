@@ -41,6 +41,16 @@ export function starteStartkarte(
     view,
   });
 
+  // Beim Fokussieren eines Markers außerhalb des Bildes rollt der Browser den Kartenrahmen;
+  // Marker und Karte lägen danach nicht mehr übereinander.
+  ziel.addEventListener(
+    'scroll',
+    ({ target }) => {
+      if (target instanceof Element) target.scrollTo(0, 0);
+    },
+    { capture: true },
+  );
+
   const knoepfe = new Map(
     punkte.map(({ id, title, icon, point, voting }) => {
       const element = el(
@@ -57,6 +67,10 @@ export function starteStartkarte(
         beiWahl(id);
       });
       const position = fromLonLat(point);
+      element.addEventListener('focus', () => {
+        if (!element.matches(':focus-visible')) return;
+        view.setCenter(mitteFuer(position, view.getZoom() ?? ZOOM));
+      });
       karte.addOverlay(
         // insertFirst kehrt sonst die Reihenfolge um, in der die Tab-Taste die Marker erreicht.
         new Overlay({

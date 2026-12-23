@@ -159,6 +159,14 @@
     transform-box: fill-box
 }
 
+.saeule-links {
+    transform: translateX(calc(-100% - 1px))
+}
+
+.saeule-rechts {
+    transform: translateX(1px)
+}
+
 .treffer {
     fill: transparent
 }

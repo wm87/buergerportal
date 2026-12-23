@@ -99,7 +99,10 @@ export function starteTipps() {
     };
     diagramm.addEventListener('pointermove', unterZeiger);
     diagramm.addEventListener('pointerdown', unterZeiger);
-    diagramm.addEventListener('pointerleave', verberge);
+    diagramm.addEventListener('pointerleave', ({ pointerType }) => {
+      // Ein Finger verlässt das Diagramm schon beim Loslassen; die Werte sollen stehen bleiben.
+      if (pointerType !== 'touch') verberge();
+    });
     diagramm.addEventListener('blur', verberge);
     diagramm.addEventListener('keydown', (ereignis) => {
       if (ereignis.target !== diagramm) return;
@@ -122,6 +125,9 @@ export function starteTipps() {
       ansage.textContent = `${titel}: ${zeilen.map(({ wert, name }) => `${wert} ${name}`).join(', ')}`;
     });
   }
+  document.addEventListener('pointerdown', ({ target }) => {
+    if (!(target as Element).closest('[data-diagramm]')) verberge();
+  });
   // Beim Fokussieren kann die Seite noch rollen; die Anzeige wandert dann mit ihrer Marke mit.
   window.addEventListener(
     'scroll',

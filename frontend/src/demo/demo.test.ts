@@ -9,7 +9,11 @@ beforeEach(() => {
 });
 
 describe('passt', () => {
-  const eintrag = { kat: 'umwelt', q: 'BP-2026-1 Bäume am Mühlenweg' };
+  const eintrag = {
+    kat: 'umwelt',
+    status: 'beteiligung abstimmung',
+    q: 'BP-2026-1 Bäume am Mühlenweg',
+  };
   it.each([
     [{}, true],
     [{ kat: '' }, true],
@@ -17,6 +21,8 @@ describe('passt', () => {
     [{ kat: 'umwelt', q: 'Laterne' }, false],
     [{ kat: 'mangel' }, false],
     [{ prio: 'hoch' }, false],
+    [{ status: 'abstimmung' }, true],
+    [{ status: 'abst' }, false],
   ])('%o ergibt %s', (kriterien, erwartet) => {
     expect(passt(eintrag, kriterien)).toBe(erwartet);
   });
@@ -49,6 +55,7 @@ describe('Filter', () => {
     expect(sichtbar()).toBe('12');
     fireEvent.click(screen.getByRole('button', { name: 'Seite 3' }));
     expect(sichtbar()).toBe('5');
+    expect(document.querySelector('[data-demo-liste]')).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Seite 3' })).toHaveAttribute('aria-current', 'page');
   });
 

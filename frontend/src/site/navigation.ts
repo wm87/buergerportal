@@ -49,18 +49,22 @@ export function starteMeldungen() {
 
 export function starteLinkKopieren() {
   for (const knopf of document.querySelectorAll<HTMLElement>('[data-link-kopieren]')) {
-    const beschriftung = knopf.textContent;
+    // Davor steht das Symbol, das erhalten bleiben soll.
+    const text = knopf.lastChild;
+    const beschriftung = text?.textContent ?? '';
+    // Ohne HTTPS stellt der Browser die Zwischenablage nicht bereit.
+    const kopiere = async () => navigator.clipboard.writeText(location.href);
     knopf.addEventListener('click', () => {
-      void navigator.clipboard
-        .writeText(location.href)
+      void kopiere()
         .then(
-          () => '✓ Kopiert',
+          () => 'Kopiert',
           () => 'Kopieren nicht möglich',
         )
         .then((ergebnis) => {
-          knopf.textContent = ergebnis;
+          if (!text) return;
+          text.textContent = ergebnis;
           setTimeout(() => {
-            knopf.textContent = beschriftung;
+            text.textContent = beschriftung;
           }, 2000);
         });
     });

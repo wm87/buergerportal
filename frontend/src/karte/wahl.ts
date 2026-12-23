@@ -128,5 +128,7 @@ const wurzel = document.querySelector<HTMLElement>('[data-ortswahl]');
 if (wurzel) {
   starteOrtswahl(wurzel).catch((fehler: unknown) => {
     console.error(fehler);
+    suche('.ortswahl-text', wurzel).textContent =
+      'Die Karte konnte nicht geladen werden. Die Ortsangabe als Text genügt.';
   });
 }

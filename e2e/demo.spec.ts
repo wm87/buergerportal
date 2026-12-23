@@ -36,6 +36,8 @@ test('Liste: blättern, filtern, zurücksetzen', async ({ page }) => {
   ] as const) {
     await page.getByRole('combobox', { name: feld }).selectOption(wert);
   }
+  // Erst der Knopf lädt neu; sonst löste schon die erste Pfeiltaste in der Auswahl den Wechsel aus.
+  await page.getByRole('button', { name: 'Suchen' }).click();
   expect(page.url()).toContain('kat=umwelt&bezirk=Mitte');
   const treffer = Number(await page.locator(anzahl).innerText());
   expect(treffer).toBeGreaterThan(0);
@@ -47,8 +49,17 @@ test('Liste: blättern, filtern, zurücksetzen', async ({ page }) => {
   await expect(page.locator(anzahl)).toHaveText(String(gesamt));
 });
 
+test.describe('ohne JavaScript', () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
+
+  test('sind die Anliegen der Liste sichtbar', async ({ page }) => {
+    await page.goto('portal/antraege/');
+    await expect(page.locator('.antrag-card').first()).toHaveCSS('opacity', '1');
+  });
+});
+
 test('Fallakte: Lagekarte, Nachbarschaft und Weg zur großen Karte', async ({ page }) => {
-  await page.goto('portal/antraege/?status=beteiligung');
+  await page.goto('portal/antraege/?status=abstimmung');
   await page.locator('.antrag-card:visible').first().click();
   await expect(page.getByRole('heading', { name: 'Stimmen Sie mit ab' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Bearbeitungsablauf' })).toBeVisible();
@@ -66,7 +77,7 @@ test('Verwaltung: zugewiesene Vorgänge und Hinweis beim Speichern', async ({ pa
   await expect(page.getByLabel('Zuständigkeit')).toHaveValue('me');
   await expect(page.locator(anzahl)).not.toHaveText('0');
   await page.locator('tbody tr:visible .col-title a').first().click();
-  await page.getByText('Status und Zuweisung').click();
+  await page.getByText('Zuweisung und Frist').click();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.locator('#demo-dialog')).toBeVisible();
 });
