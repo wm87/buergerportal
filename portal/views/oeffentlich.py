@@ -1,5 +1,7 @@
 """Ohne Anmeldung erreichbare Seiten."""
 
+import csv
+
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import HttpRequest, HttpResponse
@@ -7,7 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from portal import abfragen
+from portal import abfragen, statistik
 from portal.models import Antrag
 
 from .vorgang import detailseite
@@ -55,4 +57,17 @@ def antrag_detail(request: HttpRequest, pk: int) -> HttpResponse:
 
 @require_safe
 def statistiken(request: HttpRequest) -> HttpResponse:
-    return render(request, 'portal/statistiken.html', abfragen.statistik(timezone.localdate()))
+    return render(request, 'portal/statistiken.html', statistik.bericht(timezone.localdate()))
+
+
+@require_safe
+def statistik_csv(_request: HttpRequest) -> HttpResponse:
+    """Alle öffentlichen Anliegen als Tabelle, lesbar für Excel (Strichpunkt, BOM)."""
+    name = f'buergerportal-anliegen-{timezone.localdate():%Y-%m-%d}.csv'
+    antwort = HttpResponse(
+        '\ufeff',
+        content_type='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename="{name}"'},
+    )
+    csv.writer(antwort, delimiter=';').writerows(statistik.rohdaten())
+    return antwort

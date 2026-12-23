@@ -39,6 +39,8 @@ def test_export_ist_vollstaendig_und_in_sich_geschlossen(
         p.relative_to(tmp_path).as_posix(): p.read_text('utf-8') for p in tmp_path.rglob('*.html')
     }
     assert len(dateien) == anzahl + 1  # zusätzlich 404.html
+    csv = (tmp_path / 'portal/statistiken/anliegen.csv').read_text('utf-8')
+    assert antrag.aktenzeichen in csv
     assert get_script_prefix() == '/'
 
     detail = f'portal/antraege/{antrag.pk}/index.html'

@@ -1,0 +1,810 @@
+/* Öffentlicher Bericht. Datenfarben auf Farbenblindheit und Kontrast geprüft. */
+:root {
+    --daten-genehmigt: #165D91;
+    --daten-teilweise: #5AA2DC;
+    --daten-vertagt: #CDD6DF;
+    --daten-abgelehnt: #B4530F;
+    --daten-plan-dunkel: #5AA2DC;
+    --daten-spaeter-dunkel: #D9793F
+}
+
+.bericht-breite {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px
+}
+
+/* ── Kopf mit der wichtigsten Zahl ── */
+.bericht-kopf {
+    padding: 48px 0 56px;
+    background: var(--tiefblau);
+    color: #C9DAEA
+}
+
+.bericht-kopf h1, .bericht-kopf h2, .bericht-kopf b {
+    color: #fff
+}
+
+.bericht-titel h1 {
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.12
+}
+
+.bericht-titel p {
+    max-width: 40em;
+    margin-top: 14px;
+    font-size: 17px;
+    text-wrap: pretty
+}
+
+.dauer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    gap: 64px;
+    margin-top: 36px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(255, 255, 255, .16)
+}
+
+.dauer h2 {
+    font-size: 18px
+}
+
+.dauer-text > p {
+    max-width: 30em;
+    margin-top: 12px;
+    font-size: 15.5px
+}
+
+.dauer-text > .dauer-zahl {
+    margin-top: 10px;
+    color: #fff;
+    font-size: 24px;
+    line-height: 1.1
+}
+
+.dauer-zahl strong {
+    font-family: 'Sora Variable', sans-serif;
+    font-size: clamp(64px, 7.5vw, 96px);
+    font-weight: 600;
+    letter-spacing: -.04em
+}
+
+/* ── Säulendiagramme ── */
+.diagramm {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    container-type: inline-size
+}
+
+.diagramm:focus-visible, [data-diagramm]:focus-visible {
+    border-radius: var(--r-xs);
+    outline-offset: 6px
+}
+
+.bericht-kopf :focus-visible {
+    outline-color: #fff
+}
+
+.diagramm svg, .anteile, .station-balken {
+    display: block;
+    width: 100%
+}
+
+.diagramm text, .station-balken text, .teil-text {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums
+}
+
+.flaeche, .achse-y {
+    height: 230px
+}
+
+.diagramm .achse-y {
+    width: 24px;
+    overflow: visible
+}
+
+.achse-y text {
+    fill: var(--ink-3);
+    text-anchor: end;
+    dominant-baseline: central
+}
+
+.achse-x {
+    grid-column: 2;
+    height: 22px;
+    overflow: visible
+}
+
+.achse-x text {
+    fill: var(--ink-3);
+    text-anchor: middle
+}
+
+.achsentitel {
+    grid-column: 1 / -1;
+    font-size: 13px
+}
+
+.achsentitel-x {
+    grid-column: 2;
+    margin-top: 2px;
+    text-align: center
+}
+
+.flaeche {
+    border-bottom: 1px solid var(--border-2)
+}
+
+.raster {
+    stroke: var(--border)
+}
+
+/* Klassen einer Verteilung schließen aneinander an; die Kontur ergibt 2 px Abstand. */
+.klasse {
+    rx: 5px;
+    stroke: var(--tiefblau);
+    stroke-width: 2px
+}
+
+/* Zwei Säulen nebeneinander mit 2 px Abstand */
+.saeule {
+    width: min(18px, 3.6%);
+    rx: 4px;
+    transform-box: fill-box
+}
+
+.saeule-links {
+    transform: translateX(calc(-100% - 1px))
+}
+
+.saeule-rechts {
+    transform: translateX(1px)
+}
+
+.treffer {
+    fill: transparent
+}
+
+.marke:hover .treffer, .marke.aktiv .treffer {
+    fill: rgba(22, 93, 145, .07)
+}
+
+.bericht-kopf .marke:hover .treffer, .bericht-kopf .marke.aktiv .treffer {
+    fill: rgba(255, 255, 255, .08)
+}
+
+.bericht-kopf .diagramm text {
+    fill: #C9DAEA
+}
+
+.bericht-kopf .raster {
+    stroke: rgba(255, 255, 255, .13)
+}
+
+.bericht-kopf .flaeche {
+    border-color: rgba(255, 255, 255, .4)
+}
+
+.planlinie {
+    stroke: #fff;
+    stroke-width: 1.5px;
+    stroke-dasharray: 6 4
+}
+
+.bericht-kopf .diagramm .plantext {
+    fill: #fff;
+    font-weight: 600
+}
+
+.plantext-links {
+    text-anchor: end
+}
+
+@container (max-width: 520px) {
+    .achse-x .gerade {
+        display: none
+    }
+}
+
+/* ── Datenfarben ── */
+.teil-genehmigt, .teil-entschieden {
+    fill: var(--daten-genehmigt)
+}
+
+.teil-teilweise, .teil-eingegangen {
+    fill: var(--daten-teilweise)
+}
+
+.teil-vertagt {
+    fill: var(--daten-vertagt)
+}
+
+.teil-abgelehnt {
+    fill: var(--daten-abgelehnt)
+}
+
+.teil-plan {
+    fill: var(--daten-plan-dunkel)
+}
+
+.teil-spaeter {
+    fill: var(--daten-spaeter-dunkel)
+}
+
+.farbe {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--farbe)
+}
+
+.farbe-genehmigt, .farbe-entschieden {
+    --farbe: var(--daten-genehmigt)
+}
+
+.farbe-teilweise, .farbe-eingegangen {
+    --farbe: var(--daten-teilweise)
+}
+
+.farbe-vertagt {
+    --farbe: var(--daten-vertagt)
+}
+
+.farbe-abgelehnt {
+    --farbe: var(--daten-abgelehnt)
+}
+
+.farbe-plan {
+    --farbe: var(--daten-plan-dunkel)
+}
+
+.farbe-spaeter {
+    --farbe: var(--daten-spaeter-dunkel)
+}
+
+/* ── Gestapelte Balken ── */
+.anteile {
+    height: 10px;
+    clip-path: inset(1px round 4px)
+}
+
+.anteile-gross {
+    height: 30px;
+    clip-path: none
+}
+
+/* Die Kontur in Flächenfarbe ergibt den Abstand von 2 px zwischen den Teilen. */
+.teil {
+    stroke: var(--surface);
+    stroke-width: 2px
+}
+
+.anteile-gross .teil {
+    rx: 5px
+}
+
+.marke:hover .teil, .marke.aktiv .teil {
+    filter: brightness(1.12)
+}
+
+.teil-text {
+    dominant-baseline: central;
+    font-weight: 600;
+    pointer-events: none
+}
+
+.auf-genehmigt, .auf-abgelehnt {
+    fill: #fff
+}
+
+.auf-teilweise, .auf-vertagt {
+    fill: var(--ink)
+}
+
+.legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 14px;
+    list-style: none
+}
+
+.legende li {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.legende b {
+    color: var(--ink)
+}
+
+/* ── Tafeln ── */
+.bericht-inhalt {
+    display: grid;
+    gap: 24px;
+    padding-top: 32px;
+    padding-bottom: 72px
+}
+
+.tafel {
+    min-width: 0;
+    padding: 28px
+}
+
+.tafel h2, .grundlage h2 {
+    font-size: 20px;
+    letter-spacing: -.01em
+}
+
+.tafel h3 {
+    margin-top: 36px;
+    font-size: 15.5px
+}
+
+.tafel-aussage {
+    max-width: 44em;
+    margin: 8px 0 20px;
+    color: var(--ink-2);
+    font-size: 16px;
+    text-wrap: pretty
+}
+
+.tafel-aussage b {
+    color: var(--ink)
+}
+
+.tafel-paar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 24px
+}
+
+.tafel-paar .legende {
+    margin: 0 0 14px
+}
+
+.tafel-paar .flaeche, .tafel-paar .achse-y {
+    height: 300px
+}
+
+/* ── Themen ── */
+.themen {
+    margin-top: 8px;
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums
+}
+
+.thema {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.3fr) 84px minmax(0, 2.4fr) 132px 92px;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border)
+}
+
+.thema-kopf {
+    align-items: end;
+    border-top: 0;
+    padding: 8px 0;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1.35
+}
+
+.thema > :nth-child(2), .thema > :nth-child(4), .thema > :nth-child(5) {
+    text-align: right
+}
+
+.thema-name a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600
+}
+
+.thema-name a:hover {
+    text-decoration: underline
+}
+
+.thema-balken {
+    position: relative
+}
+
+.nur-schmal {
+    display: none
+}
+
+/* ── Offene Anliegen ── */
+.stationen {
+    display: grid;
+    gap: 4px;
+    margin: 0 -10px;
+    list-style: none
+}
+
+.stationen a {
+    position: relative;
+    display: block;
+    padding: 7px 10px 9px;
+    border-radius: var(--r-sm);
+    color: var(--ink-2);
+    font-size: 14.5px
+}
+
+.stationen a:hover {
+    background: var(--brand-bg);
+    color: var(--brand-dark)
+}
+
+.station-balken {
+    height: 16px;
+    margin-top: 4px
+}
+
+.station-balken text {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    dominant-baseline: central
+}
+
+/* ── Bürgervotum ── */
+.votum {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 28px 64px
+}
+
+.beteiligung {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 20px
+}
+
+.beteiligung div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end
+}
+
+.beteiligung dt {
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.beteiligung dd {
+    font-family: 'Sora Variable', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.25
+}
+
+.mehrheiten {
+    display: grid;
+    align-content: center;
+    gap: 18px
+}
+
+.mehrheiten > div {
+    position: relative
+}
+
+.mehrheiten p {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 14.5px
+}
+
+.mehrheiten p span {
+    color: var(--ink-3)
+}
+
+.mehrheiten .legende {
+    margin-top: 0
+}
+
+/* ── Zahlentabellen ── */
+.zahlen {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums
+}
+
+.zahlen th, .zahlen td {
+    padding: 10px 0 10px 24px;
+    border-top: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap
+}
+
+.zahlen thead th {
+    border-top: 0;
+    color: var(--ink-3);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    vertical-align: bottom;
+    white-space: normal
+}
+
+.zahlen th:first-child {
+    padding-left: 0;
+    text-align: left
+}
+
+.zahlen tbody th {
+    font-weight: 600
+}
+
+.zahlen tbody th span {
+    margin-left: 6px;
+    color: var(--ink-3);
+    font-weight: 400
+}
+
+.zahlen tbody tr:hover {
+    background: rgba(22, 93, 145, .05)
+}
+
+/* Schatten am Rand zeigt, dass die Tabelle seitlich weitergeht. */
+.tafel > .table-scroll {
+    margin-top: 12px;
+    background:
+        linear-gradient(90deg, var(--surface) 30%, transparent) left / 48px 100% no-repeat local,
+        linear-gradient(270deg, var(--surface) 30%, transparent) right / 48px 100% no-repeat local,
+        linear-gradient(90deg, rgba(23, 40, 61, .16), transparent) left / 14px 100% no-repeat scroll,
+        linear-gradient(270deg, rgba(23, 40, 61, .16), transparent) right / 14px 100% no-repeat scroll
+}
+
+.als-tabelle {
+    margin-top: 16px;
+    font-size: 14px
+}
+
+.als-tabelle summary {
+    width: fit-content;
+    color: #C9DAEA;
+    cursor: pointer
+}
+
+.als-tabelle summary:hover {
+    color: #fff
+}
+
+.als-tabelle .zahlen {
+    max-width: 420px;
+    margin-top: 8px
+}
+
+.als-tabelle .zahlen th, .als-tabelle .zahlen td {
+    padding-block: 6px;
+    border-color: rgba(255, 255, 255, .16);
+    color: #C9DAEA
+}
+
+.als-tabelle .zahlen tbody tr:hover {
+    background: rgba(255, 255, 255, .06)
+}
+
+/* ── Zählweise und Rohdaten ── */
+.grundlage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 40px 64px;
+    padding: 20px 28px 0
+}
+
+.grundlage dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px 28px;
+    margin-top: 16px;
+    font-size: 14.5px
+}
+
+.grundlage dt {
+    font-weight: 600
+}
+
+.grundlage dd, .rohdaten p {
+    max-width: 38em;
+    color: var(--ink-2)
+}
+
+.rohdaten p {
+    margin: 12px 0 18px;
+    font-size: 14.5px
+}
+
+/* ── Anzeige beim Zeigen oder per Tastatur ── */
+.tipp {
+    position: fixed;
+    z-index: 900;
+    top: 0;
+    left: 0;
+    max-width: 280px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--sh-lg);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.45;
+    pointer-events: none
+}
+
+.tipp[hidden] {
+    display: none
+}
+
+.tipp-titel {
+    color: var(--ink-3);
+    font-size: 13px
+}
+
+.tipp-zeile {
+    display: flex;
+    align-items: baseline;
+    gap: 8px
+}
+
+.tipp-zeile b {
+    color: var(--ink);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums
+}
+
+.tipp-zeile .farbe {
+    align-self: center;
+    width: 12px;
+    height: 4px;
+    border-radius: 2px
+}
+
+/* ── Schmale Bildschirme ── */
+@media (max-width: 960px) {
+    .dauer, .votum, .tafel-paar, .grundlage {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .dauer {
+        gap: 32px
+    }
+}
+
+@media (max-width: 780px) {
+    .thema-kopf {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%)
+    }
+
+    .themen {
+        position: relative
+    }
+
+    .thema {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 16px;
+        padding: 14px 0
+    }
+
+    .thema-balken {
+        grid-column: 1 / -1;
+        order: 1
+    }
+
+    .thema > .thema-quote {
+        order: 2;
+        text-align: left
+    }
+
+    .thema > .thema-dauer {
+        order: 3
+    }
+
+    .thema-anzahl, .thema-quote, .thema-dauer {
+        color: var(--ink-2);
+        font-size: 13.5px
+    }
+
+    .nur-schmal {
+        display: inline
+    }
+}
+
+@media (max-width: 640px) {
+    .bericht-breite {
+        padding-inline: 14px
+    }
+
+    .bericht-kopf {
+        padding: 32px 0 36px
+    }
+
+    .bericht-inhalt {
+        gap: 16px;
+        padding-top: 18px;
+        padding-bottom: 48px
+    }
+
+    .tafel {
+        padding: 20px 16px
+    }
+
+    .flaeche, .achse-y, .tafel-paar .flaeche, .tafel-paar .achse-y {
+        height: 190px
+    }
+
+    .beteiligung {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px
+    }
+
+    .beteiligung dt {
+        font-size: 13px;
+        line-height: 1.35
+    }
+
+    .beteiligung dd {
+        font-size: 22px
+    }
+
+    .teil-text-schmal {
+        display: none
+    }
+
+    .grundlage {
+        padding-inline: 16px
+    }
+
+    .grundlage dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px
+    }
+
+    .grundlage dd {
+        margin-bottom: 12px
+    }
+
+    .zahlen th, .zahlen td {
+        padding-left: 18px
+    }
+
+    .zahlen thead th + th {
+        min-width: 122px
+    }
+
+    .zahlen thead th:nth-child(-n + 3) {
+        min-width: 0
+    }
+}
+
+@media print {
+    .bericht-kopf {
+        print-color-adjust: exact
+    }
+
+    .tafel {
+        break-inside: avoid
+    }
+}

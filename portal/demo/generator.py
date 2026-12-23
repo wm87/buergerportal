@@ -4,6 +4,7 @@ import random
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from itertools import islice
 from typing import Any
 
 from django.contrib.auth.hashers import make_password
@@ -20,7 +21,8 @@ from portal.models import (
     Kommentar,
     WorkflowSchritt,
 )
-from portal.workflow import SCHRITT_BETEILIGUNG, WORKFLOW_TEMPLATE
+from portal.statistik import PLANTAGE
+from portal.workflow import SCHRITT_BETEILIGUNG, SCHRITT_ENTSCHEIDUNG, WORKFLOW_TEMPLATE
 
 from .inhalte import ALL_TEMPLATES, ENTSCHEIDUNGEN, KOMMENTARE_BEHOERDE, KOMMENTARE_BUERGER
 
@@ -32,8 +34,20 @@ Typ = Benachrichtigung.Typ
 PASSWORT_DEMO = 'demo1234'
 PASSWORT_ADMIN = 'admin1234'
 
-# Anzahl neuer Anliegen je Jahr, vom ältesten bis zum laufenden Jahr.
+# Erledigte Anliegen je Jahr, vom ältesten bis zum laufenden Jahr.
 JAHRESMENGEN = (4, 6, 7, 9, 11, 13, 15, 17, 19, 14)
+# Laufende Anliegen: Status -> Anzahl, geringstes und höchstes Alter in Tagen.
+# Das Alter passt zu den Fristen des Ablaufs; einzelne Vorgänge sind knapp überfällig.
+LAUFEND: dict[S, tuple[int, int, int]] = {
+    S.EINGEREICHT: (2, 0, 2),
+    S.VORPRUEFUNG: (1, 1, 4),
+    S.IN_BEARBEITUNG: (3, 6, 21),
+    S.BETEILIGUNG: (5, 18, 42),
+    S.ENTSCHEIDUNG: (2, 49, 58),
+    S.ENTSCHIEDEN: (1, 0, 0),
+}
+# So alt ist ein erledigtes Anliegen mindestens.
+ERLEDIGT_NACH_TAGEN = 95
 
 BUERGER = (
     ('max.mueller', 'Max', 'Müller', '12345'),
@@ -69,32 +83,16 @@ RECHTSMITTEL = (
 UNGELESEN_TAGE = 30
 MELDUNGEN_TAGE = 90
 
-# Ältere Jahrgänge sind häufiger erledigt: Mindestalter in Jahren -> Statusgewichte.
-STATUS_NACH_ALTER: tuple[tuple[int, dict[S, int]], ...] = (
-    (4, {S.ABGESCHLOSSEN: 75, S.ABGELEHNT: 25}),
-    (
-        1,
-        {
-            S.ABGESCHLOSSEN: 68,
-            S.ABGELEHNT: 20,
-            S.ENTSCHIEDEN: 4,
-            S.IN_BEARBEITUNG: 5,
-            S.ENTSCHEIDUNG: 3,
-        },
-    ),
-    (
-        0,
-        {
-            S.EINGEREICHT: 15,
-            S.VORPRUEFUNG: 15,
-            S.IN_BEARBEITUNG: 25,
-            S.BETEILIGUNG: 35,
-            S.ENTSCHEIDUNG: 10,
-            S.ENTSCHIEDEN: 10,
-            S.ABGESCHLOSSEN: 5,
-        },
-    ),
-)
+# Übliche Dauer bis zur Entscheidung in Tagen.
+UEBLICHE_DAUER = {
+    'anfrage': 43,
+    'beschwerde': 48,
+    'mangel': 50,
+    'vorschlag': 52,
+    'umwelt': 54,
+    'neubau': 62,
+}
+ABLEHNUNGEN_PROZENT = {'neubau': 38, 'beschwerde': 30, 'vorschlag': 24}
 AKTIVER_SCHRITT = {
     S.EINGEREICHT: 2,
     S.VORPRUEFUNG: 2,
@@ -106,10 +104,12 @@ AKTIVER_SCHRITT = {
     S.ABGELEHNT: 8,
 }
 ERGEBNISSE = {
-    S.ABGESCHLOSSEN: {E.GENEHMIGT: 70, E.TEILGENEHMIGT: 30},
-    S.ENTSCHIEDEN: {E.GENEHMIGT: 45, E.ABGELEHNT: 25, E.TEILGENEHMIGT: 20, E.VERTAGT: 10},
+    S.ABGESCHLOSSEN: {E.GENEHMIGT: 66, E.TEILGENEHMIGT: 26, E.VERTAGT: 8},
+    S.ENTSCHIEDEN: {E.GENEHMIGT: 70, E.TEILGENEHMIGT: 30},
     S.ABGELEHNT: {E.ABGELEHNT: 100},
 }
+# Zustimmung in Prozent: Die Verwaltung folgt dem Votum meistens, aber nicht immer.
+ZUSTIMMUNG = {E.ABGELEHNT: (18, 58), E.VERTAGT: (38, 70)}
 MIT_STIMMEN = {S.BETEILIGUNG, S.ENTSCHEIDUNG, S.ENTSCHIEDEN, S.ABGESCHLOSSEN, S.ABGELEHNT}
 
 
@@ -125,15 +125,17 @@ class DemoGenerator:
         self.buerger: list[CustomUser] = []
         self.stimmberechtigte: list[CustomUser] = []
         self.amtstraeger: list[CustomUser] = []
-        self.nummern = iter(self.zufall.sample(range(10_000, 100_000), sum(JAHRESMENGEN)))
+        self.nummern = iter(self.zufall.sample(range(10_000, 100_000), sum(JAHRESMENGEN) + 50))
 
     @transaction.atomic
     def erzeuge(self) -> None:
         self._konten()
+        # Zuerst, damit die laufenden Vorgänge nicht vom Tag der Erzeugung abhängen.
+        self._laufende_anliegen()
         erstes_jahr = self.heute.year - len(JAHRESMENGEN) + 1
         for jahr, menge in enumerate(JAHRESMENGEN, start=erstes_jahr):
-            for vorlage in self.zufall.sample(ALL_TEMPLATES, min(menge, len(ALL_TEMPLATES))):
-                self._anliegen(jahr, vorlage)
+            for vorlage in self.zufall.sample(ALL_TEMPLATES, menge):
+                self._erledigtes_anliegen(jahr, vorlage)
         self._benachrichtigungen()
 
     # ── Konten ───────────────────────────────────────────────────────────────
@@ -206,13 +208,37 @@ class DemoGenerator:
         return user
 
     # ── Anliegen ─────────────────────────────────────────────────────────────
-    def _anliegen(self, jahr: int, vorlage: tuple[str, str, str, str]) -> None:
+    def _erledigtes_anliegen(self, jahr: int, vorlage: tuple[str, str, str, str]) -> None:
+        beginn = date(jahr, 1, 1)
+        ende = min(date(jahr, 12, 31), self.heute - timedelta(days=ERLEDIGT_NACH_TAGEN))
+        if ende < beginn:  # Anfang des Jahres ist noch nichts erledigt.
+            return
+        ablehnung = ABLEHNUNGEN_PROZENT.get(vorlage[2], 14)
+        status = self._gewichtet({S.ABGELEHNT: ablehnung, S.ABGESCHLOSSEN: 100 - ablehnung})
+        self._anliegen(vorlage, status, self._zwischen(beginn, ende), self._dauer(vorlage[2]))
+
+    def _laufende_anliegen(self) -> None:
+        vorlagen = iter(self.zufall.sample(ALL_TEMPLATES, sum(n for n, _, _ in LAUFEND.values())))
+        for status, (anzahl, juengstes, aeltestes) in LAUFEND.items():
+            for vorlage in islice(vorlagen, anzahl):
+                dauer = self._dauer(vorlage[2])
+                alter = self.zufall.randint(juengstes, aeltestes)
+                if status == S.ENTSCHIEDEN:
+                    alter = dauer + self.zufall.randint(0, 2)
+                self._anliegen(vorlage, status, self.heute - timedelta(days=alter), dauer)
+
+    def _dauer(self, kategorie: str) -> int:
+        ueblich = UEBLICHE_DAUER[kategorie]
+        return round(self.zufall.triangular(ueblich - 13, ueblich + 26, ueblich))
+
+    def _anliegen(
+        self, vorlage: tuple[str, str, str, str], status: S, eingang: date, dauer: int
+    ) -> None:
         titel, beschreibung, kategorie, standort = vorlage
-        status = self._status(self.heute.year - jahr)
-        eingang = self._eingang(jahr, status)
         in_beteiligung = status == S.BETEILIGUNG
+        ergebnis = self._gewichtet(ERGEBNISSE[status]) if status in ERGEBNISSE else None
         antrag = Antrag.objects.create(
-            aktenzeichen=f'BP-{jahr}-{next(self.nummern)}',
+            aktenzeichen=f'BP-{eingang.year}-{next(self.nummern)}',
             titel=titel,
             beschreibung=beschreibung,
             kategorie=kategorie,
@@ -222,39 +248,29 @@ class DemoGenerator:
             ersteller=self.zufall.choice(self.buerger),
             zugewiesen_an=None if status == S.EINGEREICHT else self._zustaendig(kategorie),
             abstimmung_aktiv=in_beteiligung,
-            abstimmung_ende=self.heute + timedelta(days=self.zufall.randint(5, 28))
-            if in_beteiligung
-            else None,
         )
-        frist = self._schritte(antrag, eingang)
+        # Nur entschiedene Vorgänge weichen vom Plan ab.
+        frist = self._schritte(antrag, eingang, dauer / PLANTAGE if ergebnis else 1)
+        if in_beteiligung:
+            schritt = antrag.workflow_schritte.get(schritt_nr=SCHRITT_BETEILIGUNG)
+            antrag.abstimmung_ende = schritt.deadline
+            antrag.save(update_fields=['abstimmung_ende'])
         # auto_now_add lässt sich nur nachträglich überschreiben.
         Antrag.objects.filter(pk=antrag.pk).update(
             erstellt_am=self._uhrzeit(eingang), gesamtdeadline=frist
         )
         if status in MIT_STIMMEN:
-            self._stimmen(antrag)
+            self._stimmen(antrag, ergebnis)
         self._kommentare(antrag, eingang)
-        if status in ERGEBNISSE:
-            self._entscheidung(antrag, eingang)
+        if ergebnis:
+            self._entscheidung(antrag, ergebnis, eingang, dauer)
 
     def _zustaendig(self, kategorie: str) -> CustomUser:
         amt = ZUSTAENDIG.get(kategorie, 'Bürgerservice')
         return next(person for person in self.amtstraeger if person.abteilung == amt)
 
-    def _status(self, alter: int) -> S:
-        gewichte = next(g for mindestalter, g in STATUS_NACH_ALTER if alter >= mindestalter)
-        return self._gewichtet(gewichte)
-
-    def _eingang(self, jahr: int, status: S) -> date:
-        if jahr < self.heute.year:
-            return date(jahr, 1, 1) + timedelta(days=self.zufall.randint(0, 364))
-        # Offene Vorgänge des laufenden Jahres sind so jung, dass ihre Fristen plausibel bleiben.
-        alter = {S.EINGEREICHT: 3, S.VORPRUEFUNG: 4, S.IN_BEARBEITUNG: 20, S.BETEILIGUNG: 40}
-        tage_im_jahr = (self.heute - date(jahr, 1, 1)).days
-        hoechstens = min(alter.get(status, 300), tage_im_jahr)
-        return self.heute - timedelta(days=self.zufall.randint(min(1, hoechstens), hoechstens))
-
-    def _schritte(self, antrag: Antrag, eingang: date) -> date:
+    def _schritte(self, antrag: Antrag, eingang: date, tempo: float) -> date:
+        """Legt die Schritte an; ``tempo`` streckt die Bearbeitung gegenüber dem Plan."""
         aktiv = AKTIVER_SCHRITT[S(antrag.status)]
         frist = eingang
         schritte = []
@@ -271,7 +287,12 @@ class DemoGenerator:
             )
             if vorlage['nr'] < aktiv:
                 schritt.status = WorkflowSchritt.Status.ABGESCHLOSSEN
-                schritt.abgeschlossen_am = self._uhrzeit(self._zwischen(beginn, frist))
+                fertig = self._zwischen(
+                    eingang + (beginn - eingang) * tempo, eingang + (frist - eingang) * tempo
+                )
+                if vorlage['nr'] == SCHRITT_ENTSCHEIDUNG:
+                    fertig = eingang + timedelta(days=round(PLANTAGE * tempo))
+                schritt.abgeschlossen_am = self._uhrzeit(fertig)
                 if vorlage['nr'] > 1:
                     schritt.bearbeiter = antrag.zugewiesen_an
                     schritt.notiz = self.zufall.choice(('', '', *SCHRITTNOTIZEN))
@@ -282,11 +303,11 @@ class DemoGenerator:
         WorkflowSchritt.objects.bulk_create(schritte)
         return frist
 
-    def _stimmen(self, antrag: Antrag) -> None:
+    def _stimmen(self, antrag: Antrag, ergebnis: E | None) -> None:
         anzahl = self.zufall.randint(20, len(self.stimmberechtigte))
         teilnehmende = self.zufall.sample(self.stimmberechtigte, anzahl)
         # Jedes Anliegen findet unterschiedlich viel Zuspruch.
-        dafuer = self.zufall.randint(38, 86)
+        dafuer = self.zufall.randint(*ZUSTIMMUNG.get(ergebnis or E.GENEHMIGT, (48, 86)))
         gewichte = dict(zip(Abstimmung.Stimme, (dafuer, 92 - dafuer, 8), strict=True))
         Abstimmung.objects.bulk_create(
             Abstimmung(antrag=antrag, buerger=person, stimme=self._gewichtet(gewichte))
@@ -305,8 +326,7 @@ class DemoGenerator:
             tag = self._zwischen(eingang, eingang + timedelta(days=20))
             Kommentar.objects.filter(pk=kommentar.pk).update(erstellt_am=self._uhrzeit(tag))
 
-    def _entscheidung(self, antrag: Antrag, eingang: date) -> None:
-        ergebnis = self._gewichtet(ERGEBNISSE[S(antrag.status)])
+    def _entscheidung(self, antrag: Antrag, ergebnis: E, eingang: date, dauer: int) -> None:
         _, begruendung, massnahmen = next(e for e in ENTSCHEIDUNGEN if e[0] == ergebnis)
         entscheidung = Entscheidung.objects.create(
             antrag=antrag,
@@ -317,8 +337,8 @@ class DemoGenerator:
             frist=eingang + timedelta(days=self.zufall.randint(90, 365)) if massnahmen else None,
             rechtsmittel=RECHTSMITTEL,
         )
-        tag = self._zwischen(eingang + timedelta(days=50), eingang + timedelta(days=59))
-        Entscheidung.objects.filter(pk=entscheidung.pk).update(erstellt_am=self._uhrzeit(tag))
+        tag = self._uhrzeit(eingang + timedelta(days=dauer))
+        Entscheidung.objects.filter(pk=entscheidung.pk).update(erstellt_am=tag)
 
     # ── Benachrichtigungen ───────────────────────────────────────────────────
     def _benachrichtigungen(self) -> None:

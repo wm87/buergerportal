@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Neu
 
+- Statistikseite von Grund auf neu: Dauer bis zur Entscheidung mit Verteilung, Ergebnisse nach Thema, Eingang und Entscheidung je Jahr, offene Anliegen und Vergleich mit dem Bürgervotum
+- Alle öffentlichen Anliegen als CSV zum Nachrechnen, ohne Namen und Freitext
 - Startseite neu gestaltet: Suche, laufender Vorgang mit Frist und Abstimmungsstand, mittlere Dauer bis zur Entscheidung und maßstäblicher Zeitplan der sieben Schritte
 - Einheitliche Symbole statt Emojis, neuer Fußbereich, gemeinsames Gerüst für Anmelden und Registrieren
 - Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
@@ -14,7 +16,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Geändert
 
 - Der Name lautet jetzt „Bürger Portal“
-- Demo mit 80 zusätzlichen Stimmberechtigten und zur Kategorie passenden Zuständigkeiten
+- Demo mit 80 zusätzlichen Stimmberechtigten und zur Kategorie passenden Zuständigkeiten; Dauer, Fristen und Ergebnisse hängen glaubwürdig zusammen
+- Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
+- Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung
+- Die Diagramme kommen fertig vom Server und funktionieren ohne Skript; Chart.js entfällt
 
 ### Behoben
 

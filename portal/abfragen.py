@@ -1,16 +1,15 @@
-"""Lesende Abfragen für Übersichten und Auswertungen."""
+"""Lesende Abfragen für Startseite und Übersichten."""
 
-from datetime import date
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING, Any
 
-from django.db.models import Avg, Count, F, Q, QuerySet
-from django.db.models.functions import ExtractYear
+from django.db.models import Count, F, Q, QuerySet
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from .models import Antrag, Benachrichtigung, Entscheidung, WorkflowSchritt
+from . import statistik
+from .models import Antrag, Benachrichtigung, WorkflowSchritt
 from .workflow import WORKFLOW_TEMPLATE
 
 if TYPE_CHECKING:
@@ -18,7 +17,6 @@ if TYPE_CHECKING:
 
     from .models import AntragQuerySet
 
-BERICHTSJAHRE = 10
 Status = Antrag.Status
 
 
@@ -50,7 +48,7 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
             abstimmung=Count('pk', filter=Q(status=Status.BETEILIGUNG)),
         ),
-        'daysToDecision': _tage_bis_entscheidung(),
+        'daysToDecision': statistik.mittlere_dauer(statistik.entschiedene()),
         'example': _fallbeispiel(),
         'process': [
             {
@@ -71,14 +69,6 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             'registerOfficial': reverse('register_amtstraeger'),
         },
     }
-
-
-def _tage_bis_entscheidung() -> int | None:
-    """Mittlere Dauer von der Einreichung bis zur Entscheidung in Tagen."""
-    dauer = Entscheidung.objects.filter(antrag__oeffentlich=True).aggregate(
-        mittel=Avg(F('erstellt_am') - F('antrag__erstellt_am'))
-    )['mittel']
-    return None if dauer is None else round(dauer.total_seconds() / 86_400)
 
 
 def _fallbeispiel() -> dict[str, Any] | None:
@@ -187,138 +177,4 @@ def kennzahlen_verwaltung(user: CustomUser) -> dict[str, int]:
         ),
         'overdue': ueberfaellige_schritte().count(),
         'ungelesen': ungelesene(user).count(),
-    }
-
-
-# ── Öffentliche Statistik ────────────────────────────────────────────────────
-class Jahrgang(TypedDict):
-    year: int
-    eingereicht: int
-    abgeschlossen: int
-    genehmigt: int
-    abgelehnt: int
-    genehmigungsquote: int | None
-    abschlussquote: int | None
-    trend: str
-    is_current_year: bool
-
-
-def prozent(teil: int, gesamt: int) -> int:
-    return round(teil / gesamt * 100) if gesamt else 0
-
-
-def statistik(stichtag: date) -> dict[str, Any]:
-    """Transparenzbericht über die letzten zehn Kalenderjahre."""
-    oeffentlich = Antrag.objects.veroeffentlicht()
-    jahrgaenge = _jahrgaenge(oeffentlich, stichtag.year)
-    nach_kategorie = _verteilung(oeffentlich, 'kategorie', Antrag.Kategorie.choices)
-    nach_prioritaet = _verteilung(oeffentlich, 'prioritaet', Antrag.Prioritaet.choices)
-    nach_status = {
-        label: anzahl
-        for label, anzahl in _verteilung(oeffentlich, 'status', Status.choices).items()
-        if anzahl
-    }
-    return {
-        'chart_data': {
-            'years': [j['year'] for j in jahrgaenge],
-            'eingereicht': [j['eingereicht'] for j in jahrgaenge],
-            'abgeschlossen': [j['abgeschlossen'] for j in jahrgaenge],
-            'genehmigt': [j['genehmigt'] for j in jahrgaenge],
-            'abgelehnt': [j['abgelehnt'] for j in jahrgaenge],
-            'kategorie_labels': list(nach_kategorie),
-            'kategorie_werte': list(nach_kategorie.values()),
-            'status_labels': list(nach_status),
-            'status_werte': list(nach_status.values()),
-            'prioritaet_labels': list(nach_prioritaet),
-            'prioritaet_werte': list(nach_prioritaet.values()),
-        },
-        'jahres_daten': jahrgaenge,
-        'report_date': stichtag,
-        'report_year_start': jahrgaenge[0]['year'],
-        'report_year_end': jahrgaenge[-1]['year'],
-        'kpi': _kennzahlen(oeffentlich),
-    }
-
-
-def _verteilung(
-    antraege: AntragQuerySet, feld: str, auswahl: list[tuple[str, str]]
-) -> dict[str, int]:
-    zeilen = antraege.order_by().values(feld).annotate(n=Count('pk')).values_list(feld, 'n')
-    anzahl = dict(zeilen)
-    return {str(label): anzahl.get(code, 0) for code, label in auswahl}
-
-
-def _jahrgaenge(antraege: AntragQuerySet, aktuelles_jahr: int) -> list[Jahrgang]:
-    jahre = range(aktuelles_jahr - BERICHTSJAHRE + 1, aktuelles_jahr + 1)
-    ergebnis = Entscheidung.Ergebnis
-    zeilen = (
-        antraege.order_by()
-        .annotate(year=ExtractYear('erstellt_am'))
-        .filter(year__gte=jahre[0], year__lte=jahre[-1])
-        .values('year')
-        .annotate(
-            eingereicht=Count('pk'),
-            abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
-            genehmigt=Count('pk', filter=Q(entscheidung__ergebnis=ergebnis.GENEHMIGT)),
-            abgelehnt=Count('pk', filter=Q(entscheidung__ergebnis=ergebnis.ABGELEHNT)),
-        )
-    )
-    nach_jahr: dict[int, dict[str, Any]] = {zeile['year']: dict(zeile) for zeile in zeilen}
-
-    jahrgaenge: list[Jahrgang] = []
-    vorjahr: int | None = None
-    for jahr in jahre:
-        zeile = nach_jahr.get(jahr, {})
-        eingereicht = zeile.get('eingereicht', 0)
-        abgeschlossen = zeile.get('abgeschlossen', 0)
-        genehmigt, abgelehnt = zeile.get('genehmigt', 0), zeile.get('abgelehnt', 0)
-        eindeutig = genehmigt + abgelehnt
-        laufend = jahr == aktuelles_jahr
-        jahrgaenge.append(
-            Jahrgang(
-                year=jahr,
-                eingereicht=eingereicht,
-                abgeschlossen=abgeschlossen,
-                genehmigt=genehmigt,
-                abgelehnt=abgelehnt,
-                genehmigungsquote=prozent(genehmigt, eindeutig) if eindeutig else None,
-                abschlussquote=prozent(abgeschlossen, eingereicht) if eingereicht else None,
-                trend='in_progress' if laufend else _trend(eingereicht, vorjahr),
-                is_current_year=laufend,
-            )
-        )
-        vorjahr = eingereicht
-    return jahrgaenge
-
-
-def _trend(wert: int, vorjahr: int | None) -> str:
-    if vorjahr is None:
-        return 'unknown'
-    if wert == vorjahr:
-        return 'steady'
-    return 'up' if wert > vorjahr else 'down'
-
-
-def _kennzahlen(antraege: AntragQuerySet) -> dict[str, int]:
-    ergebnis = Entscheidung.Ergebnis
-    bestand = antraege.aggregate(
-        total=Count('pk'),
-        abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
-    )
-    urteile = Entscheidung.objects.filter(antrag__oeffentlich=True).aggregate(
-        total=Count('pk'),
-        genehmigt=Count('pk', filter=Q(ergebnis=ergebnis.GENEHMIGT)),
-        abgelehnt=Count('pk', filter=Q(ergebnis=ergebnis.ABGELEHNT)),
-    )
-    eindeutig = urteile['genehmigt'] + urteile['abgelehnt']
-    return {
-        **bestand,
-        'genehmigt': urteile['genehmigt'],
-        'abgelehnt': urteile['abgelehnt'],
-        'binary_decisions': eindeutig,
-        'all_decisions': urteile['total'],
-        'other_decisions': urteile['total'] - eindeutig,
-        'quote': prozent(urteile['genehmigt'], eindeutig),
-        'completion_rate': prozent(bestand['abgeschlossen'], bestand['total']),
-        'rejection_rate': prozent(urteile['abgelehnt'], eindeutig),
     }

@@ -19,7 +19,7 @@
 
 </div>
 
-Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, was daraus geworden ist.
+Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, wie lange Entscheidungen dauern, wie sie ausfallen und ob sie dem Bürgervotum folgen. Die Daten dahinter stehen als CSV bereit.
 
 > [!NOTE]
 > Bürger Portal ist eine Referenzanwendung, kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
@@ -30,7 +30,7 @@ Bürgerinnen und Bürger reichen Anliegen ein, diskutieren und stimmen ab. Die V
 
 **<https://wm87.github.io/buergerportal/>**
 
-Die Demo zeigt 115 erfundene Anliegen aus der fiktiven Stadt Musterstadt. Über die Leiste am oberen Rand wechseln Sie ohne Anmeldung zwischen drei Ansichten:
+Die Demo zeigt rund 130 erfundene Anliegen aus der fiktiven Stadt Musterstadt. Über die Leiste am oberen Rand wechseln Sie ohne Anmeldung zwischen drei Ansichten:
 
 | Ansicht                                                                              | Zeigt                                                             |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -77,9 +77,9 @@ Kennzahlen, überfällige Schritte und eine filterbare Arbeitsliste.
 
 **Transparenzbericht**
 
-Eingänge, Entscheidungen und Quoten der letzten zehn Jahre.
+Dauer, Ergebnisse und offene Anliegen, mit allen Daten zum Herunterladen.
 
-<img src="docs/showcase/statistik.webp" alt="Statistikseite mit Kennzahlen und Diagrammen">
+<img src="docs/showcase/statistik.webp" alt="Statistikseite mit mittlerer Dauer bis zur Entscheidung und ihrer Verteilung">
 
 </td>
 </tr>
@@ -100,7 +100,7 @@ cd buergerportal
 docker compose up --build
 ```
 
-Danach ist das Portal unter <http://localhost:8000> erreichbar. Beim ersten Start entstehen 115 Demo-Anliegen und diese Konten:
+Danach ist das Portal unter <http://localhost:8000> erreichbar. Beim ersten Start entstehen rund 130 Demo-Anliegen und diese Konten:
 
 | Rolle         | Benutzername  | Passwort    |
 | ------------- | ------------- | ----------- |
@@ -128,7 +128,7 @@ flowchart LR
     subgraph Django
         direction TB
         V[views<br>Rechte und Eingaben] --> S[services<br>Fachregeln, Transaktionen]
-        V --> A[abfragen<br>Listen und Statistik]
+        V --> A[abfragen, statistik<br>Listen und Auswertungen]
         S --> O[models]
         A --> O
     end
@@ -142,7 +142,7 @@ Views prüfen Rechte und Eingaben und rufen dann `services` auf. Fachregeln steh
 | --------- | ------------------------------------------------------------------- |
 | Backend   | Python 3.15, Django 6.1, psycopg 3 mit Verbindungspool              |
 | Datenbank | PostgreSQL 19                                                       |
-| Frontend  | Django-Templates, React 19, TypeScript 6, Vite 8, Chart.js 4        |
+| Frontend  | Django-Templates, React 19, TypeScript 6, Vite 8                    |
 | Betrieb   | Docker, Gunicorn, WhiteNoise                                        |
 | Qualität  | pytest, Vitest, Ruff, mypy (strict), ESLint, Prettier               |
 | Pakete    | uv (`uv.lock`) und npm (`package-lock.json`), beide mit Prüfsummen  |
@@ -158,13 +158,14 @@ portal/
   models.py     Datenmodell
   workflow.py   Vorlage der sieben Schritte
   services.py   alle schreibenden Abläufe mit Fachregeln, Transaktionen und Sperren
-  abfragen.py   lesende Abfragen für Listen, Übersichten und Statistik
+  abfragen.py   lesende Abfragen für Startseite, Listen und Übersichten
+  statistik.py  Auswertungen des öffentlichen Berichts und Rohdaten
   views/        HTTP-Schicht: öffentlich, Vorgang, Übersichten, Medien
   demo/         Demo-Daten und statischer Export
 frontend/src/
   site/         Verhalten aller Seiten (Menüs, Filter, Benachrichtigungen)
   home/         React-Startseite
-  statistik/    Diagramme
+  statistik/    Anzeige der Werte in den Diagrammen
   demo/         Ersatz für Serverfunktionen in der Live-Demo
 templates/    Seiten und Bausteine
 tests/        Backend-Tests

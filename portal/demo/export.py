@@ -94,7 +94,8 @@ class StatischerExport:
         (self.ziel / '404.html').write_text(_CSRF.sub('', inhalt), encoding='utf-8')
 
     def _schreibe(self, pfad: str, inhalt: str) -> None:
-        datei = self.ziel / pfad / 'index.html'
+        ist_seite = not Path(pfad).suffix
+        datei = self.ziel / pfad / 'index.html' if ist_seite else self.ziel / pfad
         datei.parent.mkdir(parents=True, exist_ok=True)
-        datei.write_text(inhalt, encoding='utf-8')
-        self.seiten += 1
+        datei.write_text(inhalt, encoding='utf-8', newline='')
+        self.seiten += ist_seite

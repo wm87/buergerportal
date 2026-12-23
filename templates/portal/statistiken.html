@@ -1,193 +1,214 @@
 {% extends 'base.html' %}
 {% load static humanize django_vite %}
-{% block title %}Statistiken – Bürger Portal{% endblock %}
+{% block title %}Statistik – Bürger Portal{% endblock %}
 
 {% block extra_css %}
 {{ block.super }}
-<link href="{% static 'css/statistics.css' %}" rel="stylesheet">
+<link href="{% static 'css/statistik.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
-<div class="page-wide">
-    <header class="stats-header">
-        <div>
-            <span class="stats-eyebrow">Öffentlicher Transparenzbericht</span>
-            <h1>Statistiken &amp; Transparenz</h1>
-            <p>Entwicklung, Status und Ergebnisse der veröffentlichten Anliegen.</p>
+<header class="bericht-kopf">
+    <div class="bericht-breite">
+        <div class="bericht-titel">
+            <h1>Was aus den Anliegen wird</h1>
+            <p>Wie lange Entscheidungen dauern, wie sie ausfallen und was noch offen ist. Ausgewertet sind alle {{ anliegen|intcomma }} öffentlichen Anliegen, Stand {{ stichtag|date:"j. F Y" }}.</p>
         </div>
-        <div class="stats-report-meta">
-            <span>Auswertung erstellt am</span>
-            <strong>{{ report_date|date:"d.m.Y" }}</strong>
-            <span>Berichtszeitraum {{ report_year_start }}–{{ report_year_end }}</span>
-        </div>
-    </header>
 
-    <!-- ── Hero KPIs ── -->
-    <section class="stat-kpi-hero" aria-label="Zentrale Kennzahlen">
-        <div class="kpi-hero-card kpi-h-accent">
-            <div class="kpi-hero-label">Anliegen gesamt</div>
-            <div class="kpi-hero-value">{{ kpi.total|intcomma }}</div>
-            <div class="kpi-hero-sub">Veröffentlichte Anliegen im Portal</div>
-            <div class="year-sparkline" id="spark-total" aria-hidden="true"></div>
-        </div>
-        <div class="kpi-hero-card kpi-h-green">
-            <div class="kpi-hero-label">Genehmigungsquote</div>
-            <div class="kpi-hero-value">{{ kpi.quote }}%</div>
-            <div class="kpi-hero-sub">{{ kpi.genehmigt|intcomma }} von {{ kpi.binary_decisions|intcomma }} eindeutigen Ja/Nein-Entscheidungen genehmigt</div>
-        </div>
-        <div class="kpi-hero-card kpi-h-amber">
-            <div class="kpi-hero-label">Abgeschlossen</div>
-            <div class="kpi-hero-value">{{ kpi.abgeschlossen|intcomma }}</div>
-            <div class="kpi-hero-sub">{{ kpi.completion_rate }}% der veröffentlichten Anliegen</div>
-        </div>
-        <div class="kpi-hero-card kpi-h-red">
-            <div class="kpi-hero-label">Abgelehnt</div>
-            <div class="kpi-hero-value">{{ kpi.abgelehnt|intcomma }}</div>
-            <div class="kpi-hero-sub">{{ kpi.rejection_rate }}% der eindeutigen Ja/Nein-Entscheidungen</div>
+        <section class="dauer" aria-labelledby="dauer-titel">
+            {% if dauer %}
+            <div class="dauer-text">
+                <h2 id="dauer-titel">Dauer bis zur Entscheidung</h2>
+                <p class="dauer-zahl"><strong>{{ dauer.median }}</strong> Tage</p>
+                <p>In dieser Zeit war die Hälfte aller Anliegen entschieden, gerechnet ab der Einreichung.</p>
+                <p>Vorgesehen sind höchstens {{ plantage }} Tage. Das gelang bei <b>{{ dauer.im_plan|intcomma }} von {{ entschieden|intcomma }}</b> Entscheidungen ({{ dauer.im_plan_prozent }} %).</p>
+            </div>
+            <div class="dauer-bild">
+                <div class="diagramm" data-diagramm role="group" aria-label="Verteilung der Dauer bis zur Entscheidung">
+                    <p class="achsentitel" aria-hidden="true">Anzahl Entscheidungen</p>
+                    <svg class="achse-y" aria-hidden="true">{% for s in dauer.skala %}<text x="100%" y="{{ s.y }}">{{ s.wert }}</text>{% endfor %}</svg>
+                    <svg class="flaeche" aria-hidden="true">
+                        {% for s in dauer.skala %}<line class="raster" x2="100%" y1="{{ s.y }}" y2="{{ s.y }}"/>{% endfor %}
+                        {% for k in dauer.klassen %}<g class="marke" data-tipp="{{ k.tipp }}"><rect class="treffer" x="{{ k.x }}" width="{{ k.breite }}" height="100%"/>{% for s in k.saeulen %}<rect class="klasse teil-{{ s.art }}" x="{{ k.x }}" width="{{ k.breite }}" y="{{ s.y }}" height="{{ s.hoehe }}"/>{% endfor %}</g>{% endfor %}
+                        <line class="planlinie" x1="{{ dauer.planlinie }}" x2="{{ dauer.planlinie }}" y2="100%"/>
+                        <text class="plantext{% if dauer.planlinie_rechts %} plantext-links{% endif %}" x="{{ dauer.planlinie }}" y="13" dx="{% if dauer.planlinie_rechts %}-8{% else %}8{% endif %}">vorgesehen: {{ plantage }} Tage</text>
+                    </svg>
+                    <svg class="achse-x" aria-hidden="true">{% for k in dauer.klassen %}<text class="{% cycle 'ungerade' 'gerade' %}" x="{{ k.mitte }}" y="14">{{ k.name }}</text>{% endfor %}</svg>
+                    <p class="achsentitel achsentitel-x" aria-hidden="true">Tage von der Einreichung bis zur Entscheidung</p>
+                </div>
+                <details class="als-tabelle">
+                    <summary>Als Tabelle anzeigen</summary>
+                    <div class="table-scroll">
+                        <table class="zahlen">
+                            <thead><tr><th scope="col">Tage bis zur Entscheidung</th><th scope="col">Entscheidungen</th></tr></thead>
+                            <tbody>{% for k in dauer.klassen %}<tr><th scope="row">{{ k.name }}</th><td>{{ k.anzahl }}</td></tr>{% endfor %}</tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+            {% else %}
+            <div class="dauer-text">
+                <h2 id="dauer-titel">Dauer bis zur Entscheidung</h2>
+                <p>Bisher ist noch kein öffentliches Anliegen entschieden. Vorgesehen sind höchstens {{ plantage }} Tage.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</header>
+
+<div class="bericht-breite bericht-inhalt">
+    {% if entschieden %}
+    <section class="card tafel" aria-labelledby="ergebnis-titel">
+        <h2 id="ergebnis-titel">Ergebnisse</h2>
+        <p class="tafel-aussage"><b>{{ positiv|intcomma }} von {{ entschieden|intcomma }}</b> Entscheidungen {{ positiv|pluralize:"gab,gaben" }} dem Anliegen ganz oder teilweise statt.</p>
+        <div data-diagramm role="group" aria-label="Ergebnisse aller Entscheidungen">{% include 'portal/statistik/balken.html' with abschnitte=ergebnis gross=True only %}</div>
+        <ul class="legende">
+            {% for a in ergebnis %}<li><span class="farbe farbe-{{ a.art }}"></span>{{ a.name }} <b>{{ a.anzahl|intcomma }}</b></li>{% endfor %}
+        </ul>
+
+        <h3 id="themen-titel">Nach Thema</h3>
+        <div class="themen" role="table" aria-labelledby="themen-titel" data-diagramm>
+            <div class="thema thema-kopf" role="row">
+                <span role="columnheader">Thema</span>
+                <span role="columnheader">Anliegen</span>
+                <span role="columnheader">Ergebnisse</span>
+                <span role="columnheader">Ganz oder teilweise genehmigt</span>
+                <span role="columnheader">Dauer im Mittel</span>
+            </div>
+            {% for t in themen %}
+            <div class="thema" role="row">
+                <span class="thema-name" role="rowheader"><a href="{% url 'portal:antraege_liste' %}?kat={{ t.code }}">{% include 'components/icon.html' with name=t.symbol %}{{ t.name }}</a></span>
+                <span class="thema-anzahl" role="cell">{{ t.anliegen|intcomma }}<span class="nur-schmal"> Anliegen</span></span>
+                <span class="thema-balken" role="cell">{% include 'portal/statistik/balken.html' with abschnitte=t.abschnitte gross=False only %}<span class="sr-only">{% for a in t.abschnitte %}{{ a.anzahl }} {{ a.name }}{% if not forloop.last %}, {% endif %}{% empty %}noch keine{% endfor %}</span></span>
+                <span class="thema-quote" role="cell">{% if t.entschieden %}{{ t.positiv }} von {{ t.entschieden }}<span class="nur-schmal"> genehmigt</span>{% else %}–{% endif %}</span>
+                <span class="thema-dauer" role="cell">{% if t.dauer is not None %}{{ t.dauer }} Tage{% else %}–{% endif %}</span>
+            </div>
+            {% endfor %}
         </div>
     </section>
+    {% endif %}
 
-    <aside class="stats-scope-note" aria-label="Methodik und Datenumfang">
-        <span class="stats-scope-mark" aria-hidden="true">i</span>
-        <div class="stats-scope-copy">
-            <strong>Datengrundlage &amp; Methodik</strong>
-            <p>Berücksichtigt werden ausschließlich veröffentlichte Anliegen.</p>
-            <p>
-                Die Quoten basieren auf {{ kpi.binary_decisions|intcomma }} eindeutigen Genehmigt- oder Abgelehnt-Fällen
-                von {{ kpi.all_decisions|intcomma }} erfassten Entscheidungsergebnissen. Weitere
-                {{ kpi.other_decisions|intcomma }} Ergebnisse, etwa Teilgenehmigungen oder Vertagungen, sind ausgenommen.
-            </p>
-            <p>Der Jahrgang {{ report_year_end }} ist vorläufig und nicht direkt mit abgeschlossenen Jahrgängen vergleichbar.</p>
+    <div class="tafel-paar">
+        <section class="card tafel" aria-labelledby="jahre-titel">
+            <h2 id="jahre-titel">Eingang und Entscheidung</h2>
+            {% with jahr=jahre|last %}
+            <p class="tafel-aussage">{{ jahr.jahr }} {{ jahr.eingegangen|pluralize:"ging,gingen" }} bisher <b>{{ jahr.eingegangen|intcomma }}</b> Anliegen ein, <b>{{ jahr.entschieden|intcomma }}</b> {{ jahr.entschieden|pluralize:"wurde,wurden" }} entschieden.</p>
+            {% endwith %}
+            <ul class="legende">
+                <li><span class="farbe farbe-eingegangen"></span>eingegangen</li>
+                <li><span class="farbe farbe-entschieden"></span>entschieden</li>
+            </ul>
+            <div class="diagramm" data-diagramm role="group" aria-label="Eingegangene und entschiedene Anliegen je Jahr, Werte in der Jahrestabelle">
+                <svg class="achse-y" aria-hidden="true">{% for s in jahresbild.skala %}<text x="100%" y="{{ s.y }}">{{ s.wert }}</text>{% endfor %}</svg>
+                <svg class="flaeche" aria-hidden="true">
+                    {% for s in jahresbild.skala %}<line class="raster" x2="100%" y1="{{ s.y }}" y2="{{ s.y }}"/>{% endfor %}
+                    {% for g in jahresbild.gruppen %}<g class="marke" data-tipp="{{ g.tipp }}"><rect class="treffer" x="{{ g.x }}" width="{{ g.breite }}" height="100%"/>{% for s in g.saeulen %}<rect class="saeule saeule-{% cycle 'links' 'rechts' %} teil-{{ s.art }}" x="{{ g.mitte }}" y="{{ s.y }}" height="{{ s.hoehe }}"/>{% endfor %}</g>{% endfor %}
+                </svg>
+                <svg class="achse-x" aria-hidden="true">{% for g in jahresbild.gruppen %}<text class="{% cycle 'gerade' 'ungerade' %}" x="{{ g.mitte }}" y="14">{{ g.name }}</text>{% endfor %}</svg>
+            </div>
+        </section>
+
+        <section class="card tafel" aria-labelledby="offen-titel">
+            <h2 id="offen-titel">Derzeit offen</h2>
+            {% if offen.gesamt %}
+            <p class="tafel-aussage"><b>{{ offen.gesamt|intcomma }}</b> Anliegen {{ offen.gesamt|pluralize:"wartet,warten" }} auf eine Entscheidung.
+                {% if offen.verspaetet %}Bei <b>{{ offen.verspaetet|intcomma }}</b> davon ist die Frist des laufenden Schritts überschritten.{% else %}Alle liegen in der Frist.{% endif %}</p>
+            <ol class="stationen">
+                {% for s in offen.stationen %}
+                <li><a href="{% url 'portal:antraege_liste' %}?status={{ s.code }}">
+                    <span>{{ s.name }}</span>
+                    <svg class="station-balken" aria-hidden="true"><rect class="teil-entschieden" width="{{ s.breite }}" height="100%" rx="4"/><rect class="teil-entschieden" width="{% if s.anzahl %}4{% else %}0{% endif %}" height="100%"/><text x="{{ s.breite }}" dx="8" y="50%">{{ s.anzahl }}</text></svg>
+                    <span class="sr-only">{{ s.anzahl }}</span>
+                </a></li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="tafel-aussage">{% if anliegen %}Alle öffentlichen Anliegen sind entschieden.{% else %}Bisher liegt kein öffentliches Anliegen vor.{% endif %}</p>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if votum.stimmen %}
+    <section class="card tafel votum" aria-labelledby="votum-titel">
+        <div>
+            <h2 id="votum-titel">Bürgervotum und Entscheidung</h2>
+            {% if votum.bewertbar %}
+            <p class="tafel-aussage">In <b>{{ votum.gefolgt|intcomma }} von {{ votum.bewertbar|intcomma }}</b> Fällen ({{ votum.gefolgt_prozent }} %) entschied die Verwaltung so, wie die Mehrheit abgestimmt hatte.</p>
+            {% endif %}
+            <dl class="beteiligung">
+                <div><dt>abgegebene Stimmen</dt><dd>{{ votum.stimmen|intcomma }}</dd></div>
+                <div><dt>Stimmen je Abstimmung</dt><dd>{{ votum.je_abstimmung|intcomma }}</dd></div>
+                <div><dt>Kommentare von Bürgern</dt><dd>{{ votum.kommentare|intcomma }}</dd></div>
+            </dl>
         </div>
-    </aside>
-
-    <!-- ── Row 1: Trend + Donut ── -->
-    <div class="charts-grid-2">
-        <section class="card chart-card" aria-labelledby="annual-chart-title">
-            <span class="chart-section-label">Jahresverlauf</span>
-            <h2 class="chart-h" id="annual-chart-title">Einreichungen und Bearbeitung</h2>
-            <p class="chart-p" id="annual-chart-description">Anliegen nach Einreichungsjahr; aktuelle Abschlüsse und Entscheidungsergebnisse sind dem jeweiligen Jahrgang zugeordnet.</p>
-            <canvas height="200" id="trendChart" role="img" aria-label="Jahresvergleich eingereichter, abgeschlossener und genehmigter Anliegen" aria-describedby="annual-chart-description"></canvas>
-        </section>
-        <section class="card chart-card" aria-labelledby="category-chart-title">
-            <span class="chart-section-label">Kategorien</span>
-            <h2 class="chart-h" id="category-chart-title">Anliegen nach Art</h2>
-            <p class="chart-p" id="category-chart-description">Veröffentlichte Anliegen im gesamten Portalbestand.</p>
-            <canvas height="200" id="katChart" role="img" aria-label="Verteilung veröffentlichter Anliegen nach Kategorie" aria-describedby="category-chart-description"></canvas>
-            <div class="stat-row-mini" id="kat-legend" role="list" aria-label="Kategorien mit Fallzahlen"></div>
-        </section>
-    </div>
-
-    <!-- ── Row 2: Bar + Doughnut + Area ── -->
-    <div class="charts-grid-3">
-        <section class="card chart-card" aria-labelledby="decision-chart-title">
-            <span class="chart-section-label">Entscheidungen</span>
-            <h2 class="chart-h" id="decision-chart-title">Genehmigt und abgelehnt</h2>
-            <p class="chart-p" id="decision-chart-description">Eindeutige Ergebnisse, nach Einreichungsjahr des Antrags gruppiert.</p>
-            <canvas height="220" id="entscheidungChart" role="img" aria-label="Genehmigte und abgelehnte Anliegen nach Einreichungsjahr" aria-describedby="decision-chart-description"></canvas>
-        </section>
-        <section class="card chart-card" aria-labelledby="status-chart-title">
-            <span class="chart-section-label">Status</span>
-            <h2 class="chart-h" id="status-chart-title">Aktueller Bearbeitungsstand</h2>
-            <p class="chart-p" id="status-chart-description">Statusverteilung aller veröffentlichten Anliegen.</p>
-            <canvas height="220" id="statusChart" role="img" aria-label="Verteilung der Anliegen nach aktuellem Status" aria-describedby="status-chart-description"></canvas>
-        </section>
-        <section class="card chart-card" aria-labelledby="cumulative-chart-title">
-            <span class="chart-section-label">Wachstum</span>
-            <h2 class="chart-h" id="cumulative-chart-title">Kumulierte Einreichungen</h2>
-            <p class="chart-p" id="cumulative-chart-description">Aufsummiert innerhalb des dargestellten Zehnjahreszeitraums.</p>
-            <canvas height="220" id="kumulChart" role="img" aria-label="Kumulierte Einreichungen im Zehnjahreszeitraum" aria-describedby="cumulative-chart-description"></canvas>
-        </section>
-    </div>
-
-    <!-- ── Row 3: Priorities + Monthly avg ── -->
-    <div class="charts-grid-equal">
-        <section class="card chart-card" aria-labelledby="priority-chart-title">
-            <span class="chart-section-label">Prioritäten</span>
-            <h2 class="chart-h" id="priority-chart-title">Dringlichkeit der Anliegen</h2>
-            <p class="chart-p" id="priority-chart-description">Verteilung nach Prioritätsstufen im öffentlichen Bestand.</p>
-            <canvas height="200" id="prioChart" role="img" aria-label="Anliegen nach Prioritätsstufe" aria-describedby="priority-chart-description"></canvas>
-        </section>
-        <section class="card chart-card" aria-labelledby="completion-chart-title">
-            <span class="chart-section-label">Abschlussquote</span>
-            <h2 class="chart-h" id="completion-chart-title">Abgeschlossene Anliegen je Jahrgang</h2>
-            <p class="chart-p" id="completion-chart-description">Anteil des jeweiligen Einreichungsjahrgangs, der heute abgeschlossen ist; jüngere Jahrgänge sind noch nicht ausgereift.</p>
-            <canvas height="200" id="quoteChart" role="img" aria-label="Abschlussanteil nach Einreichungsjahrgang" aria-describedby="completion-chart-description"></canvas>
-        </section>
-    </div>
-
-    <section class="card" aria-labelledby="year-table-title">
-        <div class="card-header">
-            <h2 id="year-table-title">Jahrgangsübersicht</h2>
-            <span class="badge badge-blue">{{ jahres_daten|length }} Jahrgänge</span>
+        {% if votum.mehrheiten %}
+        <div class="mehrheiten" data-diagramm role="group" aria-label="Entscheidungen nach Mehrheit der Abstimmung">
+            {% for m in votum.mehrheiten %}
+            <div>
+                <p><b>{{ m.name }}</b> <span>{{ m.anzahl|intcomma }} {{ m.anzahl|pluralize:"Fall,Fälle" }}</span></p>
+                {% include 'portal/statistik/balken.html' with abschnitte=m.abschnitte gross=True only %}
+                <p class="sr-only">{% for a in m.abschnitte %}{{ a.anzahl }} {{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            </div>
+            {% endfor %}
+            <ul class="legende">
+                {% for art, name in ausgaenge.items %}{% if art != 'vertagt' %}<li><span class="farbe farbe-{{ art }}"></span>{{ name }}</li>{% endif %}{% endfor %}
+            </ul>
         </div>
-        <div class="table-scroll">
-            <table class="stat-table" aria-describedby="year-table-note">
-                <caption class="sr-only">Kennzahlen nach Antragsjahrgang; der aktuelle Jahrgang ist vorläufig.</caption>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="card tafel" aria-labelledby="tabelle-titel">
+        <h2 id="tabelle-titel">Alle Jahre im Vergleich</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Jahrestabelle, seitlich verschiebbar">
+            <table class="zahlen">
                 <thead>
                 <tr>
-                    <th scope="col">Einreichungsjahr</th>
-                    <th scope="col">Eingereicht</th>
-                    <th scope="col">Abgeschlossen</th>
-                    <th scope="col">Genehmigt*</th>
-                    <th scope="col">Abgelehnt*</th>
-                    <th scope="col">Genehmigungsquote*</th>
-                    <th scope="col">Abschlussanteil</th>
-                    <th scope="col">Einreichungstrend</th>
+                    <th scope="col">Jahr</th>
+                    <th scope="col">Eingegangen</th>
+                    <th scope="col">Entschieden</th>
+                    <th scope="col">Ganz oder teilweise genehmigt</th>
+                    <th scope="col">Dauer im Mittel</th>
+                    <th scope="col">In höchstens {{ plantage }} Tagen</th>
                 </tr>
                 </thead>
                 <tbody>
-                {% for d in jahres_daten reversed %}
+                {% for j in jahre reversed %}
                 <tr>
-                    <td class="year-col">
-                        {% if d.is_current_year %}
-                        <span class="year-current">{{ d.year }} <span class="year-current-label">laufend</span></span>
-                        {% else %}{{ d.year }}{% endif %}
-                    </td>
-                    <td><strong>{{ d.eingereicht }}</strong></td>
-                    <td class="stat-cell-complete">{{ d.abgeschlossen }}</td>
-                    <td class="stat-cell-approved">{{ d.genehmigt }}</td>
-                    <td class="stat-cell-rejected">{{ d.abgelehnt }}</td>
-                    <td>
-                        {% if d.genehmigungsquote is not None %}
-                        <div class="stat-rate">
-                            <div class="stat-rate-track">
-                                <div class="stat-rate-fill" data-pct="{{ d.genehmigungsquote }}"></div>
-                            </div>
-                            <span class="stat-rate-value">{{ d.genehmigungsquote }}%</span>
-                        </div>
-                        {% else %}<span class="stat-empty-value">—</span>{% endif %}
-                    </td>
-                    <td>
-                        {% if d.abschlussquote is not None %}
-                        <span class="stat-rate-value">{{ d.abschlussquote }}%</span>
-                        {% else %}<span class="stat-empty-value">—</span>{% endif %}
-                    </td>
-                    <td>
-                        {% if d.trend == 'up' %}
-                        <span class="badge-trend badge-up">↑ Mehr als Vorjahr</span>
-                        {% elif d.trend == 'down' %}
-                        <span class="badge-trend badge-down">↓ Weniger als Vorjahr</span>
-                        {% elif d.trend == 'steady' %}
-                        <span class="badge-trend badge-eq">→ Unverändert</span>
-                        {% elif d.trend == 'in_progress' %}
-                        <span class="badge-trend badge-eq">Laufendes Jahr</span>
-                        {% else %}
-                        <span class="badge-trend badge-eq">— Kein Vorjahreswert</span>
-                        {% endif %}
-                    </td>
+                    <th scope="row">{{ j.jahr }}{% if j.laufend %} <span>bis heute</span>{% endif %}</th>
+                    <td>{{ j.eingegangen|intcomma }}</td>
+                    <td>{{ j.entschieden|intcomma }}</td>
+                    <td>{% if j.entschieden %}{{ j.positiv|intcomma }}{% else %}–{% endif %}</td>
+                    <td>{% if j.dauer is not None %}{{ j.dauer }} Tage{% else %}–{% endif %}</td>
+                    <td>{% if j.entschieden %}{{ j.im_plan|intcomma }}{% else %}–{% endif %}</td>
                 </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
-        <p class="stat-year-note" id="year-table-note">
-            * Entscheidungen werden dem Einreichungsjahr des Antrags zugeordnet. Die Genehmigungsquote umfasst nur eindeutige Genehmigungen und Ablehnungen.
-            Der Abschlussanteil zeigt den heutigen Bearbeitungsstand des jeweiligen Jahrgangs; der laufende Jahrgang ist nicht mit Vorjahren vergleichbar.
-        </p>
+    </section>
+
+    <section class="grundlage" aria-labelledby="grundlage-titel">
+        <div>
+            <h2 id="grundlage-titel">So wird gezählt</h2>
+            <dl>
+                <dt>Anliegen</dt>
+                <dd>Nur veröffentlichte. Eingänge zählen im Jahr der Einreichung, Entscheidungen im Jahr der Entscheidung.</dd>
+                <dt>Dauer im Mittel</dt>
+                <dd>Der Median in Kalendertagen: Die eine Hälfte ging schneller, die andere dauerte länger.</dd>
+                <dt>Vorgesehene Dauer</dt>
+                <dd>{{ plantage }} Tage, die Summe der Fristen aller Schritte bis zur Entscheidung.</dd>
+                <dt>Bürgervotum</dt>
+                <dd>Verglichen wird die Mehrheit aus Dafür und Dagegen. Vertagte Fälle, weitergeleitete Fälle und Stimmengleichheit bleiben außen vor.</dd>
+            </dl>
+        </div>
+        <div class="rohdaten">
+            <h2>Selbst nachrechnen</h2>
+            <p>Alle Zahlen dieser Seite beruhen auf einer Tabelle mit einer Zeile je Anliegen, ohne Namen und Freitext.</p>
+            <a class="btn btn-primary" href="{% url 'portal:statistik_csv' %}" download>{% include 'components/icon.html' with name='laden' %}Tabelle herunterladen (CSV)</a>
+        </div>
     </section>
 </div>
-{{ chart_data|json_script:"statistics-data" }}
 {% endblock %}
 
 {% block extra_js %}{% vite_asset 'src/statistik/main.ts' %}{% endblock %}

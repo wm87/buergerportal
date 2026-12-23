@@ -8,6 +8,7 @@ urlpatterns = [
     path('', uebersichten.dashboard, name='dashboard'),
     path('behoerden/', uebersichten.behoerden_dashboard, name='behoerden_dashboard'),
     path('statistiken/', oeffentlich.statistiken, name='statistiken'),
+    path('statistiken/anliegen.csv', oeffentlich.statistik_csv, name='statistik_csv'),
     # Anliegen
     path('antraege/', oeffentlich.antraege_liste, name='antraege_liste'),
     path('antraege/neu/', vorgang.antrag_erstellen, name='antrag_erstellen'),
