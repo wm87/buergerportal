@@ -18,6 +18,9 @@ export default defineConfig({
     // Django liefert die Seiten von einem anderen Port aus.
     cors: { origin: /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/ },
     origin: `http://127.0.0.1:${port}`,
+    // Unter Windows erfährt der Container nicht, wenn sich eine eingebundene Datei ändert.
+    // Dann sieht Vite selbst einmal pro Sekunde nach.
+    watch: { usePolling: process.env.VITE_POLLING === 'true', interval: 1000 },
   },
   build: {
     outDir: pfad('../static/dist/'),

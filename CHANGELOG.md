@@ -36,6 +36,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Behoben
 
+- Unter Windows bemerkte der Entwicklungsserver Änderungen am Frontend erst nach einem Neustart
 - Navigation, Verwaltungsfilter und Karten liefen bei mittleren Bildschirmbreiten über den Rand
 
 ## [2.0.0] – 2026-12-23

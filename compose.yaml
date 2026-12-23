@@ -23,6 +23,7 @@ services:
     init: true
     environment:
       VITE_PORT: ${VITE_PORT:-5173}
+      VITE_POLLING: ${VITE_POLLING:-true}
     ports:
       - '127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
     volumes:
