@@ -2,6 +2,12 @@
 
 Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Neu
+
+- Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen
+
 ## [2.0.0] – 2026-12-23
 
 ### Vor dem Umstieg beachten
@@ -47,4 +53,5 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 - `django-crispy-forms`, `crispy-bootstrap5` (ungenutzt) und `django-widget-tweaks`
 
+[Unveröffentlicht]: https://github.com/wm87/buergerportal/compare/v2.0.0...main
 [2.0.0]: https://github.com/wm87/buergerportal/releases/tag/v2.0.0

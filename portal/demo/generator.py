@@ -1,6 +1,7 @@
 """Erzeugt zusammenhängende Demo-Daten über zehn Jahre."""
 
 import random
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -8,16 +9,25 @@ from typing import Any
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from accounts.models import CustomUser
-from portal.models import Abstimmung, Antrag, Entscheidung, Kommentar, WorkflowSchritt
-from portal.workflow import WORKFLOW_TEMPLATE
+from portal.models import (
+    Abstimmung,
+    Antrag,
+    Benachrichtigung,
+    Entscheidung,
+    Kommentar,
+    WorkflowSchritt,
+)
+from portal.workflow import SCHRITT_BETEILIGUNG, WORKFLOW_TEMPLATE
 
 from .inhalte import ALL_TEMPLATES, ENTSCHEIDUNGEN, KOMMENTARE_BEHOERDE, KOMMENTARE_BUERGER
 
 S = Antrag.Status
 E = Entscheidung.Ergebnis
 Rolle = CustomUser.Rolle
+Typ = Benachrichtigung.Typ
 
 PASSWORT_DEMO = 'demo1234'
 PASSWORT_ADMIN = 'admin1234'
@@ -46,6 +56,10 @@ RECHTSMITTEL = (
     'Gegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe '
     'Widerspruch bei der erlassenden Behörde eingelegt werden.'
 )
+
+# Meldungen der letzten 30 Tage sind ungelesen; was über 90 Tage zurückliegt, entfällt.
+UNGELESEN_TAGE = 30
+MELDUNGEN_TAGE = 90
 
 # Ältere Jahrgänge sind häufiger erledigt: Mindestalter in Jahren -> Statusgewichte.
 STATUS_NACH_ALTER: tuple[tuple[int, dict[S, int]], ...] = (
@@ -111,6 +125,7 @@ class DemoGenerator:
         for jahr, menge in enumerate(JAHRESMENGEN, start=erstes_jahr):
             for vorlage in self.zufall.sample(ALL_TEMPLATES, min(menge, len(ALL_TEMPLATES))):
                 self._anliegen(jahr, vorlage)
+        self._benachrichtigungen()
 
     # ── Konten ───────────────────────────────────────────────────────────────
     def _konten(self) -> None:
@@ -270,6 +285,54 @@ class DemoGenerator:
         )
         tag = self._zwischen(eingang + timedelta(days=50), eingang + timedelta(days=59))
         Entscheidung.objects.filter(pk=entscheidung.pk).update(erstellt_am=self._uhrzeit(tag))
+
+    # ── Benachrichtigungen ───────────────────────────────────────────────────
+    def _benachrichtigungen(self) -> None:
+        """Legt an, was die Anwendung zu den erzeugten Ereignissen verschickt hätte."""
+        paare: list[tuple[Benachrichtigung, datetime]] = []
+        antraege = Antrag.objects.select_related(
+            'ersteller', 'zugewiesen_an', 'entscheidung__amtstraeger'
+        ).prefetch_related('workflow_schritte__bearbeiter', 'kommentare__autor')
+        for antrag in antraege:
+            for typ, text, zeitpunkt, ausloeser in self._ereignisse(antrag):
+                alter = (self.heute - timezone.localtime(zeitpunkt).date()).days
+                if alter > MELDUNGEN_TAGE:
+                    continue
+                for person in (antrag.ersteller, antrag.zugewiesen_an):
+                    if person is None or person == ausloeser:
+                        continue
+                    # Die Verwaltungsübersicht hat keine Liste, ungelesene wären dort unerreichbar.
+                    gelesen = alter > UNGELESEN_TAGE or person.ist_amtstraeger
+                    meldung = Benachrichtigung(
+                        empfaenger=person, typ=typ, antrag=antrag, text=text, gelesen=gelesen
+                    )
+                    paare.append((meldung, zeitpunkt))
+
+        meldungen = Benachrichtigung.objects.bulk_create(meldung for meldung, _ in paare)
+        # auto_now_add lässt sich nur nachträglich überschreiben.
+        for meldung, zeitpunkt in paare:
+            meldung.erstellt_am = zeitpunkt
+        Benachrichtigung.objects.bulk_update(meldungen, ['erstellt_am'])
+
+    @staticmethod
+    def _ereignisse(antrag: Antrag) -> Iterator[tuple[Typ, str, datetime, CustomUser | None]]:
+        """Ereignisse eines Vorgangs mit Text, Zeitpunkt und auslösender Person."""
+        for kommentar in antrag.kommentare.all():
+            text = f'Neuer Kommentar zu Antrag {antrag.aktenzeichen}'
+            yield Typ.KOMMENTAR, text, kommentar.erstellt_am, kommentar.autor
+        for schritt in antrag.workflow_schritte.all():
+            if schritt.schritt_nr == 1 or schritt.abgeschlossen_am is None:
+                continue
+            text = f'Schritt {schritt.schritt_nr} abgeschlossen: {schritt.bezeichnung}'
+            yield Typ.STATUS, text, schritt.abgeschlossen_am, schritt.bearbeiter
+            if schritt.schritt_nr == SCHRITT_BETEILIGUNG - 1 and antrag.abstimmung_ende:
+                ende = date_format(antrag.abstimmung_ende, 'd.m.Y')
+                text = f'Abstimmung zu {antrag.aktenzeichen} läuft bis {ende}'
+                yield Typ.ABSTIMMUNG, text, schritt.abgeschlossen_am, None
+        if entscheidung := getattr(antrag, 'entscheidung', None):
+            ergebnis = entscheidung.get_ergebnis_display()
+            text = f'Entscheidung zu Antrag {antrag.aktenzeichen}: {ergebnis}'
+            yield Typ.ENTSCHEIDUNG, text, entscheidung.erstellt_am, entscheidung.amtstraeger
 
     # ── Hilfen ───────────────────────────────────────────────────────────────
     def _gewichtet[T](self, gewichte: dict[T, int]) -> T:

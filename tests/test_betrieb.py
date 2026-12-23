@@ -18,7 +18,7 @@ from django.utils import timezone
 from accounts.models import CustomUser
 from config import env
 from core.protokoll import JsonFormatter, RequestIdFilter
-from portal.models import Antrag, Kommentar
+from portal.models import Antrag, Benachrichtigung, Kommentar
 
 JSON_DATEN = re.compile(r'<script [^>]*application/json.*?</script>', re.DOTALL)
 
@@ -201,6 +201,30 @@ def test_demo_daten_sind_plausibel_und_werden_nicht_verdoppelt():
     assert Antrag.objects.count() == anzahl
     call_command('demo_data', clear=True, stdout=ausgabe)
     assert Antrag.objects.count() == anzahl
+
+
+@pytest.mark.django_db
+def test_demo_benachrichtigungen_passen_zu_den_vorgaengen(client):
+    call_command('demo_data', stdout=StringIO())
+    meldungen = Benachrichtigung.objects.select_related('antrag', 'empfaenger')
+    assert not meldungen.filter(erstellt_am__gt=timezone.now()).exists()
+    for meldung in meldungen:
+        assert meldung.empfaenger_id in {
+            meldung.antrag.ersteller_id,
+            meldung.antrag.zugewiesen_an_id,
+        }
+        assert meldung.erstellt_am >= meldung.antrag.erstellt_am.replace(hour=0, minute=0)
+        if 'BP-' in meldung.text:
+            assert meldung.antrag.aktenzeichen in meldung.text
+
+    ungelesen = meldungen.filter(gelesen=False)
+    assert not ungelesen.exclude(empfaenger__rolle='buerger').exists()
+    max_mueller = CustomUser.objects.get(username='max.mueller')
+    anzahl = ungelesen.filter(empfaenger=max_mueller).count()
+    assert anzahl > 0
+    client.force_login(max_mueller)
+    kontext = client.get(reverse('portal:dashboard')).context
+    assert (kontext['stats']['ungelesen'], len(kontext['notifs'])) == (anzahl, min(anzahl, 8))
 
 
 @pytest.mark.django_db
