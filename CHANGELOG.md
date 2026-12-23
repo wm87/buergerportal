@@ -7,7 +7,6 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Vor dem Umstieg beachten
 
 - Migration `portal.0004` ergänzt Koordinaten und Stadtbezirk. Bestehende Anliegen behalten ihre Ortsangabe, erscheinen aber erst auf der Karte, wenn sie Koordinaten haben.
-- Migration `accounts.0004` macht E-Mail-Adressen eindeutig. Teilen sich Konten eine Adresse, bricht sie ab und nennt die Benutzernamen.
 - Migration `portal.0006` bringt Status, Schritte und Abstimmung älterer Vorgänge in Einklang. Vertagte Vorgänge sind danach wieder offen.
 - Den Status ändert nur noch der Ablauf. Im Django-Admin sind Status, Schritte und Entscheidungen schreibgeschützt.
 - Ein vorgeschalteter Server oder Zwischenspeicher muss für `/static/karte/leipzig.pmtiles` Teilabrufe (`Range`) durchreichen, siehe [docs/betrieb.md](docs/betrieb.md#karte).
@@ -39,6 +38,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
 - Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung
 - Eine Vertagung ist vorläufig und lässt eine endgültige Entscheidung zu; abgelehnte Anliegen behalten den Status „Abgelehnt“
+- Registrierung und Profil melden nicht mehr, dass eine E-Mail-Adresse schon verwendet wird; die Administration findet solche Konten über einen Filter
+- Das Kennzeichen „Verifiziert“ entfällt bei Bürgerkonten, weil sie niemand prüft
+- Karte und Statistik nennen Anliegen, die nicht auf der Karte markiert sind; die Liste zeigt sie über den Bezirksfilter
+- Die Suche der Karte findet auch Wörter aus der Beschreibung
 - Lange Diskussionen werden geblättert, Kartendaten zwischengespeichert
 - Filterlisten laden erst auf Knopfdruck neu, damit sie sich mit der Tastatur bedienen lassen
 - Die Diagramme kommen fertig vom Server und funktionieren ohne Skript; Chart.js entfällt
@@ -51,7 +54,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Ablauf: Während einer verspätet begonnenen Abstimmung galt der Vorgang als überfällig
 - Anmeldesperre hinter einem Proxy: Fünf Fehlversuche sperrten ein Konto für alle, weil jede Anfrage dieselbe Adresse hatte
 - Fotos mancher Smartphones (JPEG mit mehreren Bildern) führten zu einem Serverfehler, ebenso ein Nullzeichen in der Adresse und gleichzeitige Registrierungen
-- Nach einer abgelaufenen Sitzung endeten Abstimmen und Kommentieren auf einer leeren Fehlerseite
+- Nach einer abgelaufenen Sitzung endeten Abstimmen und Kommentieren auf einer leeren Fehlerseite, und eingegebene Texte gingen verloren
 - „Alle gelesen“ verwarf Nachrichten, die niemand sehen konnte
 - Daten zwischen Mitternacht und ein Uhr zeigten auf Startseite und Karte den Vortag
 - Statistik: Säulen für Eingang und Entscheidung lagen übereinander; auf Touchgeräten verschwanden die Werte beim Loslassen

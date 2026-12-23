@@ -4,6 +4,7 @@
 <div class="fehlerseite">
     <h1>Das Formular ist abgelaufen</h1>
     <p>Aus Sicherheitsgründen wurde die Eingabe nicht übernommen. Laden Sie die vorherige Seite neu und senden Sie das Formular noch einmal ab.</p>
+    <p data-eingabe-unterbrochen hidden>Ihr Text ist nicht verloren: Öffnen Sie das Formular in diesem Tab erneut, dann ist er wieder da.</p>
     <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
 </div>
 {% endblock %}

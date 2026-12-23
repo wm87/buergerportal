@@ -88,6 +88,9 @@ class AntragQuerySet(models.QuerySet['Antrag']):
     def auf_der_karte(self) -> Self:
         return self.filter(breitengrad__isnull=False, laengengrad__isnull=False)
 
+    def nicht_auf_der_karte(self) -> Self:
+        return self.filter(stadtbezirk='')
+
     def mit_fortschritt(self) -> Self:
         fertig = WorkflowSchritt.objects.filter(status__in=WorkflowSchritt.ERLEDIGT)
         return self.annotate(

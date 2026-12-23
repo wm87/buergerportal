@@ -3,7 +3,6 @@
 import pytest
 from django.contrib.admin.sites import site
 from django.contrib.auth import SESSION_KEY
-from django.db import IntegrityError, transaction
 from django.urls import reverse
 
 from accounts.forms import BuergerRegistrierungForm
@@ -44,7 +43,6 @@ def test_buergerkonto_ist_sofort_aktiv(client):
     [
         ({'datenschutz': ''}, 'datenschutz'),
         ({'password1': 'kurz', 'password2': 'kurz'}, 'password2'),
-        ({'email': 'MAX@example.org'}, 'email'),
     ],
 )
 def test_registrierung_lehnt_ab(client, buerger, aenderung, feld):
@@ -54,30 +52,46 @@ def test_registrierung_lehnt_ab(client, buerger, aenderung, feld):
     assert not CustomUser.objects.filter(username='erika').exists()
 
 
-@pytest.mark.parametrize('feld', ['username', 'email'])
-def test_gleichzeitige_registrierung_ergibt_ein_konto(client, buerger, monkeypatch, feld):
-    """Zwischen Prüfung und Speichern belegt eine andere Anfrage Name oder E-Mail."""
+@pytest.mark.parametrize('adresse', ['register_buerger', 'register_amtstraeger'])
+def test_registrierung_verraet_keine_vorhandenen_adressen(client, buerger, adresse):
+    antworten = []
+    for name, email in (('erika', 'MAX@example.org'), ('frida', 'frei@example.org')):
+        daten = KONTO | DIENST | {'datenschutz': 'on', 'username': name, 'email': email}
+        antwort = client.post(reverse(adresse), daten)
+        client.logout()
+        antworten.append((antwort.status_code, antwort.url))
+    assert antworten[0] == antworten[1]
+    assert CustomUser.objects.filter(username__in=['erika', 'frida']).count() == 2
+
+
+def test_administration_findet_mehrfach_verwendete_adressen(client, admin_user, buerger, nachbarin):
+    zweites = CustomUser.objects.create_user('max2', email='MAX@example.org')
+    client.force_login(admin_user)
+    liste = reverse('admin:accounts_customuser_changelist')
+    gefunden = client.get(liste, {'adresse': 'mehrfach'}).context['cl'].queryset
+    assert set(gefunden) == {buerger, zweites}
+    assert nachbarin in client.get(liste).context['cl'].queryset
+
+
+def test_nur_gepruefte_dienstkonten_tragen_ein_kennzeichen(als, buerger, amt):
+    assert 'freigeschaltet' not in als(buerger).get(reverse('profil')).content.decode()
+    assert 'Dienstkonto freigeschaltet' in als(amt).get(reverse('profil')).content.decode()
+
+
+def test_gleichzeitige_registrierung_ergibt_ein_konto(client, buerger, monkeypatch):
+    """Zwischen Prüfung und Speichern belegt eine andere Anfrage den Benutzernamen."""
     pruefe = BuergerRegistrierungForm.is_valid
 
     def ueberholt(form):
         ergebnis = pruefe(form)
-        CustomUser.objects.create_user(
-            **{'username': 'schneller', 'email': 'schneller@example.org', feld: KONTO[feld]}
-        )
+        CustomUser.objects.create_user(KONTO['username'])
         return ergebnis
 
     monkeypatch.setattr(BuergerRegistrierungForm, 'is_valid', ueberholt)
     antwort = client.post(reverse('register_buerger'), KONTO | {'datenschutz': 'on'})
     assert antwort.status_code == 200
-    assert feld in antwort.context['form'].errors
-    assert CustomUser.objects.filter(**{feld: KONTO[feld]}).count() == 1
-
-
-def test_email_ist_auch_in_der_datenbank_eindeutig(buerger):
-    CustomUser.objects.create_user('ohne-1')
-    CustomUser.objects.create_user('ohne-2')
-    with pytest.raises(IntegrityError), transaction.atomic():
-        CustomUser.objects.create_user('zweiter', email='MAX@example.org')
+    assert 'username' in antwort.context['form'].errors
+    assert CustomUser.objects.filter(username=KONTO['username']).count() == 1
 
 
 def test_rolle_laesst_sich_nicht_einschleusen(client):
@@ -161,8 +175,8 @@ def test_profil_speichern_haelt_namen_synchron(als, buerger, nachbarin):
     ohne_namen = client.post(reverse('profil'), daten | {'vorname': '', 'nachname': ''})
     assert {'vorname', 'nachname'} <= ohne_namen.context['form'].errors.keys()
 
-    doppelt = client.post(reverse('profil'), daten | {'email': nachbarin.email})
-    assert 'email' in doppelt.context['form'].errors
+    # Auch hier darf die Antwort nicht verraten, dass es das andere Konto gibt.
+    assert client.post(reverse('profil'), daten | {'email': nachbarin.email}).status_code == 302
 
 
 def test_passwort_aendern(client, buerger):

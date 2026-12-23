@@ -143,6 +143,7 @@ def bericht(stichtag: date) -> dict[str, Any]:
         'positiv': sum(fall.positiv for fall in faelle),
         'themen': _themen(faelle),
         'bezirke': _bezirke(faelle),
+        'ohne_ort': Antrag.objects.veroeffentlicht().nicht_auf_der_karte().count(),
         'jahre': jahre,
         'jahresbild': _jahresbild(jahre),
         'offen': _offene(stichtag),

@@ -93,6 +93,7 @@
         <div>
             <h2 id="bezirke-titel">Nach Stadtbezirk</h2>
             <p class="tafel-aussage">Die meisten Anliegen kommen aus <b>{{ bezirke.liste.0.name }}</b>. Je dunkler die Fläche, desto mehr sind es.</p>
+            {% if ohne_ort %}<p class="tafel-hinweis">{% if ohne_ort == 1 %}Ein Anliegen ist{% else %}{{ ohne_ort }} Anliegen sind{% endif %} nicht auf der Karte markiert und hier nicht enthalten. <a href="{% url 'portal:antraege_liste' %}?bezirk=ohne">In der Liste ansehen</a></p>{% endif %}
             <div data-diagramm role="group" aria-label="Anliegen je Stadtbezirk als Karte, Werte in der Liste daneben">
                 <svg class="bezirkskarte" viewBox="-4 -4 608 {{ bezirke.hoehe|add:8 }}" aria-hidden="true">
                     {% for b in bezirke.liste %}<path class="marke bezirk bezirk-{{ b.stufe }}" d="{{ b.umriss.pfad }}" data-tipp="{{ b.tipp }}"/>{% endfor %}

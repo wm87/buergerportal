@@ -13,7 +13,7 @@
     {% vite_hmr_client %}
     {% vite_asset 'src/site/main.ts' %}
 </head>
-<body>
+<body{% if user.is_authenticated %} data-konto="{{ user.pk }}"{% endif %}>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
 {% if demo %}{% include 'demo/leiste.html' %}{% endif %}
 

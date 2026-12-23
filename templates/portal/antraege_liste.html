@@ -39,7 +39,7 @@
 
     <div class="cards-grid" data-demo-liste>
         {% for a in antraege %}
-        <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}{% if a.abstimmung_offen %} abstimmung{% endif %}" data-bezirk="{{ a.stadtbezirk }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.stadtbezirk }} {{ a.beschreibung }}"{% endif %}>
+        <a class="antrag-card reveal" href="{% url 'portal:antrag_detail' a.pk %}"{% if demo %} data-kat="{{ a.kategorie }}" data-status="{{ a.status }}{% if a.abstimmung_offen %} abstimmung{% endif %}" data-bezirk="{{ a.stadtbezirk|default:'ohne' }}" data-q="{{ a.aktenzeichen }} {{ a.titel }} {{ a.standort }} {{ a.stadtbezirk }} {{ a.beschreibung }}"{% endif %}>
             {% if a.bild %}<div class="card-thumb"><img src="{{ a.bild.url }}" alt="" loading="lazy"></div>{% endif %}
             <div class="card-content">
                 <div class="card-kopf">

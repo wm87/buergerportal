@@ -103,6 +103,33 @@ def test_kartendaten_werden_zwischengespeichert(client, antrag_neu, django_asser
     assert len(client.get(ziel).json()['anliegen']) == 2
 
 
+def test_karte_und_statistik_nennen_anliegen_ohne_ort(client, antrag_neu):
+    antrag_neu(titel='Auf der Karte', **MARKT)
+    seiten = [reverse(f'portal:{name}') for name in ('karte', 'statistiken')]
+    for ziel in seiten:
+        assert '?bezirk=ohne' not in client.get(ziel).content.decode()
+    antrag_neu(titel='Nur als Text', standort='Irgendwo im Süden')
+    antrag_neu(titel='Intern', oeffentlich=False)
+    for ziel in seiten:
+        inhalt = client.get(ziel).content.decode()
+        assert 'Ein Anliegen ist nicht auf der Karte markiert' in inhalt
+        assert f'{reverse("portal:antraege_liste")}?bezirk=ohne' in inhalt
+    liste = client.get(reverse('portal:antraege_liste'), {'bezirk': 'ohne'})
+    assert [a.titel for a in liste.context['antraege']] == ['Nur als Text']
+
+
+def test_beschreibungen_fuer_die_kartensuche(client, antrag_neu):
+    antrag = antrag_neu(beschreibung='Der Brunnen am Markt ist undicht.', **MARKT)
+    antrag_neu(beschreibung='Vertraulich', oeffentlich=False, **MARKT)
+    antrag_neu(beschreibung='Ohne Punkt')
+    texte = client.get(reverse('portal:kartentexte')).json()['texte']
+    assert texte == {str(antrag.pk): 'Der Brunnen am Markt ist undicht.'}
+    assert (
+        f'data-texte="{reverse("portal:kartentexte")}"'
+        in client.get(reverse('portal:karte')).content.decode()
+    )
+
+
 def test_liste_nach_stadtbezirk(client, antrag_neu):
     antrag_neu(titel='Am Markt', **MARKT)
     antrag_neu(titel='Am Kreuz', **CONNEWITZ)

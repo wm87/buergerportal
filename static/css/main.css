@@ -2414,6 +2414,15 @@ button.card-link {
     padding: 28px
 }
 
+.konto-karte .konto-hinweis, .form-wiederhergestellt {
+    margin-bottom: 18px;
+    padding: 11px 14px;
+    border-radius: var(--r-md);
+    background: var(--brand-bg);
+    color: var(--ink-2);
+    font-size: 14.5px
+}
+
 .konto-wechsel {
     display: grid;
     gap: 12px;

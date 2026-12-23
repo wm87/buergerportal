@@ -359,6 +359,12 @@
     text-wrap: pretty
 }
 
+.tafel-hinweis {
+    margin: 0 0 16px;
+    color: var(--ink-3);
+    font-size: 14px
+}
+
 .tafel-aussage b {
     color: var(--ink)
 }

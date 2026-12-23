@@ -22,11 +22,11 @@ from .models import CustomUser
 _MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
 
-def _speichere(form: Any) -> CustomUser | None:
-    """Speichert ein geprüftes Kontoformular.
+def _registriere(form: Any) -> CustomUser | None:
+    """Legt das Konto eines geprüften Formulars an.
 
-    Belegt eine gleichzeitige Anfrage Name oder E-Mail zuerst, ist das Ergebnis leer und das
-    Formular trägt den passenden Eingabefehler.
+    Belegt eine gleichzeitige Anfrage den Benutzernamen zuerst, ist das Ergebnis leer und
+    das Formular trägt den passenden Eingabefehler.
     """
     try:
         with transaction.atomic():
@@ -78,7 +78,7 @@ def buerger_registrieren(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect('portal:dashboard')
     form = BuergerRegistrierungForm(request.POST or None)
-    if form.is_valid() and (user := _speichere(form)):
+    if form.is_valid() and (user := _registriere(form)):
         login(request, user, backend=_MODEL_BACKEND)
         messages.success(request, f'Willkommen, {user.vorname}! Ihr Konto wurde erstellt.')
         return redirect('portal:dashboard')
@@ -91,7 +91,7 @@ def amtstraeger_registrieren(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect('portal:dashboard')
     form = AmtstraegerRegistrierungForm(request.POST or None)
-    if form.is_valid() and _speichere(form):
+    if form.is_valid() and _registriere(form):
         messages.success(
             request, 'Registrierung erfolgreich. Ihr Konto wird nach Prüfung freigeschaltet.'
         )
@@ -105,7 +105,8 @@ def profil(request: HttpRequest) -> HttpResponse:
     # Eigene Instanz: Ungültige Eingaben dürfen request.user und damit die Navigation nicht ändern.
     konto = get_object_or_404(CustomUser, username=request.user.get_username())
     form = ProfilForm(request.POST or None, request.FILES or None, instance=konto)
-    if form.is_valid() and _speichere(form):
+    if form.is_valid():
+        form.save()
         messages.success(request, 'Profil gespeichert.')
         return redirect(reverse('profil'))
     return render(request, 'accounts/profil.html', {'form': form})

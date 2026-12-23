@@ -31,9 +31,9 @@ test.describe('Kartenseite', () => {
     expect(page.url()).toContain('stand=abstimmung');
     await page.locator(stand('abstimmung')).click();
     await page.getByRole('combobox', { name: 'Thema' }).selectOption('umwelt');
-    await page.getByRole('searchbox').fill('straßenbäume');
+    await page.getByRole('searchbox').fill('neue straßenbäume');
     for (const text of await page.locator(`${eintraege} strong`).allInnerTexts()) {
-      expect(text).toMatch(/Straßenbäume/);
+      expect(text).toMatch(/Neue Straßenbäume/);
     }
     await page.getByRole('searchbox').fill('gibtesnicht');
     await expect(page.locator('.karte-rest')).toHaveText('Kein Anliegen passt zu diesen Filtern.');
@@ -109,6 +109,24 @@ for (const [lage, viewport] of [
     });
   });
 }
+
+test('findet auch Wörter, die nur in der Beschreibung stehen', async ({ page }) => {
+  await page.goto('portal/karte/');
+  await expect(page.locator('.kartenseite.bereit')).toBeVisible();
+  const [liste, texte] = await page.evaluate(async () => {
+    const hole = async (name: string) => (await (await fetch(name)).json()) as unknown;
+    return [await hole('anliegen.json'), await hole('texte.json')];
+  });
+  const { anliegen } = liste as { anliegen: { id: number; titel: string; ort: string }[] };
+  const beschreibungen = (texte as { texte: Record<string, string> }).texte;
+  const fall = anliegen[0];
+  const wort = (beschreibungen[fall?.id ?? 0] ?? '')
+    .split(/[^\p{L}]+/u)
+    .find((w) => w.length > 6 && !`${fall?.titel} ${fall?.ort}`.includes(w));
+  if (!fall || !wort) throw new Error('Kein passendes Wort in der Beschreibung');
+  await page.getByRole('searchbox').fill(wort);
+  await expect(page.locator(`.karte-liste button[data-id="${fall.id}"]`)).toBeVisible();
+});
 
 test('Eingaben während des Ladens bleiben erhalten', async ({ page }) => {
   const freigabe = Promise.withResolvers<undefined>();

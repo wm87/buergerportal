@@ -10,6 +10,7 @@
     </ul>
 {% endblock %}
 {% block karte %}
+    <p class="konto-hinweis" data-eingabe-unterbrochen hidden>Ihre Sitzung ist abgelaufen. Melden Sie sich an, Ihre Eingabe ist danach wieder da.</p>
     <form class="form-grid" method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}

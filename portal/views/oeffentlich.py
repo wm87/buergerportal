@@ -50,7 +50,7 @@ def antraege_liste(request: HttpRequest) -> HttpResponse:
             'bezirk': bezirk,
             'kategorie_choices': Antrag.Kategorie.choices,
             'status_choices': [abfragen.ABSTIMMUNG_LAEUFT, *Antrag.Status.choices],
-            'bezirk_choices': Antrag.Stadtbezirk.choices,
+            'bezirk_choices': [*Antrag.Stadtbezirk.choices, abfragen.OHNE_KARTE],
         },
     )
 
@@ -60,6 +60,7 @@ def karte(request: HttpRequest) -> HttpResponse:
     kontext = {
         'kategorien': [(k.value, k.label, Antrag.KATEGORIE_ICONS[k]) for k in Antrag.Kategorie],
         'bezirke': Antrag.Stadtbezirk.choices,
+        'ohne_ort': Antrag.objects.veroeffentlicht().nicht_auf_der_karte().count(),
     }
     return render(request, 'portal/karte.html', kontext)
 
@@ -72,6 +73,15 @@ def kartendaten(_request: HttpRequest) -> HttpResponse:
         f'karte-{get_script_prefix()}',
         lambda: JsonResponse({'anliegen': abfragen.kartendaten()}).content,
         sekunden=60,
+    )
+    return HttpResponse(daten, content_type='application/json')
+
+
+@require_safe
+@conditional_page
+def kartentexte(_request: HttpRequest) -> HttpResponse:
+    daten = abfragen.zwischengespeichert(
+        'kartentexte', lambda: JsonResponse({'texte': abfragen.kartentexte()}).content, sekunden=60
     )
     return HttpResponse(daten, content_type='application/json')
 

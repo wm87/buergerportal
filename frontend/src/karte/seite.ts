@@ -382,8 +382,10 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   formular.addEventListener('submit', (ereignis) => {
     ereignis.preventDefault();
   });
+  feld('q').addEventListener('focus', () => void ladeBeschreibungen());
   feld('q').addEventListener('input', () => {
     wende({ suche: feld('q').value });
+    void ladeBeschreibungen();
   });
   feld('kat').addEventListener('change', () => {
     wende({ kategorie: feld('kat').value });
@@ -403,6 +405,23 @@ export async function starteKartenseite(wurzel: HTMLElement) {
     const umriss = bezirke.find((bezirk) => bezirksname(bezirk) === name)?.getGeometry();
     if (umriss) zoomeAuf(umriss.getExtent(), [30, 30, 104, 30]);
     else ganzeStadt();
+  }
+
+  let beschreibungen: 'fehlen' | 'laden' | 'da' = 'fehlen';
+  /** Lädt die Texte zum Durchsuchen nach; für die Karte selbst wären sie nur Ballast. */
+  async function ladeBeschreibungen() {
+    if (beschreibungen !== 'fehlen') return;
+    beschreibungen = 'laden';
+    try {
+      const antwort = await fetch(wurzel.dataset.texte ?? '');
+      const { texte } = (await antwort.json()) as { texte: Record<string, string> };
+      for (const anliegen of alle) anliegen.beschreibung = texte[anliegen.id] ?? '';
+      beschreibungen = 'da';
+      if (filter.suche) wende({});
+    } catch {
+      beschreibungen = 'fehlen';
+      if (filter.suche) melde('Die Suche berücksichtigt gerade nur Titel, Ort und Aktenzeichen.');
+    }
   }
 
   // ── Bedienelemente auf der Karte ───────────────────────────────────────────
@@ -495,5 +514,6 @@ export async function starteKartenseite(wurzel: HTMLElement) {
   if (filter.bezirk) waehleBezirk(filter.bezirk);
   else wende({});
   if (fall !== null) waehle(fall, { zoome: true });
+  if (filter.suche) void ladeBeschreibungen();
   wurzel.classList.add('bereit');
 }

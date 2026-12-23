@@ -19,6 +19,8 @@ export interface Anliegen {
   dafuer: number;
   ende: string | null;
   url: string;
+  /** Kommt aus `portal.abfragen.kartentexte`, sobald jemand sucht. */
+  beschreibung?: string;
 }
 
 export interface Filter {
@@ -50,9 +52,13 @@ export function passt(anliegen: Anliegen, filter: Filter): boolean {
     anliegen.jahr >= filter.von &&
     anliegen.jahr <= filter.bis &&
     (!suche ||
-      [anliegen.titel, anliegen.ort, anliegen.aktenzeichen, anliegen.bezirk].some((text) =>
-        normal(text).includes(suche),
-      ))
+      [
+        anliegen.titel,
+        anliegen.ort,
+        anliegen.aktenzeichen,
+        anliegen.bezirk,
+        anliegen.beschreibung ?? '',
+      ].some((text) => normal(text).includes(suche)))
   );
 }
 

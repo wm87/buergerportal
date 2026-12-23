@@ -30,6 +30,7 @@ const anliegen: Anliegen = {
   dafuer: 0,
   ende: null,
   url: '/portal/antraege/7/',
+  beschreibung: 'In der Sommerhitze fehlt Trinkwasser.',
 };
 
 describe('Filter', () => {
@@ -38,6 +39,7 @@ describe('Filter', () => {
     [{ suche: ' südPLATZ ' }, true],
     [{ suche: '12345' }, true],
     [{ suche: 'Nordplatz' }, false],
+    [{ suche: 'sommerhitze' }, true],
     [{ kategorie: 'umwelt' }, false],
     [{ bezirk: 'Süd', stand: 'laufend' as const }, true],
     [{ stand: 'abstimmung' as const }, false],

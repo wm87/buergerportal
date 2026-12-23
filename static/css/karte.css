@@ -121,6 +121,13 @@
     color: var(--ink)
 }
 
+.karte-ohne-ort {
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
 .karte-liste {
     flex: 1;
     min-height: 0;
@@ -637,7 +644,7 @@
         overflow: visible
     }
 
-    .karte-kopf, .karte-ergebnis, .karte-liste button, .karte-rest {
+    .karte-kopf, .karte-ergebnis, .karte-ohne-ort, .karte-liste button, .karte-rest {
         padding-inline: 16px
     }
 

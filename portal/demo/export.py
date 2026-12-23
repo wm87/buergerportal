@@ -36,8 +36,9 @@ class Ansicht:
 
 
 ANSICHTEN = (Ansicht(''), Ansicht('buerger/', 'max.mueller'), Ansicht('verwaltung/', 'dr.fischer'))
-# Nicht verlinkt, aber von Skripten beziehungsweise dem Webserver abgerufen.
-ZUSAETZLICH = ('portal/notifs/count/',)
+# Nicht verlinkt, aber von Skripten abgerufen: in jeder Ansicht und nur für Angemeldete.
+FUER_ALLE = ('portal/karte/texte.json',)
+FUER_ANGEMELDETE = ('portal/notifs/count/',)
 NIE = ('admin/', 'static/', 'media/')
 
 
@@ -60,10 +61,10 @@ class StatischerExport:
         praefix = f'{self.basis}{ansicht.pfad}'
         set_script_prefix(praefix)
         client = Client(SCRIPT_NAME=praefix.rstrip('/'))
-        offen = deque([''])
+        offen = deque(['', *FUER_ALLE])
         if ansicht.benutzername:
             client.force_login(CustomUser.objects.get(username=ansicht.benutzername))
-            offen.extend(ZUSAETZLICH)
+            offen.extend(FUER_ANGEMELDETE)
 
         ausgeschlossen = NIE + tuple(a.pfad for a in ANSICHTEN if a.pfad and not ansicht.pfad)
         bekannt = set(offen)

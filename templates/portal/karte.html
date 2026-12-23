@@ -9,14 +9,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="kartenseite" data-kartenseite data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-bezirke="{% static 'karte/stadtbezirke.json' %}" data-symbole="{% static 'img/icons.svg' %}" data-anliegen="{% url 'portal:kartendaten' %}">
+<div class="kartenseite" data-kartenseite data-kacheln="{% static 'karte/leipzig.pmtiles' %}" data-bezirke="{% static 'karte/stadtbezirke.json' %}" data-symbole="{% static 'img/icons.svg' %}" data-anliegen="{% url 'portal:kartendaten' %}" data-texte="{% url 'portal:kartentexte' %}">
     <section class="karte-panel" aria-labelledby="karte-titel">
         <div class="karte-kopf">
             <h1 id="karte-titel">Was passiert in Leipzig?</h1>
             <form class="karte-filter" role="search">
                 <div class="search-wrap">
                     <span class="search-icon" aria-hidden="true">{% include 'components/icon.html' with name='suche' %}</span>
-                    <input class="input search-input" type="search" name="q" aria-label="Suche" placeholder="Titel, Ort, Aktenzeichen" autocomplete="off">
+                    <input class="input search-input" type="search" name="q" aria-label="Suche" placeholder="Ort, Stichwort, Aktenzeichen" autocomplete="off">
                 </div>
                 <div class="karte-auswahl">
                     <select class="input" name="kat" aria-label="Thema">
@@ -36,6 +36,7 @@
             </div>
         </div>
         <p class="karte-ergebnis" aria-live="polite">Karte wird geladen …</p>
+        {% if ohne_ort %}<p class="karte-ohne-ort">{% if ohne_ort == 1 %}Ein Anliegen ist{% else %}{{ ohne_ort }} Anliegen sind{% endif %} nicht auf der Karte markiert und hier nicht zu sehen. <a href="{% url 'portal:antraege_liste' %}?bezirk=ohne">In der Liste ansehen</a></p>{% endif %}
         <ol class="karte-liste" aria-label="Anliegen im Kartenausschnitt"></ol>
         <noscript><p class="karte-hinweis">Die Karte benötigt JavaScript. Alle Anliegen finden Sie auch in der <a href="{% url 'portal:antraege_liste' %}">Liste</a>.</p></noscript>
         <p class="karte-hinweis karte-stoerung">Die Karte konnte nicht geladen werden. Alle Anliegen finden Sie auch in der <a href="{% url 'portal:antraege_liste' %}">Liste</a>.</p>

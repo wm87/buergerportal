@@ -33,7 +33,13 @@ class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
 
 
 class RegistrierungForm(GestaltungMixin, UserCreationForm):
-    """Gemeinsame Felder und Regeln beider Registrierungswege."""
+    """Gemeinsame Felder und Regeln beider Registrierungswege.
+
+    Eine schon verwendete E-Mail-Adresse wird bewusst nicht gemeldet: Die Antwort würde
+    jedem verraten, wer hier ein Konto hat. Solange Adressen nicht bestätigt werden, könnte
+    außerdem jemand mit einer fremden Adresse deren Inhaber aussperren. Die Administration
+    findet mehrfach verwendete Adressen über einen Filter.
+    """
 
     rolle: CustomUser.Rolle
     sofort_verifiziert: bool
@@ -56,14 +62,6 @@ class RegistrierungForm(GestaltungMixin, UserCreationForm):
         # Der Cursor gehört ins erste Feld, nicht zum Benutzernamen in der Mitte.
         self.fields['username'].widget.attrs.pop('autofocus', None)
         self.fields['vorname'].widget.attrs['autofocus'] = True
-
-    def clean_email(self) -> str:
-        email: str = self.cleaned_data['email']
-        if CustomUser.objects.filter(email__iexact=email).exists():
-            raise ValidationError(
-                'Mit dieser E-Mail-Adresse besteht bereits ein Konto.', code='doppelt'
-            )
-        return email
 
     def save(self, commit: bool = True) -> CustomUser:
         user: CustomUser = super().save(commit=False)
@@ -142,13 +140,6 @@ class ProfilForm(GestaltungMixin, forms.ModelForm):
         # Wie bei der Registrierung: Anliegen und Kommentare stehen unter einem Namen.
         for name in ('vorname', 'nachname', 'email'):
             self.fields[name].required = True
-
-    def clean_email(self) -> str:
-        email: str = self.cleaned_data['email']
-        belegt = CustomUser.objects.exclude(pk=self.instance.pk).filter(email__iexact=email)
-        if belegt.exists():
-            raise ValidationError('Diese E-Mail-Adresse wird bereits verwendet.', code='doppelt')
-        return email
 
     def clean_profilbild(self) -> Any:
         bild = self.cleaned_data.get('profilbild')

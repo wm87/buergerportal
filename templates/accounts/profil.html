@@ -6,7 +6,7 @@
         <div class="page-head-text"><h1>Mein Profil</h1><p>Persönliche Daten verwalten</p></div>
         <div class="page-head-actions">
             <span class="role-chip role-{{ user.rolle }}">{{ user.get_rolle_display }}</span>
-            {% if user.verifiziert %}<span class="badge badge-green">✓ Verifiziert</span>{% endif %}
+            {% if user.kann_verwalten %}<span class="badge badge-green">✓ Dienstkonto freigeschaltet</span>{% endif %}
             <a class="btn btn-secondary btn-sm" href="{% url 'passwort_aendern' %}">Passwort ändern</a>
         </div>
     </div>

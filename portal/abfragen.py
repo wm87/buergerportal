@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 Status = Antrag.Status
 # Zusätzlicher Statusfilter: Die Frist kann abgelaufen sein, bevor der Schritt abgeschlossen ist.
 ABSTIMMUNG_LAEUFT = ('abstimmung', 'Abstimmung läuft')
+# Zusätzlicher Bezirksfilter für Anliegen, die nur als Text oder gar nicht verortet sind
+OHNE_KARTE = ('ohne', 'Nicht auf der Karte')
 
 
 def filtere(
@@ -33,6 +35,7 @@ def filtere(
     suche: str = '',
     suchfelder: tuple[str, ...] = ('titel', 'aktenzeichen'),
     status: str = '',
+    stadtbezirk: str = '',
     **gleich: str,
 ) -> AntragQuerySet:
     """Wendet Suchbegriff und Auswahlfilter an; leere Werte werden ignoriert."""
@@ -45,6 +48,10 @@ def filtere(
         antraege = antraege.filter(_abstimmung_offen())
     elif status:
         antraege = antraege.filter(status=status)
+    if stadtbezirk == OHNE_KARTE[0]:
+        antraege = antraege.nicht_auf_der_karte()
+    elif stadtbezirk:
+        antraege = antraege.filter(stadtbezirk=stadtbezirk)
     return antraege.filter(**{feld: wert for feld, wert in gleich.items() if wert})
 
 
@@ -184,6 +191,12 @@ def kartendaten() -> list[dict[str, Any]]:
 @lru_cache(maxsize=4096)
 def _langes_datum(tag: date) -> str:
     return date_format(tag, 'j. F Y')
+
+
+def kartentexte() -> dict[int, str]:
+    """Beschreibungen für die Suche. Die Karte lädt sie erst, wenn jemand sucht."""
+    antraege = Antrag.objects.veroeffentlicht().auf_der_karte().order_by('pk')
+    return dict(antraege.values_list('pk', 'beschreibung'))
 
 
 def _kartenpunkt(antrag: Any, fallakte: str) -> dict[str, Any]:
