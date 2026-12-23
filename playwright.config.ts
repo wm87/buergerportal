@@ -15,13 +15,24 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL: ADRESSE ?? `http://127.0.0.1:${PORT}/buergerportal/`,
-    // Nutzt den installierten Browser statt eines eigenen Downloads.
-    channel: process.env.E2E_BROWSER ?? 'chrome',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
   },
+  projects: [
+    // Nutzt den installierten Browser statt eines eigenen Downloads.
+    { name: 'chrome', use: { channel: process.env.E2E_BROWSER ?? 'chrome' } },
+    // Firefox und die Engine von Safari brauchen „npx playwright install firefox webkit“.
+    // Die Barrierefreiheit hängt nicht vom Browser ab und wird nur einmal geprüft.
+    ...(process.env.E2E_ALLE === 'true'
+      ? (['firefox', 'webkit'] as const).map((browserName) => ({
+          name: browserName,
+          use: { browserName },
+          grepInvert: /barrierefrei/,
+        }))
+      : []),
+  ],
   ...(ADRESSE
     ? {}
     : {
