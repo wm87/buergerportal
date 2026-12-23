@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/wm87/buergerportal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/buergerportal/actions/workflows/ci.yml)
 [![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Django 6.1](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)](https://docs.djangoproject.com/de/6.1/)
+[![Django 6.1](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)](https://docs.djangoproject.com/en/6.1/)
 [![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Lizenz: nur privates Testen](https://img.shields.io/badge/Lizenz-nur_privates_Testen-64748B)](#lizenz)
