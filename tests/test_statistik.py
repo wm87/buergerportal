@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from portal import statistik
 from portal.demo.generator import DemoGenerator
+from portal.demo.inhalte import ANTWORTEN, KOSTENFRAGE, SCHRITTNOTIZEN, ZEITFRAGE
 from portal.models import Abstimmung, Antrag, Entscheidung, Kommentar, WorkflowSchritt
 from portal.statistik import PLANTAGE
 
@@ -292,3 +293,31 @@ def test_demo_daten_sind_in_sich_stimmig(db, heute):
     bericht = statistik.bericht(heute)
     assert bericht['offen']['gesamt'] == 13
     assert bericht['votum']['gefolgt_prozent'] > 70
+
+
+@pytest.mark.parametrize('heute', [date(2026, 1, 3), date(2026, 9, 30)])
+def test_demo_behoerde_antwortet_passend_zum_verlauf(db, heute):
+    DemoGenerator(heute=heute).erzeuge()
+    gegeben = set()
+    for antrag in Antrag.objects.prefetch_related('workflow_schritte', 'kommentare'):
+        schritte = antrag.workflow_schritte.all()
+        for schritt in schritte:
+            assert not schritt.notiz or schritt.notiz in SCHRITTNOTIZEN[schritt.schritt_nr]
+        beitraege = antrag.kommentare.all()
+        for antwort in (k for k in beitraege if k.ist_behoerden_kommentar):
+            gegeben.add(antwort.text)
+            zeit = antwort.erstellt_am
+            erledigt = [s for s in schritte if s.abgeschlossen_am and s.abgeschlossen_am <= zeit]
+            davor = [k.text for k in beitraege if k != antwort and k.erstellt_am <= zeit]
+            if 'Kosten' in antwort.text:
+                assert KOSTENFRAGE in davor
+            elif 'Zeitplan' in antwort.text:
+                assert ZEITFRAGE in davor
+            elif 'vielen Rückmeldungen' in antwort.text:
+                assert len(davor) >= 3
+                assert len(erledigt) >= 3
+            elif re.search(r'Stimmen Sie ab|Abstimmung läuft', antwort.text):
+                assert len(erledigt) == 3
+            else:
+                assert len(erledigt) < 3
+    assert gegeben == {antwort.text for antwort in ANTWORTEN}

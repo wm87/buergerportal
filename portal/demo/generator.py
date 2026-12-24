@@ -25,7 +25,13 @@ from portal.models import (
 from portal.statistik import PLANTAGE
 from portal.workflow import SCHRITT_BETEILIGUNG, SCHRITT_ENTSCHEIDUNG, WORKFLOW_TEMPLATE
 
-from .inhalte import ENTSCHEIDUNGEN, KOMMENTARE_BEHOERDE, KOMMENTARE_BUERGER, VORLAGEN
+from .inhalte import (
+    ANTWORTEN,
+    ENTSCHEIDUNGEN,
+    KOMMENTARE_BUERGER,
+    SCHRITTNOTIZEN,
+    VORLAGEN,
+)
 from .orte import ORTE
 
 S = Antrag.Status
@@ -70,12 +76,6 @@ AMTSTRAEGER = (
 # Alles Übrige bearbeitet der Bürgerservice.
 ZUSTAENDIG = {'neubau': 'Baurechtsamt', 'mangel': 'Tiefbauamt', 'umwelt': 'Umweltamt'}
 
-SCHRITTNOTIZEN = (
-    'Ortstermin durchgeführt, Situation bestätigt.',
-    'Alle Unterlagen vollständig, Prüfung abgeschlossen.',
-    'Abstimmung gestartet, hohe Bürgerbeteiligung.',
-    'Gutachten liegt vor, Entscheidung vorbereitet.',
-)
 RECHTSMITTEL = (
     'Gegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe '
     'Widerspruch bei der erlassenden Behörde eingelegt werden.'
@@ -84,6 +84,10 @@ RECHTSMITTEL = (
 # Meldungen der letzten 30 Tage sind ungelesen; was über 90 Tage zurückliegt, entfällt.
 UNGELESEN_TAGE = 30
 MELDUNGEN_TAGE = 90
+
+# Augenzahl für die Wahl einer Antwort. Sie hängt nicht von der Zahl der Texte ab: Sonst
+# veränderte jeder neue Text auch Stimmen, Dauern und Ergebnisse der folgenden Anliegen.
+WURF = 5
 
 # Übliche Dauer bis zur Entscheidung in Tagen.
 UEBLICHE_DAUER = {
@@ -342,7 +346,7 @@ class DemoGenerator:
                 schritt.abgeschlossen_am = self._uhrzeit(fertig)
                 if vorlage['nr'] > 1:
                     schritt.bearbeiter = antrag.zugewiesen_an
-                    schritt.notiz = self.zufall.choice(('', '', *SCHRITTNOTIZEN))
+                    schritt.notiz = self.zufall.choice(('', '', '', *SCHRITTNOTIZEN[vorlage['nr']]))
             elif vorlage['nr'] == aktiv:
                 schritt.status = WorkflowSchritt.Status.AKTIV
                 schritt.bearbeiter = antrag.zugewiesen_an
@@ -363,15 +367,35 @@ class DemoGenerator:
 
     def _kommentare(self, antrag: Antrag, eingang: date) -> None:
         texte = self.zufall.sample(KOMMENTARE_BUERGER, self.zufall.randint(0, 5))
-        beitraege = [(self.zufall.choice(self.stimmberechtigte), text, False) for text in texte]
-        if antrag.zugewiesen_an and self.zufall.random() < 0.65:  # noqa: PLR2004
-            beitraege.append((antrag.zugewiesen_an, self.zufall.choice(KOMMENTARE_BEHOERDE), True))
-        for autor, text, behoerde in beitraege:
+        autoren = [self.zufall.choice(self.stimmberechtigte) for _ in texte]
+        amt = antrag.zugewiesen_an
+        antwortet = amt is not None and self.zufall.random() < 0.65  # noqa: PLR2004
+        wurf = self.zufall.randrange(WURF) if antwortet else 0
+        beitraege = [
+            (self._kommentarzeit(eingang), autor, text, False)
+            for autor, text in zip(autoren, texte, strict=True)
+        ]
+        if amt and antwortet:
+            zeit = self._kommentarzeit(eingang)
+            schritt = antrag.workflow_schritte.filter(abgeschlossen_am__lte=zeit).count() + 1
+            bisher = [text for frueher, _, text, _ in beitraege if frueher <= zeit]
+            if antwort := self._antwort(schritt, bisher, wurf):
+                beitraege.append((zeit, amt, antwort, True))
+        for zeit, autor, text, behoerde in beitraege:
             kommentar = Kommentar.objects.create(
                 antrag=antrag, autor=autor, text=text, ist_behoerden_kommentar=behoerde
             )
-            tag = self._zwischen(eingang, eingang + timedelta(days=20))
-            Kommentar.objects.filter(pk=kommentar.pk).update(erstellt_am=self._uhrzeit(tag))
+            Kommentar.objects.filter(pk=kommentar.pk).update(erstellt_am=zeit)
+
+    def _kommentarzeit(self, eingang: date) -> datetime:
+        return self._uhrzeit(self._zwischen(eingang, eingang + timedelta(days=20)))
+
+    @staticmethod
+    def _antwort(schritt: int, bisher: list[str], wurf: int) -> str:
+        """Eine passende Antwort; was auf Beiträge eingeht, hat Vorrang."""
+        passend = [antwort for antwort in ANTWORTEN if antwort.passt(schritt, bisher)]
+        auswahl = [antwort for antwort in passend if antwort.hat_bezug] or passend
+        return auswahl[wurf % len(auswahl)].text if auswahl else ''
 
     def _entscheidung(self, antrag: Antrag, ergebnis: E, eingang: date, dauer: int) -> None:
         _, begruendung, massnahmen = next(e for e in ENTSCHEIDUNGEN if e[0] == ergebnis)

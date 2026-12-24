@@ -37,6 +37,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Einheitliche Symbole statt Emojis, neuer Fußbereich, gemeinsames Gerüst für Anmelden und Registrieren
 - Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
 - Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen
+- Demo-Daten: Antworten der Behörde und Notizen im Bearbeitungsablauf passen zum Schritt und zu den Beiträgen davor
 
 ### Geändert
 

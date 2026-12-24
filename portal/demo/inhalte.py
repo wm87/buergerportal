@@ -19,6 +19,30 @@ class Vorlage(NamedTuple):
     orte: tuple[str, ...]
 
 
+class Antwort(NamedTuple):
+    """Eine Antwort der Behörde und wann sie stimmt.
+
+    ``schritte`` nennt die laufenden Schritte, ``beitraege`` die Zahl der Bürgerbeiträge
+    davor und ``frage`` den Beitrag, auf den sie eingeht.
+    """
+
+    schritte: range
+    text: str
+    beitraege: int = 0
+    frage: str = ''
+
+    @property
+    def hat_bezug(self) -> bool:
+        return bool(self.frage or self.beitraege)
+
+    def passt(self, schritt: int, bisher: list[str]) -> bool:
+        return (
+            schritt in self.schritte
+            and len(bisher) >= self.beitraege
+            and (not self.frage or self.frage in bisher)
+        )
+
+
 VORLAGEN = (
     Vorlage(
         'mangel',
@@ -375,27 +399,98 @@ ENTSCHEIDUNGEN = [
     ),
 ]
 
+KOSTENFRAGE = 'Mich würden die Kosten interessieren. Gibt es dazu schon eine Schätzung?'
+ZEITFRAGE = 'Gibt es schon einen Zeitplan? Hier warten viele darauf.'
+# Die Beiträge erscheinen zu jedem Thema und in jedem Schritt und setzen deshalb nichts voraus.
 KOMMENTARE_BUERGER = [
     'Das kann ich nur bestätigen, ich gehe hier jeden Tag vorbei.',
     'Danke fürs Aufschreiben. Ich habe das Thema schon vor einem Jahr angesprochen.',
-    'Unterstütze ich voll. Bitte gleich so planen, dass es auch mit dem Rollstuhl funktioniert.',
-    'Mich würden die Kosten interessieren. Gibt es dazu schon eine Schätzung?',
+    'Unterstütze ich voll. Bitte halten Sie uns hier auf dem Laufenden.',
+    KOSTENFRAGE,
     'Ich war erst skeptisch, die Begründung hat mich aber überzeugt.',
     'Bitte die Anlieger früh einbeziehen, dann gibt es später weniger Ärger.',
     'Unsere Hausgemeinschaft macht gern mit, wenn Hilfe gebraucht wird.',
     'Gibt es Erfahrungen aus anderen Stadtteilen? In Schleußig wurde etwas Ähnliches gemacht.',
     'Ich sehe das anders: Es gibt in der Gegend dringendere Probleme.',
-    'Als Mutter von zwei Kindern kann ich nur sagen: höchste Zeit!',
-    'Könnte man das erst einmal für ein paar Monate ausprobieren?',
+    'Mit zwei kleinen Kindern kann ich nur sagen: höchste Zeit!',
+    ZEITFRAGE,
     'Gut beschrieben. Vielleicht noch ein Foto ergänzen, dann wird es noch deutlicher.',
-    'Wichtig wäre mir, dass die vorhandenen Bäume erhalten bleiben.',
-    'Ich habe dafür gestimmt und es in der Nachbarschaft weitererzählt.',
+    'Wichtig wäre mir, dass es nicht bei einer Ankündigung bleibt.',
+    'Ich bin dafür und habe es in der Nachbarschaft weitererzählt.',
 ]
 
-KOMMENTARE_BEHOERDE = [
-    'Vielen Dank für den Hinweis. Wir haben den Vorgang an die Fachabteilung gegeben und melden uns nach dem Ortstermin.',
-    'Der Ortstermin hat stattgefunden. Wir teilen Ihre Einschätzung und prüfen jetzt die Umsetzung.',
-    'Zur Frage nach den Kosten: Eine erste Schätzung liegt vor und wird Teil der Beschlussvorlage.',
-    'Wir stimmen uns gerade mit den Verkehrsbetrieben ab. Das Ergebnis veröffentlichen wir hier.',
-    'Danke für die vielen Rückmeldungen. Sie fließen in die Vorbereitung der Entscheidung ein.',
-]
+ANTWORTEN = (
+    Antwort(
+        range(1, 3),
+        'Vielen Dank, Ihre Angaben sind angekommen. Wir prüfen gerade, ob alles Nötige vorliegt.',
+    ),
+    Antwort(
+        range(1, 4),
+        'Vielen Dank für Ihr Anliegen. Es liegt jetzt bei der zuständigen Fachabteilung, den Stand sehen Sie jederzeit im Bearbeitungsablauf.',
+    ),
+    Antwort(
+        range(3, 4),
+        'Wir klären gerade, was technisch und rechtlich möglich ist. Danach können alle abstimmen.',
+    ),
+    Antwort(
+        range(3, 4),
+        'Wir haben uns die Lage angesehen und holen jetzt die Stellungnahmen der beteiligten Ämter ein.',
+    ),
+    Antwort(
+        range(4, 5),
+        'Die fachliche Prüfung ist abgeschlossen. Jetzt sind Sie gefragt: Stimmen Sie ab und schreiben Sie uns, was Ihnen wichtig ist.',
+    ),
+    Antwort(
+        range(4, 5),
+        'Die Abstimmung läuft. Das Ergebnis fließt in unsere Entscheidung ein.',
+    ),
+    Antwort(
+        range(4, 6),
+        'Danke für die vielen Rückmeldungen. Sie fließen in die Vorbereitung der Entscheidung ein.',
+        beitraege=3,
+    ),
+    Antwort(
+        range(3, 6),
+        'Zur Frage nach den Kosten: Eine erste Schätzung liegt vor und wird Teil der Beschlussvorlage.',
+        frage=KOSTENFRAGE,
+    ),
+    Antwort(
+        range(2, 6),
+        'Zur Frage nach dem Zeitplan: Die Termine aller Schritte stehen oben im Bearbeitungsablauf.',
+        frage=ZEITFRAGE,
+    ),
+)
+
+# Was beim Abschluss eines Schritts vermerkt wird. Die Texte gelten auch für Ablehnungen.
+SCHRITTNOTIZEN = {
+    2: (
+        'Angaben vollständig, an die Fachabteilung übergeben.',
+        'Zuständigkeit geklärt, Unterlagen vollständig.',
+        'Rückfrage zum Ort geklärt, Vorprüfung abgeschlossen.',
+    ),
+    3: (
+        'Stellungnahmen der beteiligten Ämter liegen vor.',
+        'Angaben geprüft und bestätigt.',
+        'Rechtliche Voraussetzungen geklärt, Abstimmung freigegeben.',
+    ),
+    4: (
+        'Abstimmung beendet, Ergebnis festgehalten.',
+        'Abstimmung ohne Auffälligkeiten beendet.',
+        'Ergebnis der Abstimmung an die Fachabteilung übergeben.',
+    ),
+    5: (
+        'Beschlussvorlage mit dem Ergebnis der Abstimmung erstellt.',
+        'Kosten und Folgekosten in der Beschlussvorlage beziffert.',
+        'Beschlussvorlage mit den beteiligten Ämtern abgestimmt.',
+    ),
+    6: (
+        'Entscheidung getroffen und begründet.',
+        'Entscheidung geprüft und freigegeben.',
+        'Entscheidung unterzeichnet.',
+    ),
+    7: (
+        'Entscheidung bekannt gegeben.',
+        'Entscheidung veröffentlicht, Vorgang geschlossen.',
+        'Alle Beteiligten informiert.',
+    ),
+}
