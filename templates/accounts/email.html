@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}E-Mail-Adresse ändern – {% portal_name %}{% endblock %}
+{% block content %}
+<div class="page page-narrow">
+    <div class="page-head"><div class="page-head-text"><h1>E-Mail-Adresse ändern</h1><p>Die neue Adresse gilt, sobald Sie sie über einen Link bestätigt haben.</p></div></div>
+    <div class="card form-card">
+        <form class="form-grid" method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% if konto.email %}<p>Bisher: <strong class="konto-adresse">{{ konto.email }}</strong></p>{% endif %}
+            {{ form.email.as_field_group }}
+            {{ form.passwort.as_field_group }}
+            <div class="form-actions">
+                <a class="btn btn-secondary" href="{% url 'profil' %}">Abbrechen</a>
+                <button class="btn btn-primary" type="submit">Adresse ändern</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

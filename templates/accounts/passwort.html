@@ -7,7 +7,9 @@
         <form class="form-grid" method="post">
             {% csrf_token %}
             {{ form.non_field_errors }}
+            {% include 'components/konto_fuer_passwort.html' with konto=user %}
             {{ form.old_password.as_field_group }}
+            <p class="konto-vergessen"><a href="{% url 'passwort_vergessen' %}">Aktuelles Passwort vergessen?</a></p>
             {{ form.new_password1.as_field_group }}
             {{ form.new_password2.as_field_group }}
             <div class="form-actions">

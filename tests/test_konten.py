@@ -1,7 +1,7 @@
 """Anmeldung, Registrierung, Profil und Freischaltung."""
 
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from django.contrib.admin.sites import site
@@ -10,6 +10,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts import passwort
 from accounts.forms import BuergerRegistrierungForm
 from accounts.models import CustomUser
 
@@ -91,7 +92,8 @@ def test_registrierung_verraet_vorhandene_adressen_nur_per_mail(client, buerger,
     assert antworten[1] == antworten[3]
     assert 'Benutzername' in antworten[1]
     vergeben, frei = mailoutbox
-    assert (vergeben.to, vergeben.subject) == (['MAX@example.org'], 'Sie haben bereits ein Konto')
+    # An die hinterlegte Schreibweise, nicht an die eingetippte
+    assert (vergeben.to, vergeben.subject) == (['max@example.org'], 'Sie haben bereits ein Konto')
     assert 'Ihr Benutzername lautet: max' in vergeben.body
     assert reverse('login') in vergeben.body
     assert frei.subject == 'Bitte bestätigen Sie Ihre E-Mail-Adresse'
@@ -277,61 +279,159 @@ def test_sperre_unterscheidet_besucher_hinter_dem_proxy(client, buerger, setting
 
 def test_profil_speichern_haelt_namen_synchron(als, buerger):
     client = als(buerger)
-    daten = {'vorname': 'Moritz', 'nachname': 'Müller', 'email': buerger.email}
+    daten = {'vorname': 'Moritz', 'nachname': 'Müller', 'email': 'heimlich@example.org'}
     assert client.post(reverse('profil'), daten).status_code == 302
     buerger.refresh_from_db()
     assert (buerger.first_name, buerger.display_name) == ('Moritz', 'Moritz Müller')
+    assert (buerger.email, buerger.neue_email) == ('max@example.org', '')
 
     ohne_namen = client.post(reverse('profil'), daten | {'vorname': '', 'nachname': ''})
     assert {'vorname', 'nachname'} <= ohne_namen.context['form'].errors.keys()
 
 
-def test_neue_adresse_gilt_erst_nach_bestaetigung(als, buerger, mailoutbox):
-    client, profil = als(buerger), reverse('profil')
-    daten = {'vorname': 'Max', 'nachname': 'Müller', 'email': 'neu@example.org'}
-    seite = client.post(profil, daten, follow=True).content.decode()
-    assert 'neu@example.org</span> ist noch nicht bestätigt' in seite
-    buerger.refresh_from_db()
-    assert (buerger.email, buerger.neue_email) == ('max@example.org', 'neu@example.org')
-    # Andere Angaben zu speichern, ändert daran nichts.
-    client.post(profil, daten | {'email': 'max@example.org', 'ort': 'Leipzig'})
-    assert len(mailoutbox) == 1
+@pytest.fixture
+def max_mit_passwort(client, buerger):
+    buerger.set_password(PASSWORT)
+    buerger.save()
+    anmelden(client, 'max')
+    return buerger
 
-    assert client.post(link_aus(mailoutbox[0])).url == profil
-    buerger.refresh_from_db()
-    assert (buerger.email, buerger.neue_email) == ('neu@example.org', '')
+
+def test_neue_adresse_gilt_erst_nach_bestaetigung(client, max_mit_passwort, mailoutbox):
+    konto, ziel = max_mit_passwort, reverse('email_aendern')
+    daten = {'email': 'neu@example.org', 'passwort': PASSWORT}
+    falsch = client.post(ziel, daten | {'passwort': 'geraten'})
+    assert 'passwort' in falsch.context['form'].errors
+    assert not mailoutbox
+
+    assert client.post(ziel, daten).url == reverse('bestaetigung')
+    konto.refresh_from_db()
+    assert (konto.email, konto.neue_email) == ('max@example.org', 'neu@example.org')
+    assert (
+        'neu@example.org</span> ist noch nicht bestätigt'
+        in client.get(reverse('profil')).content.decode()
+    )
+    assert client.post(link_aus(mailoutbox[0])).url == reverse('profil')
+    konto.refresh_from_db()
+    assert (konto.email, konto.neue_email) == ('neu@example.org', '')
     hinweis = mailoutbox[1]
     assert (hinweis.to, hinweis.subject) == (
         ['max@example.org'],
         'Ihre E-Mail-Adresse wurde geändert',
     )
-    assert client.get(reverse('bestaetigung')).url == profil
+    assert client.get(reverse('bestaetigung')).url == reverse('profil')
+    assert client.post(ziel, daten).url == reverse('profil')
 
 
-def test_profil_verraet_vergebene_adressen_nicht(als, buerger, nachbarin, mailoutbox):
-    client = als(buerger)
-    daten = {'vorname': 'Max', 'nachname': 'Müller', 'email': nachbarin.email}
-    seite = client.post(reverse('profil'), daten, follow=True).content.decode()
-    assert 'ist noch nicht bestätigt' in seite
+def test_offene_sitzung_genuegt_nicht_fuer_eine_andere_adresse(
+    client, max_mit_passwort, mailoutbox
+):
+    """Beim erneuten Anfordern lässt sich die Adresse nicht unterschieben."""
+    client.post(reverse('email_aendern'), {'email': 'neu@example.org', 'passwort': PASSWORT})
+    client.post(reverse('bestaetigung'), {'email': 'angreifer@example.org'})
+    assert [mail.to for mail in mailoutbox] == [['neu@example.org']] * 2
+    client.post(reverse('bestaetigung'), {'abbrechen': '1'})
+    max_mit_passwort.refresh_from_db()
+    assert (max_mit_passwort.email, max_mit_passwort.neue_email) == ('max@example.org', '')
+    assert client.get(link_aus(mailoutbox[0])).status_code == 410
+
+
+def test_adressaenderung_verraet_vergebene_adressen_nicht(
+    client, max_mit_passwort, nachbarin, mailoutbox
+):
+    daten = {'email': nachbarin.email, 'passwort': PASSWORT}
+    seite = client.post(reverse('email_aendern'), daten, follow=True).content.decode()
+    assert 'Bitte prüfen Sie Ihr Postfach' in seite
     assert (mailoutbox[0].to, mailoutbox[0].subject) == (
         ['anna@example.org'],
         'Sie haben bereits ein Konto',
     )
-    # Die bisherige Adresse einzutragen, bricht den Wechsel ab.
-    client.post(reverse('bestaetigung'), {'email': buerger.email})
-    buerger.refresh_from_db()
-    assert (buerger.email, buerger.neue_email) == ('max@example.org', '')
 
 
-def test_passwort_aendern(client, buerger):
+# ── Passwort ─────────────────────────────────────────────────────────────────
+NEU = {'new_password1': 'Ahorn-Laterne-77', 'new_password2': 'Ahorn-Laterne-77'}
+
+
+def fordere_an(client, adresse):
+    return client.post(reverse('passwort_vergessen'), {'email': adresse}, follow=True)
+
+
+def test_vergessenes_passwort_per_mail_ersetzen(client, max_mit_passwort, mailoutbox, settings):
+    settings.AXES_ENABLED = True
+    andere_sitzung = client
+    client = Client()
+    for _ in range(5):
+        gesperrt = anmelden(client, 'max', 'falsch')
+    assert reverse('passwort_vergessen') in gesperrt.content.decode()
+
+    assert 'Bitte prüfen Sie Ihr Postfach' in fordere_an(client, 'MAX@example.org').content.decode()
+    (mail,) = mailoutbox
+    assert (mail.to, mail.subject) == (['max@example.org'], 'Neues Passwort festlegen')
+    assert 'Ihr Benutzername lautet: max' in mail.body
+
+    link = link_aus(mail)
+    formular = client.get(link, follow=True)
+    adresse = formular.redirect_chain[-1][0]
+    assert link.split('/')[-2] not in adresse, 'Der Schlüssel darf nicht in der Adresse stehen'
+    assert 'autocomplete="username"' in formular.content.decode()
+    zu_kurz = client.post(adresse, {'new_password1': 'kurz', 'new_password2': 'kurz'})
+    assert zu_kurz.context['form'].errors
+    assert client.post(adresse, NEU).url == reverse('login')
+
+    # Die Sperre ist aufgehoben, fremde Sitzungen sind beendet, der Link ist verbraucht.
+    assert anmelden(client, 'max', NEU['new_password1']).status_code == 302
+    assert andere_sitzung.get(reverse('profil')).status_code == 302
+    verbraucht = Client().get(link)
+    assert verbraucht.status_code == 410
+    assert 'Neuen Link anfordern' in verbraucht.content.decode()
+    assert (mailoutbox[1].to, mailoutbox[1].subject) == (
+        ['max@example.org'],
+        'Ihr Passwort wurde geändert',
+    )
+
+
+def test_antwort_auf_vergessenes_passwort_ist_immer_gleich(client, buerger, mailoutbox):
+    """Auch ohne passendes Konto geht eine E-Mail hinaus, sonst verriete es die Dauer."""
+    CustomUser.objects.create_user('gesperrt', email='gesperrt@example.org', is_active=False)
+    CustomUser.objects.create_user('unbestaetigt', neue_email='offen@example.org')
     buerger.set_password(PASSWORT)
     buerger.save()
-    anmelden(client, 'max')
-    neu = 'Ahorn-Laterne-77'
-    daten = {'old_password': PASSWORT, 'new_password1': neu, 'new_password2': neu}
+    adressen = [buerger.email, 'fremd@example.org', 'gesperrt@example.org', 'offen@example.org']
+    seiten = {fordere_an(client, adresse).content for adresse in adressen}
+    assert len(seiten) == 1
+    assert [mail.to for mail in mailoutbox] == [[adresse] for adresse in adressen]
+    assert [mail.subject for mail in mailoutbox] == [
+        'Neues Passwort festlegen',
+        *['Kein Konto zu dieser E-Mail-Adresse'] * 3,
+    ]
+
+
+def test_link_fuer_neues_passwort_gilt_eine_stunde(client, buerger, monkeypatch):
+    schluessel = passwort.links.make_token(buerger)
+    for minuten, gueltig in ((59, True), (61, False)):
+        spaeter = datetime.now() + timedelta(minutes=minuten)  # noqa: DTZ005
+        monkeypatch.setattr(passwort.links, '_now', lambda spaeter=spaeter: spaeter)
+        assert passwort.links.check_token(buerger, schluessel) is gueltig
+    assert not passwort.links.check_token(buerger, None)
+
+
+def test_ausfall_des_mailservers_beim_passwort(client, buerger, monkeypatch):
+    def ausfall(_mail):
+        raise TimeoutError
+
+    monkeypatch.setattr('django.core.mail.EmailMultiAlternatives.send', ausfall)
+    assert (
+        'ließ sich gerade nicht verschicken' in fordere_an(client, 'x@example.org').content.decode()
+    )
+
+
+def test_passwort_aendern(client, max_mit_passwort, mailoutbox):
+    daten = {'old_password': PASSWORT, **NEU}
     assert client.post(reverse('passwort_aendern'), daten).url == reverse('profil')
-    buerger.refresh_from_db()
-    assert buerger.check_password(neu)
+    max_mit_passwort.refresh_from_db()
+    assert max_mit_passwort.check_password(NEU['new_password1'])
+    assert client.get(reverse('profil')).status_code == 200
+    assert mailoutbox[0].subject == 'Ihr Passwort wurde geändert'
 
 
 def test_anzeige_ohne_namen(db):

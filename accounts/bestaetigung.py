@@ -5,30 +5,20 @@ Link in der Nachricht öffnet. Gehört sie schon zu einem anderen Konto, erfähr
 das Postfach lesen kann: Die Anwendung selbst antwortet in beiden Fällen gleich.
 """
 
-import logging
-from dataclasses import dataclass
 from datetime import timedelta
-from hashlib import sha256
-from smtplib import SMTPException
 from typing import cast
 
 from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.cache import cache
-from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
 from .models import CustomUser
+from .post import Nachricht, verschicke, verschicke_auf_anfrage
 
-logger = logging.getLogger(__name__)
-
-# Schützt fremde Postfächer davor, über das Portal mit Nachrichten überschüttet zu werden.
-HOECHSTENS_JE_STUNDE = 5
 # Danach wird eine Registrierung gelöscht, deren Adresse niemand bestätigt hat.
 AUFBEWAHRUNG = timedelta(days=7)
 
@@ -46,15 +36,6 @@ class _Links(PasswordResetTokenGenerator):
 links = _Links()
 
 
-@dataclass(frozen=True, slots=True)
-class Nachricht:
-    betreff: str
-    absaetze: tuple[str, ...]
-    knopf: str
-    ziel: str
-    hinweis: str
-
-
 # ── Ablauf ───────────────────────────────────────────────────────────────────
 def beantrage(konto: CustomUser, adresse: str) -> None:
     """Merkt eine neue Adresse vor. Die bisherige gilt weiter, bis die neue bestätigt ist."""
@@ -64,13 +45,11 @@ def beantrage(konto: CustomUser, adresse: str) -> None:
 
 def verschicke_link(request: HttpRequest, konto: CustomUser) -> bool:
     """Schickt eine Nachricht an die vorgemerkte Adresse; ``False``, wenn das misslingt."""
-    adresse = konto.neue_email
-    if not _im_rahmen(adresse):
-        logger.warning('Zu viele Bestätigungen an dieselbe Adresse, keine weitere verschickt.')
-        return True
-    inhaber = CustomUser.objects.filter(email__iexact=adresse).exclude(pk=konto.pk).first()
-    nachricht = _schon_vergeben(request, inhaber) if inhaber else _bitte(request, konto)
-    return _sende(adresse, nachricht)
+    konten = CustomUser.objects.exclude(pk=konto.pk)
+    if inhaber := konten.filter(email__iexact=konto.neue_email).first():
+        # An die hinterlegte Adresse: Die eingetippte kann ihr nur ähnlich sehen (ı statt i).
+        return verschicke_auf_anfrage(inhaber.email, _schon_vergeben(request, inhaber))
+    return verschicke_auf_anfrage(konto.neue_email, _bitte(request, konto))
 
 
 def bestaetige(request: HttpRequest, konto: CustomUser) -> bool:
@@ -83,7 +62,7 @@ def bestaetige(request: HttpRequest, konto: CustomUser) -> bool:
     except IntegrityError:
         return False
     if bisher:
-        _sende(bisher, _adresse_geaendert(request, konto))
+        verschicke(bisher, _adresse_geaendert(request, konto))
     return True
 
 
@@ -95,8 +74,6 @@ def raeume_auf() -> None:
 
 
 # ── Nachrichten ──────────────────────────────────────────────────────────────
-# Angaben aus dem Formular stehen hier bewusst nicht. Sonst ließe sich eigener Text im Namen
-# des Portals an fremde Adressen verschicken.
 def _bitte(request: HttpRequest, konto: CustomUser) -> Nachricht:
     ziel = reverse('bestaetigen', args=[konto.pk, links.make_token(konto)])
     tage = settings.PASSWORD_RESET_TIMEOUT // 86_400
@@ -145,26 +122,3 @@ def _adresse_geaendert(request: HttpRequest, konto: CustomUser) -> Nachricht:
         hinweis='Waren Sie das nicht selbst, ändern Sie bitte sofort Ihr Passwort und wenden '
         'Sie sich an die Administration.',
     )
-
-
-def _im_rahmen(adresse: str) -> bool:
-    schluessel = f'bestaetigung-{sha256(adresse.lower().encode()).hexdigest()}'
-    cache.add(schluessel, 0, timeout=3600)
-    return cache.incr(schluessel) <= HOECHSTENS_JE_STUNDE
-
-
-def _sende(adresse: str, nachricht: Nachricht) -> bool:
-    kontext = {'nachricht': nachricht}
-    mail = EmailMultiAlternatives(
-        subject=nachricht.betreff,
-        body=render_to_string('mail/nachricht.txt', kontext),
-        to=[adresse],
-        headers={'Auto-Submitted': 'auto-generated'},
-    )
-    mail.attach_alternative(render_to_string('mail/nachricht.html', kontext), 'text/html')
-    try:
-        mail.send()
-    except OSError, SMTPException:
-        logger.exception('E-Mail „%s“ ließ sich nicht verschicken.', nachricht.betreff)
-        return False
-    return True

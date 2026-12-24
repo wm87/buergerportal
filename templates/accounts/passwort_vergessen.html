@@ -1,0 +1,15 @@
+{% extends 'accounts/basis.html' %}
+{% block title %}Passwort vergessen – {% portal_name %}{% endblock %}
+{% block einleitung %}
+    <h1>Passwort vergessen?</h1>
+    <p>Nennen Sie uns die E-Mail-Adresse Ihres Kontos. Wir schicken Ihnen einen Link, mit dem Sie ein neues Passwort festlegen.</p>
+    <p class="konto-hinweis">Wieder eingefallen? <a href="{% url 'login' %}">Zur Anmeldung</a></p>
+{% endblock %}
+{% block karte %}
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.email.as_field_group }}
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Link anfordern</button>
+    </form>
+{% endblock %}

@@ -252,6 +252,7 @@ Mit fehlendem oder unsicherem `SECRET_KEY`, `ALLOWED_HOSTS` oder `DB_PASSWORD` s
 - Content-Security-Policy ohne `unsafe-inline`; keine Verbindung zu fremden Servern, auch nicht für Schriften
 - Anmeldesperre nach fünf Fehlversuchen für 15 Minuten
 - Konten erst nach Bestätigung der E-Mail-Adresse aktiv; ob eine Adresse schon ein Konto hat, erfährt nur ihr Inhaber
+- „Passwort vergessen“ mit Link, der eine Stunde und nur einmal gilt; jede Änderung wird per E-Mail gemeldet
 - Hochgeladene Bilder werden geprüft und neu kodiert, GPS- und Gerätedaten gehen dabei verloren
 - Uploads werden nur nach Rechteprüfung ausgeliefert
 - Container laufen ohne Root-Rechte, mit schreibgeschütztem Dateisystem und ohne Capabilities
@@ -264,7 +265,7 @@ Vor einem echten Einsatz fehlen mindestens:
 
 - **Rechtstexte:** Datenschutz, Impressum und Barrierefreiheit sind Vorlagen mit Platzhaltern.
 - **Identitätsprüfung:** Jedes Konto braucht eine bestätigte E-Mail-Adresse, und jede Adresse gilt für ein Konto. Wer mehrere Postfächer hat, kann trotzdem mehrfach abstimmen.
-- **E-Mail-Versand:** Die Anwendung verschickt nur Bestätigungen von Adressen. „Passwort vergessen“ und Benachrichtigungen per E-Mail gibt es noch nicht.
+- **E-Mail-Versand:** Die Anwendung verschickt nur E-Mails zum Konto, also Bestätigungen und neue Passwörter. Benachrichtigungen zu Anliegen erscheinen im Portal.
 - **Löschkonzept:** Aufbewahrungsfristen und das Löschen von Konten durch die Nutzer sind nicht umgesetzt.
 - **Prüfungen:** Penetrationstest, Lasttest und eine Prüfung nach BITV 2.0 stehen aus.
 

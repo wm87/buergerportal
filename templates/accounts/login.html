@@ -16,6 +16,7 @@
         {{ form.non_field_errors }}
         {{ form.username.as_field_group }}
         {{ form.password.as_field_group }}
+        <p class="konto-vergessen"><a href="{% url 'passwort_vergessen' %}">Passwort vergessen?</a></p>
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         <button class="btn btn-primary btn-full btn-lg" type="submit">Anmelden</button>
     </form>

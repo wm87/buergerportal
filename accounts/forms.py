@@ -10,6 +10,7 @@ from core.formulare import GestaltungMixin
 
 from .models import CustomUser
 
+PASSWORT_REGELN = 'Mindestens 12 Zeichen, nicht nur Ziffern und kein gängiges Passwort'
 # Fehlercode der Anmeldung
 UNBESTAETIGT = 'unbestaetigt'
 
@@ -18,10 +19,41 @@ class AdresseForm(GestaltungMixin, forms.Form):
     email = forms.EmailField(label='E-Mail', widget=forms.EmailInput({'autocomplete': 'email'}))
 
 
+class EmailAendernForm(AdresseForm):
+    """Wer die Adresse ändert, kann darüber auch das Passwort neu setzen.
+
+    Deshalb genügt eine offene Sitzung nicht, etwa an einem unbeaufsichtigten Rechner.
+    """
+
+    passwort = forms.CharField(
+        label='Aktuelles Passwort',
+        strip=False,
+        widget=forms.PasswordInput({'autocomplete': 'current-password'}),
+    )
+
+    def __init__(self, *args: Any, konto: CustomUser, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.konto = konto
+        self.fields['email'].label = 'Neue E-Mail-Adresse'
+
+    def clean_passwort(self) -> str:
+        passwort: str = self.cleaned_data['passwort']
+        if not self.konto.check_password(passwort):
+            raise ValidationError('Das Passwort ist nicht richtig.', code='falsch')
+        return passwort
+
+
 class UnifiedLoginForm(GestaltungMixin, AuthenticationForm):
     username = forms.CharField(
         label='Benutzername',
-        widget=forms.TextInput(attrs={'autocomplete': 'username', 'autofocus': True}),
+        widget=forms.TextInput(
+            attrs={
+                'autocomplete': 'username',
+                'autocapitalize': 'none',
+                'spellcheck': 'false',
+                'autofocus': True,
+            }
+        ),
     )
     password = forms.CharField(
         label='Passwort',
@@ -63,9 +95,7 @@ class RegistrierungForm(AdresseForm, UserCreationForm):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.fields['username'].help_text = 'Buchstaben, Ziffern und die Zeichen . - _ @ +'
-        self.fields[
-            'password1'
-        ].help_text = 'Mindestens 12 Zeichen, nicht nur Ziffern und kein gängiges Passwort'
+        self.fields['password1'].help_text = PASSWORT_REGELN
         self.fields['password2'].help_text = ''
         # Der Cursor gehört ins erste Feld, nicht zum Benutzernamen in der Mitte.
         self.fields['username'].widget.attrs.pop('autofocus', None)
@@ -126,9 +156,7 @@ class AmtstraegerRegistrierungForm(RegistrierungForm):
             self.fields[name].required = True
 
 
-class ProfilForm(AdresseForm, forms.ModelForm):
-    """Die E-Mail-Adresse speichert das Formular nicht selbst, sie muss erst bestätigt werden."""
-
+class ProfilForm(GestaltungMixin, forms.ModelForm):
     class Meta:
         model = CustomUser
         fields = [
@@ -145,7 +173,6 @@ class ProfilForm(AdresseForm, forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.initial['email'] = self.instance.email or self.instance.neue_email
         # Wie bei der Registrierung: Anliegen und Kommentare stehen unter einem Namen.
         for name in ('vorname', 'nachname'):
             self.fields[name].required = True

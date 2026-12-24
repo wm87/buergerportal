@@ -14,6 +14,7 @@
         {% csrf_token %}
         {{ form.email.as_field_group }}
         <button class="btn btn-primary btn-full btn-lg" type="submit">E-Mail erneut schicken</button>
-        <p class="form-hint">Hier können Sie die Adresse auch berichtigen. An dieselbe Adresse verschicken wir höchstens fünf E-Mails pro Stunde.</p>
+        {% if user.is_authenticated %}<button class="btn btn-secondary btn-full" type="submit" name="abbrechen" value="1">Bisherige Adresse behalten</button>{% endif %}
+        <p class="form-hint">{% if not user.is_authenticated %}Hier können Sie die Adresse auch berichtigen. {% endif %}An dieselbe Adresse verschicken wir höchstens fünf E-Mails pro Stunde.</p>
     </form>
 {% endblock %}

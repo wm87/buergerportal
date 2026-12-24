@@ -1,0 +1,16 @@
+{% extends 'accounts/basis.html' %}
+{% block title %}Neues Passwort festlegen – {% portal_name %}{% endblock %}
+{% block einleitung %}
+    <h1>Neues Passwort festlegen</h1>
+    <p>Für das Konto <strong class="konto-adresse">{{ konto.username }}</strong>. Alle bestehenden Anmeldungen werden dabei beendet.</p>
+{% endblock %}
+{% block karte %}
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include 'components/konto_fuer_passwort.html' %}
+        {{ form.new_password1.as_field_group }}
+        {{ form.new_password2.as_field_group }}
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Passwort speichern</button>
+    </form>
+{% endblock %}

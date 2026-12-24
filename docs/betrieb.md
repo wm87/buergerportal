@@ -69,6 +69,8 @@ Neue Konten können sich erst anmelden, wenn jemand den Link in der Bestätigung
 - Der Mailserver muss für die Domain von `MAIL_ABSENDER` senden dürfen (SPF, DKIM), sonst landen die Nachrichten im Spam.
 - Hat jemand keinen Zugriff auf sein Postfach, trägt die Administration die Adresse im Admin unter „E-Mail-Adresse“ ein. Damit gilt sie als bestätigt.
 - Schlägt der Versand fehl, steht der Grund im Protokoll. Betroffene können die E-Mail nach dem Anmelden mit ihrem Passwort erneut anfordern.
+- „Passwort vergessen“ verschickt einen Link, der eine Stunde gilt. Gibt es zu der Adresse kein Konto, steht das in der E-Mail und nicht auf der Seite.
+- An dieselbe Adresse gehen je Prozess höchstens fünf angeforderte E-Mails pro Stunde.
 
 ## Überwachung
 

@@ -2423,6 +2423,22 @@ button.card-link {
     font-size: 19px
 }
 
+.konto-vergessen {
+    margin-top: -6px;
+    font-size: 14px
+}
+
+.konto-weiter {
+    margin-top: 18px
+}
+
+.profil-email {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 8px 0
+}
+
 .konto-angaben {
     margin-bottom: 22px
 }

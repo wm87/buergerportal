@@ -3,7 +3,8 @@
 {% block content %}
 <div class="fehlerseite">
     <h1>Anmeldung vorübergehend gesperrt</h1>
-    <p>Es gab zu viele fehlgeschlagene Anmeldeversuche. Zum Schutz des Kontos ist die Anmeldung für 15 Minuten gesperrt.</p>
+    <p>Es gab zu viele fehlgeschlagene Anmeldeversuche. Zum Schutz des Kontos ist die Anmeldung für 15 Minuten gesperrt. Mit einem neuen Passwort können Sie sich sofort wieder anmelden.</p>
+    <a class="btn btn-secondary" href="{% url 'passwort_vergessen' %}">Neues Passwort anfordern</a>
     <a class="btn btn-primary" href="{% url 'home' %}">Zur Startseite</a>
 </div>
 {% endblock %}

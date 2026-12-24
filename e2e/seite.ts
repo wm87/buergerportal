@@ -35,6 +35,7 @@ export const SEITEN = [
   'portal/karte/',
   'portal/statistiken/',
   'accounts/login/',
+  'accounts/passwort/vergessen/',
   'accounts/registrieren/buerger/',
   'accounts/registrieren/amtstraeger/',
   'datenschutz/',
@@ -42,6 +43,7 @@ export const SEITEN = [
   'buerger/portal/nachrichten/',
   'buerger/portal/antraege/neu/',
   'buerger/accounts/profil/',
+  'buerger/accounts/email/',
   'verwaltung/portal/behoerden/',
   'verwaltung/portal/antraege/?status=abstimmung → Fallakte',
 ];

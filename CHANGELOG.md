@@ -22,6 +22,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Stadtbezirke in Liste, Statistik und CSV
 - Browsertests mit Playwright und axe prüfen die Demo vor jeder Veröffentlichung, in der CI in Chrome, Firefox und WebKit
 - Bestätigung der E-Mail-Adresse per Link, bei der Registrierung und nach einer Änderung im Profil
+- „Passwort vergessen“: Link per E-Mail, eine Stunde gültig; ein neues Passwort beendet andere Anmeldungen und hebt die Anmeldesperre auf
+- E-Mail bei jeder Änderung des Passworts
 - Die Entwicklungsumgebung fängt alle E-Mails in einem eigenen Postfach ab (Mailpit)
 - Seite „Nachrichten“ mit allen Benachrichtigungen, auch den gelesenen
 - Verwaltung: Filter für überschrittene Fristen, Rückzug eines Anliegens und Verlängern einer laufenden Abstimmung
@@ -42,6 +44,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Mittlere Dauer ist jetzt überall der Median statt des Durchschnitts
 - Entscheidungen zählen in der Statistik im Jahr der Entscheidung statt im Jahr der Einreichung
 - Eine Vertagung ist vorläufig und lässt eine endgültige Entscheidung zu; abgelehnte Anliegen behalten den Status „Abgelehnt“
+- Die E-Mail-Adresse ändert man auf einer eigenen Seite und mit dem aktuellen Passwort
 - Registrierung und Profil verraten nicht mehr, dass eine E-Mail-Adresse schon verwendet wird; das erfährt nur der Inhaber per E-Mail
 - Das Kennzeichen „Verifiziert“ entfällt bei Bürgerkonten, weil sie niemand prüft
 - Karte und Statistik nennen Anliegen, die nicht auf der Karte markiert sind; die Liste zeigt sie über den Bezirksfilter

@@ -2,7 +2,12 @@ from typing import Any
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+)
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
@@ -10,19 +15,25 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 
-from . import bestaetigung
+from . import bestaetigung, passwort
 from .forms import (
+    PASSWORT_REGELN,
     UNBESTAETIGT,
     AdresseForm,
     AmtstraegerRegistrierungForm,
     BuergerRegistrierungForm,
+    EmailAendernForm,
     ProfilForm,
     UnifiedLoginForm,
 )
 from .models import CustomUser
 
+VERSAND_GESTOERT = (
+    'Die E-Mail ließ sich gerade nicht verschicken. Bitte versuchen Sie es in einigen Minuten '
+    'noch einmal.'
+)
 # Schlüssel in der Sitzung: das gerade registrierte Konto, dessen Adresse noch unbestätigt ist
 _OFFENES_KONTO = 'offenes_konto'
 
@@ -45,11 +56,7 @@ def _lege_an(form: Any) -> CustomUser | None:
 def _verschicke_link(request: HttpRequest, konto: CustomUser) -> bool:
     verschickt = bestaetigung.verschicke_link(request, konto)
     if not verschickt:
-        messages.error(
-            request,
-            'Die E-Mail ließ sich gerade nicht verschicken. Bitte versuchen Sie es in einigen '
-            'Minuten noch einmal.',
-        )
+        messages.error(request, VERSAND_GESTOERT)
     return verschickt
 
 
@@ -79,19 +86,65 @@ class AbmeldenView(LogoutView):
         return response
 
 
-class PasswortAendernView(PasswordChangeView):
+class _PasswortFelder:
+    """Gestaltung der Passwortformulare aus Django."""
+
+    def get_form(self, form_class: Any = None) -> Any:
+        form = super().get_form(form_class)  # type: ignore[misc]
+        for feld in form.fields.values():
+            feld.widget.attrs['class'] = 'input'
+        form.fields['new_password1'].help_text = PASSWORT_REGELN
+        form.fields['new_password2'].help_text = ''
+        return form
+
+
+class PasswortAendernView(_PasswortFelder, PasswordChangeView):
     template_name = 'accounts/passwort.html'
     success_url = reverse_lazy('profil')
 
-    def get_form(self, form_class: Any = None) -> Any:
-        form = super().get_form(form_class)
-        for feld in form.fields.values():
-            feld.widget.attrs['class'] = 'input'
-        return form
+    def form_valid(self, form: Any) -> HttpResponse:
+        antwort = super().form_valid(form)
+        passwort.nach_aenderung(self.request, form.user)
+        messages.success(self.request, 'Ihr Passwort wurde geändert.')
+        return antwort
+
+
+@require_http_methods(['GET', 'POST'])
+def passwort_vergessen(request: HttpRequest) -> HttpResponse:
+    start = {'email': request.user.email} if request.user.is_authenticated else {}
+    form = AdresseForm(request.POST or None, initial=start)
+    if form.is_valid():
+        if passwort.verschicke_link(request, form.cleaned_data['email']):
+            return redirect('passwort_verschickt')
+        messages.error(request, VERSAND_GESTOERT)
+    return render(request, 'accounts/passwort_vergessen.html', {'form': form})
+
+
+@require_safe
+def passwort_verschickt(request: HttpRequest) -> HttpResponse:
+    return render(request, 'accounts/passwort_verschickt.html')
+
+
+class PasswortNeuView(_PasswortFelder, PasswordResetConfirmView):
+    """Ziel des Links. Django merkt sich den Schlüssel in der Sitzung und kürzt die Adresse."""
+
+    template_name = 'accounts/passwort_neu.html'
+    token_generator = passwort.links
+    success_url = reverse_lazy('login')
+
+    def render_to_response(self, context: dict[str, Any], **kwargs: Any) -> HttpResponse:
+        if not context['validlink']:
+            vorlage = 'accounts/link_ungueltig.html'
+            return render(self.request, vorlage, {'art': 'passwort'}, status=410)
+        return super().render_to_response(context | {'konto': self.user}, **kwargs)
 
     def form_valid(self, form: Any) -> HttpResponse:
-        messages.success(self.request, 'Ihr Passwort wurde geändert.')
-        return super().form_valid(form)
+        antwort = super().form_valid(form)
+        passwort.nach_aenderung(self.request, form.user)
+        messages.success(
+            self.request, 'Ihr neues Passwort ist gespeichert. Sie können sich jetzt anmelden.'
+        )
+        return antwort
 
 
 def anmeldung_gesperrt(request: HttpRequest, *_args: Any) -> HttpResponse:
@@ -137,14 +190,23 @@ def _unbestaetigtes_konto(request: HttpRequest) -> CustomUser | None:
 
 @require_http_methods(['GET', 'POST'])
 def bestaetigung_anfordern(request: HttpRequest) -> HttpResponse:
-    """Hinweis auf die verschickte E-Mail; hier lässt sie sich erneut anfordern."""
+    """Hinweis auf die verschickte E-Mail; hier lässt sie sich erneut anfordern.
+
+    Nach der Registrierung kann man dabei die Adresse berichtigen. Wer angemeldet ist, ändert
+    sie nur mit Passwort, siehe ``email_aendern``.
+    """
     konto = _unbestaetigtes_konto(request)
     if konto is None:
         return redirect('profil' if request.user.is_authenticated else 'login')
+    if 'abbrechen' in request.POST and request.user.is_authenticated:
+        bestaetigung.beantrage(konto, konto.email)
+        messages.success(request, 'Ihre bisherige E-Mail-Adresse bleibt.')
+        return redirect('profil')
     form = AdresseForm(request.POST or None, initial={'email': konto.neue_email})
+    form.fields['email'].disabled = request.user.is_authenticated
     if form.is_valid():
         bestaetigung.beantrage(konto, form.cleaned_data['email'])
-        if konto.neue_email and _verschicke_link(request, konto):
+        if _verschicke_link(request, konto):
             messages.success(request, 'Die E-Mail ist unterwegs.')
         return redirect('bestaetigung')
     return render(request, 'accounts/bestaetigung.html', {'form': form, 'konto': konto})
@@ -180,9 +242,20 @@ def profil(request: HttpRequest) -> HttpResponse:
     if form.is_valid():
         form.save()
         messages.success(request, 'Profil gespeichert.')
-        if 'email' in form.changed_data:
-            bestaetigung.beantrage(konto, form.cleaned_data['email'])
-            if konto.neue_email and _verschicke_link(request, konto):
-                messages.info(request, 'Bitte bestätigen Sie noch Ihre neue E-Mail-Adresse.')
         return redirect(reverse('profil'))
     return render(request, 'accounts/profil.html', {'form': form})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def email_aendern(request: HttpRequest) -> HttpResponse:
+    konto = get_object_or_404(CustomUser, pk=request.user.pk)
+    form = EmailAendernForm(request.POST or None, konto=konto)
+    if form.is_valid():
+        bestaetigung.beantrage(konto, form.cleaned_data['email'])
+        if not konto.neue_email:
+            messages.info(request, 'Das ist bereits Ihre E-Mail-Adresse.')
+            return redirect('profil')
+        _verschicke_link(request, konto)
+        return redirect('bestaetigung')
+    return render(request, 'accounts/email.html', {'form': form, 'konto': konto})

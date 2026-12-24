@@ -1,0 +1,15 @@
+{% extends 'accounts/basis.html' %}
+{% block title %}E-Mail verschickt – {% portal_name %}{% endblock %}
+{% block einleitung %}
+    <h1>Bitte prüfen Sie Ihr Postfach</h1>
+    <p>Sie erhalten in Kürze eine E-Mail. Gibt es zu der Adresse ein Konto, enthält sie einen Link für ein neues Passwort und Ihren Benutzernamen.</p>
+    <ul class="konto-vorteile">
+        <li>{% include 'components/icon.html' with name='frist' %}Der Link gilt eine Stunde</li>
+        <li>{% include 'components/icon.html' with name='suche' %}Schauen Sie auch im Spam-Ordner nach</li>
+    </ul>
+{% endblock %}
+{% block karte %}
+    <h2 class="konto-titel">Nichts angekommen?</h2>
+    <p>Prüfen Sie, ob die Adresse richtig geschrieben war. An dieselbe Adresse verschicken wir höchstens fünf E-Mails pro Stunde.</p>
+    <a class="btn btn-secondary btn-full konto-weiter" href="{% url 'passwort_vergessen' %}">Noch einmal anfordern</a>
+{% endblock %}
