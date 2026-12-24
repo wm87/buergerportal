@@ -9,6 +9,7 @@ import sys
 from io import StringIO
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
 from django.db import DatabaseError, connection
@@ -85,6 +86,14 @@ def test_seiten_ohne_inline_code_und_fremde_server(client, als, amt, buerger, an
             r'<(?!a\s)[a-z]+\s[^>]*?(?:src|href)="(https?://(?!localhost:5173)[^"]+)', seite
         )
         assert not fremd, ziel
+
+
+@pytest.mark.django_db
+def test_zeichen_des_portals_ist_ueberall_dasselbe(client):
+    """Symbol im Browser, Kopf und Fuß; ältere Programme fragen nach /favicon.ico."""
+    ziel = client.get('/favicon.ico').url
+    assert finders.find(ziel.removeprefix('/static/'))
+    assert client.get(reverse('login')).content.decode().count(f'"{ziel}"') == 3
 
 
 @pytest.mark.django_db

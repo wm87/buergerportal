@@ -12,7 +12,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('portal/', include('portal.urls')),
     path('media/<path:pfad>', medien, name='medien'),
-    path('favicon.ico', RedirectView.as_view(url='/static/img/favicon.svg')),
+    path('favicon.ico', RedirectView.as_view(url='/static/img/signet.svg')),
     path(
         'datenschutz/',
         RechtlichesView.as_view(template_name='rechtliches/datenschutz.html'),

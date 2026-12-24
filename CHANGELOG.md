@@ -34,6 +34,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Schnellsuche auf jeder Seite mit Strg+K oder /: findet Anliegen und Seiten beim Tippen, auch ohne Umlaute und ganz mit der Tastatur
 - Fließende Seitenwechsel: Beim Öffnen eines Anliegens wandert sein Titel aus der Liste an die neue Stelle
 - Startseite mit Suche, laufendem Vorgang samt Frist und Abstimmungsstand und mittlerer Dauer bis zur Entscheidung
+- Eigenes Zeichen mit Neuem Rathaus und City-Hochhaus statt des Buchstabens „B“, in Kopf- und Fußbereich und als Symbol im Browser; bewusst nicht das Stadtwappen, das der Stadt vorbehalten ist
 - Einheitliche Symbole statt Emojis, neuer Fußbereich, gemeinsames Gerüst für Anmelden und Registrieren
 - Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
 - Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen

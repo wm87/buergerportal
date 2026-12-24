@@ -144,12 +144,6 @@ button {
 .nav-logo-mark {
     width: 32px;
     height: 32px;
-    background: var(--brand);
-    border-radius: var(--r-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
     flex-shrink: 0
 }
 
@@ -1796,20 +1790,6 @@ main {
     background: var(--brand-bg)
 }
 
-.nav-logo-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    background: var(--brand);
-    color: #fff;
-    font-size: 18px;
-    font-weight: 800
-}
-
 .nav-user-btn {
     position: relative
 }
@@ -2827,11 +2807,6 @@ button.card-link {
 
 .fuss .nav-logo-name, .fuss h2 {
     color: #fff
-}
-
-.fuss .nav-logo-mark {
-    background: #fff;
-    color: var(--tiefblau)
 }
 
 .fuss-spalte {

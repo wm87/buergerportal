@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="static/img/signet.svg" width="72" height="72" alt="">
+
 # Bürger Portal Leipzig
 
 **Was soll sich in Leipzig ändern? Anliegen auf der Karte einreichen, mitentscheiden und bis zum Ergebnis verfolgen.**
