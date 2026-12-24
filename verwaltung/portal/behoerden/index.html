@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Anliegen einreichen, mitdiskutieren und jeden Bearbeitungsschritt bis zur Entscheidung verfolgen.">
+    <meta name="theme-color" content="#165D91">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:title" content="Bürger Portal Leipzig – Live-Demo">
+    <meta property="og:description" content="Anliegen auf der Karte, Abstimmungen und Entscheidungen zum Nachverfolgen. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig.">
+    <meta property="og:url" content="https://wm87.github.io/buergerportal/">
+    <meta property="og:image" content="https://wm87.github.io/buergerportal/static/img/vorschau.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="module" crossorigin="" src="/buergerportal/static/dist/assets/main-BwYGA-v_.js"></script>
+
+    <title>Behörden-Dashboard – Bürger Portal Leipzig</title>
+    <link rel="icon" href="/buergerportal/static/img/signet.svg" type="image/svg+xml">
+    <link href="/buergerportal/static/css/main.css" rel="stylesheet">
+    
+    
+    
+    <link blocking="render" rel="stylesheet" href="/buergerportal/static/dist/assets/main-BgYBC7IF.css" />
+<script type="module" crossorigin="" blocking="render" src="/buergerportal/static/dist/assets/main-BWMW3hSu.js"></script>
+</head>
+<body data-konto="85">
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<aside class="demo-leiste" aria-label="Live-Demo">
+    <div class="demo-leiste-inhalt">
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Kein Angebot der Stadt, Daten erfunden</span></p>
+        <nav class="demo-ansichten" aria-label="Ansicht wechseln">
+            <a href="/buergerportal/">Gast</a><a href="/buergerportal/buerger/portal/">Bürger</a><a href="/buergerportal/verwaltung/portal/behoerden/" aria-current="true">Verwaltung</a>
+        </nav>
+        <a class="demo-quelle" href="https://github.com/wm87/buergerportal" aria-label="Quellcode auf GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+            <span>Quellcode</span>
+        </a>
+    </div>
+</aside>
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-titel" data-start="/buergerportal/">
+    <h2 id="demo-dialog-titel">In der Demo nicht verfügbar</h2>
+    <p>Diese Demo besteht aus statischen Seiten ohne Server. Anmelden, Abstimmen und Speichern funktionieren nur in der vollständigen Anwendung.</p>
+    <p>Sie können sich die Bereiche trotzdem ansehen:</p>
+    <div class="demo-dialog-aktionen">
+        <a class="btn btn-primary" href="/buergerportal/buerger/portal/">Als Bürger ansehen</a><a class="btn btn-primary" href="/buergerportal/verwaltung/portal/behoerden/">Als Verwaltung ansehen</a>
+        <a class="btn btn-secondary" href="https://github.com/wm87/buergerportal#schnellstart">Selbst starten</a>
+    </div>
+    <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">Schließen</button></form>
+</dialog>
+
+
+
+
+
+
+
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="nav-logo" href="/buergerportal/verwaltung/">
+            <img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+
+            <span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span>
+        </a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/antraege/">Anliegen</a>
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/karte/">Karte</a>
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/statistiken/">Statistik</a>
+            
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/behoerden/" aria-current="page">Behörden-Dashboard</a>
+            
+        </nav>
+        <a class="nav-suche" href="/buergerportal/verwaltung/portal/antraege/" data-schnellsuche aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+<span>Suchen</span><kbd aria-hidden="true">Strg K</kbd></a>
+        <div class="nav-right">
+            
+            <a class="nav-cta" href="/buergerportal/verwaltung/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen</a>
+            <div class="nav-user">
+                <button class="nav-user-btn" type="button" data-menue="user-dd" aria-expanded="false" aria-controls="user-dd">
+                    <span class="user-avatar">DF</span>
+                    <span>Dr. Hans</span>
+                    <span class="nav-badge" id="notif-badge" data-url="/buergerportal/verwaltung/portal/notifs/count/" hidden></span>
+                </button>
+                <div class="dropdown" id="user-dd">
+                    <div class="dropdown-header">
+                        <div class="dropdown-name">Dr. Hans Fischer</div>
+                        <div class="dropdown-role">Amtsträger/in · Baurechtsamt</div>
+                    </div>
+                    <a href="/buergerportal/verwaltung/portal/nachrichten/">Nachrichten</a>
+                    <a href="/buergerportal/verwaltung/accounts/profil/">Profil</a>
+                    <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+                    <a href="/buergerportal/verwaltung/portal/behoerden/">Dashboard</a>
+                    
+                    <div class="dropdown-sep"></div>
+                    <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+                </div>
+            </div>
+            
+        </div>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#menue"/></svg>
+</button>
+    </div>
+    <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
+        <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+        <a href="/buergerportal/verwaltung/portal/karte/">Karte</a>
+        <a href="/buergerportal/verwaltung/portal/statistiken/">Statistik</a>
+        
+        <a href="/buergerportal/verwaltung/portal/antraege/neu/">Anliegen einreichen</a>
+        <a href="/buergerportal/verwaltung/portal/behoerden/">Behörden-Dashboard</a>
+        <a href="/buergerportal/verwaltung/portal/nachrichten/">Nachrichten</a>
+        <a href="/buergerportal/verwaltung/accounts/profil/">Profil</a>
+        <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+        
+    </nav>
+</header>
+
+<dialog class="schnell" id="schnellsuche" closedby="any" aria-label="Schnellsuche" data-quelle="/buergerportal/verwaltung/portal/suche.json" data-liste="/buergerportal/verwaltung/portal/antraege/" data-fallakte="/buergerportal/verwaltung/portal/antraege/0/">
+    <div class="schnell-kopf">
+        <svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+
+        <input type="search" autofocus aria-label="Seiten und Anliegen suchen" placeholder="Wonach suchen Sie?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <form method="dialog"><button class="schnell-zu" type="submit" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#schliessen"/></svg>
+</button></form>
+    </div>
+    <div class="schnell-inhalt">
+        <p class="schnell-stand" role="status"></p>
+        <h2 class="schnell-titel">Hier können Sie gerade abstimmen</h2>
+        <ul class="schnell-treffer"></ul>
+        <a class="schnell-alle" href="/buergerportal/verwaltung/portal/antraege/" hidden></a>
+        <section class="schnell-seiten" aria-label="Seiten">
+            <h2>Seiten</h2>
+            <ul>
+                <li><a href="/buergerportal/verwaltung/portal/antraege/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Alle Anliegen</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/karte/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Karte von Leipzig</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/statistiken/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#frist"/></svg>
+Statistik und Quoten</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen einreichen</a></li>
+                
+                <li><a href="/buergerportal/verwaltung/portal/behoerden/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#person"/></svg>
+Behörden-Dashboard</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/nachrichten/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#glocke"/></svg>
+Nachrichten</a></li>
+                
+            </ul>
+        </section>
+    </div>
+    <p class="schnell-tasten" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></p>
+</dialog>
+
+
+
+
+<main id="inhalt" tabindex="-1">
+<div class="page-wide">
+    <header class="page-head">
+        <div class="page-head-text">
+            <h1>Behörden-Dashboard</h1>
+            <p>Baurechtsamt, Stadtverwaltung Leipzig</p>
+        </div>
+        <div class="page-head-actions"><a class="btn btn-secondary" href="/buergerportal/verwaltung/portal/karte/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Auf der Karte</a></div>
+    </header>
+
+    
+    <section class="card zahlenzeile" aria-label="Kennzahlen der Vorgangsverwaltung">
+        <a href="/buergerportal/verwaltung/portal/behoerden/?frist=ueberschritten" class="zahl zahl-warnung"><span>Frist überschritten</span><b>2</b></a>
+        <a href="/buergerportal/verwaltung/portal/behoerden/?assigned=me" class="zahl"><span>Mir zugewiesen</span><b>23</b></a>
+        <a href="/buergerportal/verwaltung/portal/behoerden/?status=eingereicht" class="zahl"><span>Neu eingegangen</span><b>2</b></a>
+        <a href="/buergerportal/verwaltung/portal/behoerden/?status=in_bearbeitung" class="zahl"><span>In Bearbeitung</span><b>3</b></a>
+        <div class="zahl"><span>Entschieden</span><b>116</b></div>
+        <a href="/buergerportal/verwaltung/portal/behoerden/" class="zahl"><span>Alle Anliegen</span><b>129</b></a>
+    </section>
+
+    <div class="arbeitsplatz">
+    
+    <section class="card dashboard-alert" aria-labelledby="overdue-heading">
+        <div class="card-header dashboard-alert-header">
+            <div class="dashboard-alert-heading">
+                <span class="dashboard-alert-icon" aria-hidden="true">!</span>
+                <div>
+                    <h2 id="overdue-heading">Überfällige Schritte</h2>
+                    <p>Diese Fristen benötigen Ihre Aufmerksamkeit.</p>
+                </div>
+            </div>
+            
+        </div>
+        <div class="dashboard-alert-list">
+        
+        <article class="overdue-item">
+            <div class="overdue-info">
+                <div class="overdue-case">BP-2026-74343 · Schritt 7</div>
+                <div class="overdue-title"><a href="/buergerportal/verwaltung/portal/antraege/14/">Bekanntmachung &amp; Umsetzung</a></div>
+                <div class="overdue-sub">
+                    Offene Reparaturwerkstatt in der Eisenbahnstraße
+                     · Zuständig: Leyla Aydin
+                </div>
+            </div>
+            <div class="overdue-meta">
+                <span class="badge badge-red">Überfällig</span>
+                <time class="overdue-deadline" datetime="2026-12-17">Frist 17.12.2026</time>
+            </div>
+        </article>
+        
+        <article class="overdue-item">
+            <div class="overdue-info">
+                <div class="overdue-case">BP-2026-94829 · Schritt 3</div>
+                <div class="overdue-title"><a href="/buergerportal/verwaltung/portal/antraege/5/">Fachliche Prüfung</a></div>
+                <div class="overdue-sub">
+                    Öffentliche Toilette am Lindenauer Markt
+                     · Zuständig: Dr. Hans Fischer
+                </div>
+            </div>
+            <div class="overdue-meta">
+                <span class="badge badge-red">Überfällig</span>
+                <time class="overdue-deadline" datetime="2026-12-23">Frist 23.12.2026</time>
+            </div>
+        </article>
+        
+        </div>
+    </section>
+    
+
+    <section class="card dashboard-meldungen" aria-labelledby="benachrichtigungen-titel">
+    <div class="card-header">
+        <h2 id="benachrichtigungen-titel">Benachrichtigungen</h2>
+        <form id="alle-gelesen" action="/buergerportal/verwaltung/portal/notifs/gelesen/" method="post"><button class="card-link" type="submit">Alle gelesen</button></form>
+    </div>
+    <div class="notif-feed">
+        
+        
+<div class="notif-item">
+    <div class="notif-dot" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text"><span class="sr-only">Neu: </span>Neuer Kommentar zu Antrag BP-2026-75865</div>
+        <a class="notif-link" href="/buergerportal/verwaltung/portal/antraege/3/">Begegnungszentrum für das Viertel in der Stuttgarter Allee →</a>
+    </div>
+    <div class="notif-time">heute</div>
+</div>
+
+        
+        
+<div class="notif-item">
+    <div class="notif-dot" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text"><span class="sr-only">Neu: </span>Neuer Kommentar zu Antrag BP-2026-75865</div>
+        <a class="notif-link" href="/buergerportal/verwaltung/portal/antraege/3/">Begegnungszentrum für das Viertel in der Stuttgarter Allee →</a>
+    </div>
+    <div class="notif-time">heute</div>
+</div>
+
+        
+        
+<div class="notif-item">
+    <div class="notif-dot" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text"><span class="sr-only">Neu: </span>Neuer Kommentar zu Antrag BP-2026-75865</div>
+        <a class="notif-link" href="/buergerportal/verwaltung/portal/antraege/3/">Begegnungszentrum für das Viertel in der Stuttgarter Allee →</a>
+    </div>
+    <div class="notif-time">heute</div>
+</div>
+
+        
+        
+<div class="notif-item">
+    <div class="notif-dot" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text"><span class="sr-only">Neu: </span>Neuer Kommentar zu Antrag BP-2026-94829</div>
+        <a class="notif-link" href="/buergerportal/verwaltung/portal/antraege/5/">Öffentliche Toilette am Lindenauer Markt →</a>
+    </div>
+    <div class="notif-time">gestern</div>
+</div>
+
+        
+        
+<div class="notif-item">
+    <div class="notif-dot" aria-hidden="true"></div>
+    <div class="notif-inhalt">
+        <div class="notif-text"><span class="sr-only">Neu: </span>Neuer Kommentar zu Antrag BP-2026-94829</div>
+        <a class="notif-link" href="/buergerportal/verwaltung/portal/antraege/5/">Öffentliche Toilette am Lindenauer Markt →</a>
+    </div>
+    <div class="notif-time">22. Dezember 2026</div>
+</div>
+
+        
+    </div>
+    <div class="card-footer"><a class="card-link" href="/buergerportal/verwaltung/portal/nachrichten/">Alle Nachrichten (10 ungelesen) →</a></div>
+</section>
+
+    </div>
+
+    <div class="filter-bar dashboard-filter-bar">
+        <form method="get" class="dashboard-filter-form" data-demo-filter="20">
+            <label class="dashboard-filter-field dashboard-filter-search">
+                <span class="dashboard-filter-label">Suche</span>
+                <span class="search-wrap">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+
+                    </span>
+                    <input class="input search-input" type="search" name="q" placeholder="Aktenzeichen oder Titel" value="">
+                </span>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Status</span>
+                <select class="input" name="status">
+                <option value="">Alle Status</option>
+                
+                <option value="eingereicht">Eingereicht</option>
+                
+                <option value="vorpruefung">Vorprüfung</option>
+                
+                <option value="in_bearbeitung">In Bearbeitung</option>
+                
+                <option value="beteiligung">Bürgerbeteiligung</option>
+                
+                <option value="entscheidung">Entscheidungsvorbereitung</option>
+                
+                <option value="entschieden">Entschieden</option>
+                
+                <option value="abgeschlossen">Abgeschlossen</option>
+                
+                <option value="abgelehnt">Abgelehnt</option>
+                
+                <option value="zurueckgezogen">Zurückgezogen</option>
+                
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Kategorie</span>
+                <select class="input" name="kat">
+                <option value="">Alle Kategorien</option>
+                
+                <option value="mangel">Mangel / Infrastruktur</option>
+                
+                <option value="neubau">Neubau / Bauvorhaben</option>
+                
+                <option value="anfrage">Anfrage / Information</option>
+                
+                <option value="beschwerde">Beschwerde</option>
+                
+                <option value="vorschlag">Verbesserungsvorschlag</option>
+                
+                <option value="umwelt">Umwelt / Natur</option>
+                
+                <option value="sonstiges">Sonstiges</option>
+                
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Priorität</span>
+                <select class="input" name="prio">
+                <option value="">Alle Prioritäten</option>
+                
+                <option value="niedrig">Niedrig</option>
+                
+                <option value="mittel">Mittel</option>
+                
+                <option value="hoch">Hoch</option>
+                
+                <option value="kritisch">Kritisch</option>
+                
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Zuständigkeit</span>
+                <select class="input" name="assigned">
+                    <option value="">Alle Vorgänge</option>
+                    <option value="me" >Mir zugewiesen</option>
+                </select>
+            </label>
+            <label class="dashboard-filter-field">
+                <span class="dashboard-filter-label">Frist</span>
+                <select class="input" name="frist">
+                    <option value="">Alle Fristen</option>
+                    <option value="ueberschritten">Überschritten</option>
+                </select>
+            </label>
+            <div class="dashboard-filter-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Filtern</button>
+                <button class="btn btn-ghost btn-sm" type="reset">Zurücksetzen</button>
+                
+            </div>
+        </form>
+    </div>
+
+    <section class="card arbeitsliste" aria-labelledby="arbeitsliste-titel">
+        <div class="card-header">
+            <h2 id="arbeitsliste-titel">Alle Anliegen</h2>
+            <span class="text-muted text-sm"><span data-demo-anzahl>129</span> Einträge</span>
+        </div>
+        <div class="dashboard-table-scroll">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col">Anliegen</th>
+                    <th scope="col">Thema</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Priorität</th>
+                    <th scope="col">Fortschritt</th>
+                    <th scope="col">Frist</th>
+                    <th scope="col">Zuständig</th>
+                </tr>
+                </thead>
+                <tbody data-demo-liste>
+                
+                <tr data-kat="umwelt" data-status="eingereicht" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2026-51875 Baumscheiben gemeinsam bepflanzen in der Eisenbahnstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/2/">Baumscheiben gemeinsam bepflanzen in der Eisenbahnstraße</a>
+                        <div class="col-sub">BP-2026-51875, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-new">Eingereicht</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="14"></div></div>
+    <span class="text-sm mono">14%</span>
+</div>
+</td>
+                    <td class="col-frist">24.02.2027</td>
+                    <td>–</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="eingereicht" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-25613 Weniger Streusalz auf den Wegen im Palmengarten">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/1/">Weniger Streusalz auf den Wegen im Palmengarten</a>
+                        <div class="col-sub">BP-2026-25613, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-new">Eingereicht</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="14"></div></div>
+    <span class="text-sm mono">14%</span>
+</div>
+</td>
+                    <td class="col-frist">23.02.2027</td>
+                    <td>–</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="vorpruefung" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2026-75865 Begegnungszentrum für das Viertel in der Stuttgarter Allee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/3/">Begegnungszentrum für das Viertel in der Stuttgarter Allee</a>
+                        <div class="col-sub">BP-2026-75865, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-review">Vorprüfung</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="14"></div></div>
+    <span class="text-sm mono">14%</span>
+</div>
+</td>
+                    <td class="col-frist">23.02.2027</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="in_bearbeitung" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-77085 Schutz für wandernde Amphibien an der Nonne">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/4/">Schutz für wandernde Amphibien an der Nonne</a>
+                        <div class="col-sub">BP-2026-77085, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-progress">In Bearbeitung</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="29"></div></div>
+    <span class="text-sm mono">29%</span>
+</div>
+</td>
+                    <td class="col-frist">14.02.2027</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="in_bearbeitung" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2026-23452 Abendtermine im Bürgerbüro in der Heiterblickallee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/6/">Abendtermine im Bürgerbüro in der Heiterblickallee</a>
+                        <div class="col-sub">BP-2026-23452, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-progress">In Bearbeitung</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="29"></div></div>
+    <span class="text-sm mono">29%</span>
+</div>
+</td>
+                    <td class="col-frist">08.02.2027</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="in_bearbeitung" data-prio="hoch" data-assigned="me" data-frist="ueberschritten" data-q="BP-2026-94829 Öffentliche Toilette am Lindenauer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/5/">Öffentliche Toilette am Lindenauer Markt</a>
+                        <div class="col-sub">BP-2026-94829, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-progress">In Bearbeitung</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="29"></div></div>
+    <span class="text-sm mono">29%</span>
+</div>
+</td>
+                    <td class="col-frist">06.02.2027<div class="col-sub col-warnung">Schritt überfällig</div></td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="beteiligung" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2026-88778 Neue Straßenbäume in der Torgauer Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/8/">Neue Straßenbäume in der Torgauer Straße</a>
+                        <div class="col-sub">BP-2026-88778, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-vote">Bürgerbeteiligung</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="43"></div></div>
+    <span class="text-sm mono">43%</span>
+</div>
+</td>
+                    <td class="col-frist">27.01.2027</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="beteiligung" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2026-39266 Begegnungszentrum für das Viertel am Volkmarsdorfer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/7/">Begegnungszentrum für das Viertel am Volkmarsdorfer Markt</a>
+                        <div class="col-sub">BP-2026-39266, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-vote">Bürgerbeteiligung</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="43"></div></div>
+    <span class="text-sm mono">43%</span>
+</div>
+</td>
+                    <td class="col-frist">27.01.2027</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="beteiligung" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-82949 Fußgängerampel schaltet zu kurz in der Ratzelstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/10/">Fußgängerampel schaltet zu kurz in der Ratzelstraße</a>
+                        <div class="col-sub">BP-2026-82949, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-vote">Bürgerbeteiligung</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="43"></div></div>
+    <span class="text-sm mono">43%</span>
+</div>
+</td>
+                    <td class="col-frist">25.01.2027</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="beteiligung" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-91459 Mehr Sitzbänke mit Lehne im Johannapark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/9/">Mehr Sitzbänke mit Lehne im Johannapark</a>
+                        <div class="col-sub">BP-2026-91459, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-vote">Bürgerbeteiligung</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="43"></div></div>
+    <span class="text-sm mono">43%</span>
+</div>
+</td>
+                    <td class="col-frist">22.01.2027</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="beteiligung" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2026-65130 Baustelle ohne sicheren Fußweg in der Harkortstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/11/">Baustelle ohne sicheren Fußweg in der Harkortstraße</a>
+                        <div class="col-sub">BP-2026-65130, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-vote">Bürgerbeteiligung</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="43"></div></div>
+    <span class="text-sm mono">43%</span>
+</div>
+</td>
+                    <td class="col-frist">13.01.2027</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="entscheidung" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2026-81802 Mehr Schatten in der Stuttgarter Allee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/13/">Mehr Schatten in der Stuttgarter Allee</a>
+                        <div class="col-sub">BP-2026-81802, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-decision">Entscheidungsvorbereitung</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="57"></div></div>
+    <span class="text-sm mono">57%</span>
+</div>
+</td>
+                    <td class="col-frist">03.01.2027</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="entscheidung" data-prio="niedrig" data-assigned="me" data-frist="" data-q="BP-2026-85047 Neue Kita in der Landsberger Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/12/">Neue Kita in der Landsberger Straße</a>
+                        <div class="col-sub">BP-2026-85047, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-decision">Entscheidungsvorbereitung</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="57"></div></div>
+    <span class="text-sm mono">57%</span>
+</div>
+</td>
+                    <td class="col-frist">02.01.2027</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="entschieden" data-prio="niedrig" data-assigned="" data-frist="ueberschritten" data-q="BP-2026-74343 Offene Reparaturwerkstatt in der Eisenbahnstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/14/">Offene Reparaturwerkstatt in der Eisenbahnstraße</a>
+                        <div class="col-sub">BP-2026-74343, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-done">Entschieden</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="86"></div></div>
+    <span class="text-sm mono">86%</span>
+</div>
+</td>
+                    <td class="col-frist">17.12.2026<div class="col-sub col-warnung">Schritt überfällig</div></td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-75163 Es wird viel zu schnell gefahren in der Sommerfelder Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/121/">Es wird viel zu schnell gefahren in der Sommerfelder Straße</a>
+                        <div class="col-sub">BP-2026-75163, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.11.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2026-14406 Bolzplatz und Skateanlage in der Ratzelstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/125/">Bolzplatz und Skateanlage in der Ratzelstraße</a>
+                        <div class="col-sub">BP-2026-14406, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">02.11.2026</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2026-66915 Neue Kita in der Dieskaustraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/122/">Neue Kita in der Dieskaustraße</a>
+                        <div class="col-sub">BP-2026-66915, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.09.2026</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2026-22894 Immer wieder Sperrmüll in der Industriestraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/129/">Immer wieder Sperrmüll in der Industriestraße</a>
+                        <div class="col-sub">BP-2026-22894, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">18.09.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-71165 Blühwiese statt Rasen im Friedenspark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/119/">Blühwiese statt Rasen im Friedenspark</a>
+                        <div class="col-sub">BP-2026-71165, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.09.2026</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2026-48019 Ist Tempo 30 in der Kurt-Eisner-Straße möglich?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/126/">Ist Tempo 30 in der Kurt-Eisner-Straße möglich?</a>
+                        <div class="col-sub">BP-2026-48019, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">14.09.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2026-44093 Tiefe Schlaglöcher in der Torgauer Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/117/">Tiefe Schlaglöcher in der Torgauer Straße</a>
+                        <div class="col-sub">BP-2026-44093, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">07.09.2026</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2026-97018 Mehr Sitzbänke mit Lehne im Friedenspark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/124/">Mehr Sitzbänke mit Lehne im Friedenspark</a>
+                        <div class="col-sub">BP-2026-97018, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.09.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2026-36193 Neue Straßenbäume in der Brünner Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/116/">Neue Straßenbäume in der Brünner Straße</a>
+                        <div class="col-sub">BP-2026-36193, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">26.07.2026</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgelehnt" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2026-69985 Trinkbrunnen am Stannebeinplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/128/">Trinkbrunnen am Stannebeinplatz</a>
+                        <div class="col-sub">BP-2026-69985, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">12.06.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgelehnt" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2026-73644 Wann wird die Haltestelle am Stannebeinplatz barrierefrei?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/118/">Wann wird die Haltestelle am Stannebeinplatz barrierefrei?</a>
+                        <div class="col-sub">BP-2026-73644, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.06.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2026-77012 Überdachte Fahrradstellplätze am Bayerischen Platz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/120/">Überdachte Fahrradstellplätze am Bayerischen Platz</a>
+                        <div class="col-sub">BP-2026-77012, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.06.2026</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2026-51504 Wann wird die Fahrbahn in der Dieskaustraße saniert?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/127/">Wann wird die Fahrbahn in der Dieskaustraße saniert?</a>
+                        <div class="col-sub">BP-2026-51504, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">24.03.2026</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2026-83116 Begegnungszentrum für das Viertel in der Theodor-Heuss-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/123/">Begegnungszentrum für das Viertel in der Theodor-Heuss-Straße</a>
+                        <div class="col-sub">BP-2026-83116, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.03.2026</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2025-48584 Bolzplatz und Skateanlage im Arthur-Bretschneider-Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/105/">Bolzplatz und Skateanlage im Arthur-Bretschneider-Park</a>
+                        <div class="col-sub">BP-2025-48584, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.01.2026</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2025-78536 Ist Tempo 30 in der Seehausener Straße möglich?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/113/">Ist Tempo 30 in der Seehausener Straße möglich?</a>
+                        <div class="col-sub">BP-2025-78536, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">30.12.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2025-45263 Mehr Schatten am Wilhelm-Leuschner-Platz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/106/">Mehr Schatten am Wilhelm-Leuschner-Platz</a>
+                        <div class="col-sub">BP-2025-45263, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.12.2025</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-36546 Straßenlaternen ausgefallen im Täubchenweg">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/104/">Straßenlaternen ausgefallen im Täubchenweg</a>
+                        <div class="col-sub">BP-2025-36546, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">07.12.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-75784 Immer wieder Sperrmüll in der Volbedingstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/100/">Immer wieder Sperrmüll in der Volbedingstraße</a>
+                        <div class="col-sub">BP-2025-75784, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.12.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-14339 Sommerkino unter freiem Himmel im Palmengarten">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/108/">Sommerkino unter freiem Himmel im Palmengarten</a>
+                        <div class="col-sub">BP-2025-14339, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">23.11.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgelehnt" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2025-81846 Blühwiese statt Rasen im Stünzer Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/98/">Blühwiese statt Rasen im Stünzer Park</a>
+                        <div class="col-sub">BP-2025-81846, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">18.11.2025</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2025-66762 Brückengeländer lose am Karl-Heine-Kanal">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/103/">Brückengeländer lose am Karl-Heine-Kanal</a>
+                        <div class="col-sub">BP-2025-66762, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">26.10.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2025-88285 Tiefe Schlaglöcher in der Georg-Schwarz-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/111/">Tiefe Schlaglöcher in der Georg-Schwarz-Straße</a>
+                        <div class="col-sub">BP-2025-88285, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">16.10.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2025-62684 Regenwasser staut sich in der Antonienstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/102/">Regenwasser staut sich in der Antonienstraße</a>
+                        <div class="col-sub">BP-2025-62684, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">01.10.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2025-70060 Nachtbus am Wochenende in der Linkelstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/112/">Nachtbus am Wochenende in der Linkelstraße</a>
+                        <div class="col-sub">BP-2025-70060, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.09.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-72769 Naturnahes Ufer am Karl-Heine-Kanal">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/101/">Naturnahes Ufer am Karl-Heine-Kanal</a>
+                        <div class="col-sub">BP-2025-72769, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">14.09.2025</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2025-11215 Mehr Sitzbänke mit Lehne in der Stuttgarter Allee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/107/">Mehr Sitzbänke mit Lehne in der Stuttgarter Allee</a>
+                        <div class="col-sub">BP-2025-11215, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.09.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2025-94785 Ist ein Zebrastreifen in der Slevogtstraße geplant?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/99/">Ist ein Zebrastreifen in der Slevogtstraße geplant?</a>
+                        <div class="col-sub">BP-2025-94785, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">31.07.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-29640 Klettergerüst gesperrt: Spielplatz im Friedenspark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/109/">Klettergerüst gesperrt: Spielplatz im Friedenspark</a>
+                        <div class="col-sub">BP-2025-29640, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">02.06.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2025-74162 Leihroller blockieren den Gehweg am Augustusplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/114/">Leihroller blockieren den Gehweg am Augustusplatz</a>
+                        <div class="col-sub">BP-2025-74162, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">08.04.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-57177 Wann wird die Haltestelle am Wiedebachplatz barrierefrei?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/115/">Wann wird die Haltestelle am Wiedebachplatz barrierefrei?</a>
+                        <div class="col-sub">BP-2025-57177, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.04.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2025-50321 Fußgängerampel schaltet zu kurz am Waldplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/97/">Fußgängerampel schaltet zu kurz am Waldplatz</a>
+                        <div class="col-sub">BP-2025-50321, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">29.03.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2025-95936 Gehweg durch Wurzeln angehoben in der Waldstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/110/">Gehweg durch Wurzeln angehoben in der Waldstraße</a>
+                        <div class="col-sub">BP-2025-95936, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">25.03.2025</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2024-25992 Überfüllte Papierkörbe im Johannapark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/87/">Überfüllte Papierkörbe im Johannapark</a>
+                        <div class="col-sub">BP-2024-25992, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">14.02.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2024-81517 Es wird viel zu schnell gefahren in der Linkelstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/92/">Es wird viel zu schnell gefahren in der Linkelstraße</a>
+                        <div class="col-sub">BP-2024-81517, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">11.02.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-91567 Baumscheiben gemeinsam bepflanzen in der Lützner Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/81/">Baumscheiben gemeinsam bepflanzen in der Lützner Straße</a>
+                        <div class="col-sub">BP-2024-91567, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.02.2025</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-69873 Nachtbus am Wochenende in der Seehausener Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/89/">Nachtbus am Wochenende in der Seehausener Straße</a>
+                        <div class="col-sub">BP-2024-69873, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.01.2025</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-98382 Feierabendmarkt am Liebertwolkwitzer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/90/">Feierabendmarkt am Liebertwolkwitzer Markt</a>
+                        <div class="col-sub">BP-2024-98382, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">08.12.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2024-83373 Baustelle ohne sicheren Fußweg in der Arthur-Hoffmann-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/94/">Baustelle ohne sicheren Fußweg in der Arthur-Hoffmann-Straße</a>
+                        <div class="col-sub">BP-2024-83373, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">02.12.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2024-73191 Klettergerüst gesperrt: Spielplatz im Lene-Voigt-Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/85/">Klettergerüst gesperrt: Spielplatz im Lene-Voigt-Park</a>
+                        <div class="col-sub">BP-2024-73191, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">19.10.2024</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2024-66283 Blühwiese statt Rasen im Robert-Koch-Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/82/">Blühwiese statt Rasen im Robert-Koch-Park</a>
+                        <div class="col-sub">BP-2024-66283, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">04.10.2024</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2024-23444 Radweg endet ohne Überleitung in der Lützner Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/80/">Radweg endet ohne Überleitung in der Lützner Straße</a>
+                        <div class="col-sub">BP-2024-23444, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">30.06.2024</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-97785 Wann wird die Fahrbahn in der Gorkistraße saniert?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/96/">Wann wird die Fahrbahn in der Gorkistraße saniert?</a>
+                        <div class="col-sub">BP-2024-97785, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.05.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2024-92138 Klettergerüst gesperrt: Spielplatz im Mariannenpark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/88/">Klettergerüst gesperrt: Spielplatz im Mariannenpark</a>
+                        <div class="col-sub">BP-2024-92138, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">12.05.2024</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2024-71609 Bezahlbare Seniorenwohnungen in der Permoserstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/83/">Bezahlbare Seniorenwohnungen in der Permoserstraße</a>
+                        <div class="col-sub">BP-2024-71609, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">11.05.2024</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2024-62701 Geschützter Radweg in der Käthe-Kollwitz-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/95/">Geschützter Radweg in der Käthe-Kollwitz-Straße</a>
+                        <div class="col-sub">BP-2024-62701, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">09.05.2024</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-42899 Regenwasser staut sich in der Georg-Schumann-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/93/">Regenwasser staut sich in der Georg-Schumann-Straße</a>
+                        <div class="col-sub">BP-2024-42899, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">06.05.2024</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2024-28666 Bezahlbare Seniorenwohnungen in der Merseburger Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/84/">Bezahlbare Seniorenwohnungen in der Merseburger Straße</a>
+                        <div class="col-sub">BP-2024-28666, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">27.04.2024</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2024-71525 Überfüllte Papierkörbe am Kulkwitzer See">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/91/">Überfüllte Papierkörbe am Kulkwitzer See</a>
+                        <div class="col-sub">BP-2024-71525, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">23.04.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2024-40005 Öffentlicher Bücherschrank am Liviaplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/86/">Öffentlicher Bücherschrank am Liviaplatz</a>
+                        <div class="col-sub">BP-2024-40005, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">21.04.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-65045 Öffentlicher Bücherschrank am Eutritzscher Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/68/">Öffentlicher Bücherschrank am Eutritzscher Markt</a>
+                        <div class="col-sub">BP-2023-65045, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">29.02.2024</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-97881 Fußgängerampel schaltet zu kurz in der Prager Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/79/">Fußgängerampel schaltet zu kurz in der Prager Straße</a>
+                        <div class="col-sub">BP-2023-97881, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">09.02.2024</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-77893 Trinkbrunnen am Südplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/72/">Trinkbrunnen am Südplatz</a>
+                        <div class="col-sub">BP-2023-77893, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">21.12.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-78767 Radweg endet ohne Überleitung in der Dresdner Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/66/">Radweg endet ohne Überleitung in der Dresdner Straße</a>
+                        <div class="col-sub">BP-2023-78767, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">21.11.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-83924 Ist ein Zebrastreifen in der Breisgaustraße geplant?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/69/">Ist ein Zebrastreifen in der Breisgaustraße geplant?</a>
+                        <div class="col-sub">BP-2023-83924, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">30.10.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2023-16407 Neue Straßenbäume in der Ossietzkystraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/77/">Neue Straßenbäume in der Ossietzkystraße</a>
+                        <div class="col-sub">BP-2023-16407, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">29.10.2023</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-39428 Öffentlicher Bücherschrank am Huygensplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/75/">Öffentlicher Bücherschrank am Huygensplatz</a>
+                        <div class="col-sub">BP-2023-39428, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.10.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-78579 Gehweg durch Wurzeln angehoben in der Kantstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/78/">Gehweg durch Wurzeln angehoben in der Kantstraße</a>
+                        <div class="col-sub">BP-2023-78579, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.09.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-26908 Baumscheiben gemeinsam bepflanzen in der Riebeckstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/76/">Baumscheiben gemeinsam bepflanzen in der Riebeckstraße</a>
+                        <div class="col-sub">BP-2023-26908, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.09.2023</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-62186 Abendtermine im Bürgerbüro in der Stuttgarter Allee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/65/">Abendtermine im Bürgerbüro in der Stuttgarter Allee</a>
+                        <div class="col-sub">BP-2023-62186, West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.07.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-72808 Ist Tempo 30 in der Wittenberger Straße möglich?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/70/">Ist Tempo 30 in der Wittenberger Straße möglich?</a>
+                        <div class="col-sub">BP-2023-72808, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.05.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2023-13326 Tiefe Schlaglöcher in der Zschocherschen Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/73/">Tiefe Schlaglöcher in der Zschocherschen Straße</a>
+                        <div class="col-sub">BP-2023-13326, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.05.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2023-77233 Radweg endet ohne Überleitung in der Delitzscher Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/71/">Radweg endet ohne Überleitung in der Delitzscher Straße</a>
+                        <div class="col-sub">BP-2023-77233, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">26.04.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgelehnt" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2023-43900 Straßenlaternen ausgefallen im Arthur-Bretschneider-Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/67/">Straßenlaternen ausgefallen im Arthur-Bretschneider-Park</a>
+                        <div class="col-sub">BP-2023-43900, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.04.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2023-85434 Gehweg durch Wurzeln angehoben in der Naunhofer Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/74/">Gehweg durch Wurzeln angehoben in der Naunhofer Straße</a>
+                        <div class="col-sub">BP-2023-85434, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">01.04.2023</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2022-57650 Bezahlbare Seniorenwohnungen in der Max-Liebermann-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/52/">Bezahlbare Seniorenwohnungen in der Max-Liebermann-Straße</a>
+                        <div class="col-sub">BP-2022-57650, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">22.02.2023</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2022-65763 Öffentlicher Bücherschrank am Albrecht-Dürer-Platz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/61/">Öffentlicher Bücherschrank am Albrecht-Dürer-Platz</a>
+                        <div class="col-sub">BP-2022-65763, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">27.01.2023</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2022-76369 Geschützter Radweg in der Georg-Schumann-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/62/">Geschützter Radweg in der Georg-Schumann-Straße</a>
+                        <div class="col-sub">BP-2022-76369, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.12.2022</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2022-75333 Immer wieder Sperrmüll in der Engertstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/59/">Immer wieder Sperrmüll in der Engertstraße</a>
+                        <div class="col-sub">BP-2022-75333, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">11.11.2022</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2022-62268 Feierabendmarkt am Eutritzscher Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/56/">Feierabendmarkt am Eutritzscher Markt</a>
+                        <div class="col-sub">BP-2022-62268, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">21.10.2022</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2022-65340 Brücke für Fußgänger und Radfahrer am Elsterflutbett">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/54/">Brücke für Fußgänger und Radfahrer am Elsterflutbett</a>
+                        <div class="col-sub">BP-2022-65340, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">14.10.2022</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2022-88664 Tiefe Schlaglöcher in der Mockauer Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/63/">Tiefe Schlaglöcher in der Mockauer Straße</a>
+                        <div class="col-sub">BP-2022-88664, Nordost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">29.09.2022</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2022-86771 Brückengeländer lose am Elsterflutbett">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/57/">Brückengeländer lose am Elsterflutbett</a>
+                        <div class="col-sub">BP-2022-86771, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">27.09.2022</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2022-25263 Straßenlaternen ausgefallen in der Slevogtstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/60/">Straßenlaternen ausgefallen in der Slevogtstraße</a>
+                        <div class="col-sub">BP-2022-25263, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">18.06.2022</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2022-70433 Leihroller blockieren den Gehweg am Waldplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/53/">Leihroller blockieren den Gehweg am Waldplatz</a>
+                        <div class="col-sub">BP-2022-70433, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.06.2022</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2022-82672 Zugeparkte Feuerwehrzufahrt in der Gohliser Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/58/">Zugeparkte Feuerwehrzufahrt in der Gohliser Straße</a>
+                        <div class="col-sub">BP-2022-82672, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">31.05.2022</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2022-21886 Öffentliche Toilette am Cospudener See">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/55/">Öffentliche Toilette am Cospudener See</a>
+                        <div class="col-sub">BP-2022-21886, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.04.2022</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgelehnt" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2022-74360 Wartehäuschen beschädigt am Huygensplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/64/">Wartehäuschen beschädigt am Huygensplatz</a>
+                        <div class="col-sub">BP-2022-74360, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">27.03.2022</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2021-83066 Gehweg durch Wurzeln angehoben in der Stieglitzstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/41/">Gehweg durch Wurzeln angehoben in der Stieglitzstraße</a>
+                        <div class="col-sub">BP-2021-83066, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">23.01.2022</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2021-13242 Autofreier Sonntag in der Georg-Schwarz-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/50/">Autofreier Sonntag in der Georg-Schwarz-Straße</a>
+                        <div class="col-sub">BP-2021-13242, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">23.12.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2021-69958 Offene Reparaturwerkstatt in der Zschocherschen Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/45/">Offene Reparaturwerkstatt in der Zschocherschen Straße</a>
+                        <div class="col-sub">BP-2021-69958, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">16.12.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2021-47696 Mehr Sitzbänke mit Lehne am Auensee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/44/">Mehr Sitzbänke mit Lehne am Auensee</a>
+                        <div class="col-sub">BP-2021-47696, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.09.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgelehnt" data-prio="kritisch" data-assigned="" data-frist="" data-q="BP-2021-50501 Feierabendmarkt am Wiedebachplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/49/">Feierabendmarkt am Wiedebachplatz</a>
+                        <div class="col-sub">BP-2021-50501, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-kritisch">Kritisch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.08.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2021-85684 Fußgängerampel schaltet zu kurz am Connewitzer Kreuz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/48/">Fußgängerampel schaltet zu kurz am Connewitzer Kreuz</a>
+                        <div class="col-sub">BP-2021-85684, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">31.07.2021</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2021-28466 Leihroller blockieren den Gehweg am Südplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/46/">Leihroller blockieren den Gehweg am Südplatz</a>
+                        <div class="col-sub">BP-2021-28466, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">14.07.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2021-58345 Wartehäuschen beschädigt in der Wittenberger Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/51/">Wartehäuschen beschädigt in der Wittenberger Straße</a>
+                        <div class="col-sub">BP-2021-58345, Nord</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">30.06.2021</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2021-80525 Trinkbrunnen im Rabet">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/42/">Trinkbrunnen im Rabet</a>
+                        <div class="col-sub">BP-2021-80525, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">25.06.2021</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2021-48288 Öffentliche Toilette im Rosental">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/43/">Öffentliche Toilette im Rosental</a>
+                        <div class="col-sub">BP-2021-48288, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">08.05.2021</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2021-94514 Mehr Schatten am Lindenauer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/47/">Mehr Schatten am Lindenauer Markt</a>
+                        <div class="col-sub">BP-2021-94514, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">19.03.2021</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2020-93586 Zugeparkte Feuerwehrzufahrt in der Riebeckstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/37/">Zugeparkte Feuerwehrzufahrt in der Riebeckstraße</a>
+                        <div class="col-sub">BP-2020-93586, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">18.12.2020</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2020-42966 Baumscheiben gemeinsam bepflanzen in der Antonienstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/32/">Baumscheiben gemeinsam bepflanzen in der Antonienstraße</a>
+                        <div class="col-sub">BP-2020-42966, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">02.12.2020</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2020-55568 Wann wird die Fahrbahn in der Rückmarsdorfer Straße saniert?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/33/">Wann wird die Fahrbahn in der Rückmarsdorfer Straße saniert?</a>
+                        <div class="col-sub">BP-2020-55568, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">19.10.2020</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2020-56745 Autofreier Sonntag in der Karl-Liebknecht-Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/34/">Autofreier Sonntag in der Karl-Liebknecht-Straße</a>
+                        <div class="col-sub">BP-2020-56745, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">13.10.2020</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2020-20003 Neue Straßenbäume in der Permoserstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/38/">Neue Straßenbäume in der Permoserstraße</a>
+                        <div class="col-sub">BP-2020-20003, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.05.2020</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2020-77316 Neue Kita in der Sommerfelder Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/36/">Neue Kita in der Sommerfelder Straße</a>
+                        <div class="col-sub">BP-2020-77316, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">08.04.2020</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgelehnt" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2020-59328 Trinkbrunnen am Augustusplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/35/">Trinkbrunnen am Augustusplatz</a>
+                        <div class="col-sub">BP-2020-59328, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">04.04.2020</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2020-21752 Weniger Streusalz auf den Wegen im Wildpark">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/40/">Weniger Streusalz auf den Wegen im Wildpark</a>
+                        <div class="col-sub">BP-2020-21752, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">31.03.2020</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2020-54616 Mehr Schatten am Augustusplatz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/39/">Mehr Schatten am Augustusplatz</a>
+                        <div class="col-sub">BP-2020-54616, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.03.2020</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="hoch" data-assigned="me" data-frist="" data-q="BP-2019-99048 Brücke für Fußgänger und Radfahrer an der Parthe">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/28/">Brücke für Fußgänger und Radfahrer an der Parthe</a>
+                        <div class="col-sub">BP-2019-99048, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">04.02.2020</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="vorschlag" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2019-51187 Nachtbus am Wochenende am Liebertwolkwitzer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/29/">Nachtbus am Wochenende am Liebertwolkwitzer Markt</a>
+                        <div class="col-sub">BP-2019-51187, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">28.01.2020</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2019-99807 Straßenlaternen ausgefallen im Volkspark Kleinzschocher">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/26/">Straßenlaternen ausgefallen im Volkspark Kleinzschocher</a>
+                        <div class="col-sub">BP-2019-99807, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">07.11.2019</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2019-11505 Straßenlaternen ausgefallen im Rabet">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/25/">Straßenlaternen ausgefallen im Rabet</a>
+                        <div class="col-sub">BP-2019-11505, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">03.10.2019</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2019-74262 Schutz für wandernde Amphibien am Auensee">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/27/">Schutz für wandernde Amphibien am Auensee</a>
+                        <div class="col-sub">BP-2019-74262, Nordwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">22.05.2019</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2019-62064 Überfüllte Papierkörbe im Clara-Zetkin-Park">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/31/">Überfüllte Papierkörbe im Clara-Zetkin-Park</a>
+                        <div class="col-sub">BP-2019-62064, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">12.05.2019</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2019-37554 Brücke für Fußgänger und Radfahrer am Karl-Heine-Kanal">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/30/">Brücke für Fußgänger und Radfahrer am Karl-Heine-Kanal</a>
+                        <div class="col-sub">BP-2019-37554, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.03.2019</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="anfrage" data-status="abgelehnt" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2018-68937 Wann wird die Haltestelle am Adler barrierefrei?">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/24/">Wann wird die Haltestelle am Adler barrierefrei?</a>
+                        <div class="col-sub">BP-2018-68937, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Anfrage / Information</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">28.12.2018</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2018-20580 Kehrmaschine vor sechs Uhr morgens am Nikolaikirchhof">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/20/">Kehrmaschine vor sechs Uhr morgens am Nikolaikirchhof</a>
+                        <div class="col-sub">BP-2018-20580, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">04.12.2018</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2018-47649 Wartehäuschen beschädigt in der Holzhäuser Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/22/">Wartehäuschen beschädigt in der Holzhäuser Straße</a>
+                        <div class="col-sub">BP-2018-47649, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.10.2018</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgelehnt" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2018-22851 Geschützter Radweg in der Eisenbahnstraße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/23/">Geschützter Radweg in der Eisenbahnstraße</a>
+                        <div class="col-sub">BP-2018-22851, Ost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">01.09.2018</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="mangel" data-status="abgeschlossen" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2018-24514 Tiefe Schlaglöcher in der Bornaischen Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/21/">Tiefe Schlaglöcher in der Bornaischen Straße</a>
+                        <div class="col-sub">BP-2018-24514, Süd</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.08.2018</td>
+                    <td>Sabine Klein</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2018-90504 Geschützter Radweg in der Prager Straße">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/19/">Geschützter Radweg in der Prager Straße</a>
+                        <div class="col-sub">BP-2018-90504, Südost</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">10.03.2018</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="neubau" data-status="abgeschlossen" data-prio="mittel" data-assigned="me" data-frist="" data-q="BP-2017-10332 Überdachte Fahrradstellplätze am Lindenauer Markt">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/18/">Überdachte Fahrradstellplätze am Lindenauer Markt</a>
+                        <div class="col-sub">BP-2017-10332, Alt-West</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#neubau"/></svg>
+Neubau / Bauvorhaben</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">17.10.2017</td>
+                    <td>Dr. Hans Fischer</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgelehnt" data-prio="mittel" data-assigned="" data-frist="" data-q="BP-2017-67815 Leihroller blockieren den Gehweg am Wilhelm-Leuschner-Platz">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/16/">Leihroller blockieren den Gehweg am Wilhelm-Leuschner-Platz</a>
+                        <div class="col-sub">BP-2017-67815, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-rejected">Abgelehnt</span></td>
+                    <td><span class="prio prio-mittel">Mittel</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">07.08.2017</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="beschwerde" data-status="abgeschlossen" data-prio="hoch" data-assigned="" data-frist="" data-q="BP-2017-41448 Überfüllte Papierkörbe am Cospudener See">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/17/">Überfüllte Papierkörbe am Cospudener See</a>
+                        <div class="col-sub">BP-2017-41448, Südwest</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#beschwerde"/></svg>
+Beschwerde</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-hoch">Hoch</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">20.05.2017</td>
+                    <td>Leyla Aydin</td>
+                </tr>
+                
+                <tr data-kat="umwelt" data-status="abgeschlossen" data-prio="niedrig" data-assigned="" data-frist="" data-q="BP-2017-86876 Naturnahes Ufer an der Parthe">
+                    <td class="col-title">
+                        <a href="/buergerportal/verwaltung/portal/antraege/15/">Naturnahes Ufer an der Parthe</a>
+                        <div class="col-sub">BP-2017-86876, Mitte</div>
+                    </td>
+                    <td><span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#umwelt"/></svg>
+Umwelt / Natur</span></td>
+                    <td><span class="status-badge status-closed">Abgeschlossen</span></td>
+                    <td><span class="prio prio-niedrig">Niedrig</span></td>
+                    <td><div class="progress-bar-wrap progress-kompakt">
+    <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" data-pct="100"></div></div>
+    <span class="text-sm mono">100%</span>
+</div>
+</td>
+                    <td class="col-frist">05.05.2017</td>
+                    <td>Michael Vogel</td>
+                </tr>
+                
+                </tbody>
+            </table>
+        </div>
+        
+    </section>
+</div>
+</main>
+
+<footer class="fuss">
+    <div class="fuss-inhalt">
+        <div class="fuss-marke">
+            <a class="nav-logo" href="/buergerportal/verwaltung/"><img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+<span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span></a>
+            <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
+        </div>
+        <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
+            <h2 id="fuss-mitmachen">Mitmachen</h2>
+            <a href="/buergerportal/verwaltung/portal/antraege/neu/">Anliegen einreichen</a>
+            <a href="/buergerportal/verwaltung/portal/antraege/?status=abstimmung">Laufende Abstimmungen</a>
+            <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
+            <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="/buergerportal/verwaltung/portal/karte/">Karte von Leipzig</a>
+            <a href="/buergerportal/verwaltung/#ablauf">Ablauf und Fristen</a>
+            <a href="/buergerportal/verwaltung/portal/statistiken/">Statistik und Quoten</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-konto">
+            <h2 id="fuss-konto">Konto</h2>
+            
+            <a href="/buergerportal/verwaltung/accounts/profil/">Mein Profil</a>
+            <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+            
+        </nav>
+    </div>
+    <div class="fuss-leiste">
+        <p>© 2026 Bürger Portal Leipzig. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig</p>
+        <nav aria-label="Rechtliches">
+            <a href="/buergerportal/verwaltung/datenschutz/">Datenschutz</a>
+            <a href="/buergerportal/verwaltung/impressum/">Impressum</a>
+            <a href="/buergerportal/verwaltung/barrierefreiheit/">Barrierefreiheit</a>
+        </nav>
+    </div>
+</footer>
+
+</body>
+</html>

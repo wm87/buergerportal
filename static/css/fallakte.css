@@ -1,0 +1,551 @@
+/* Fallakte */
+.akte {
+    padding-top: 24px
+}
+
+.akte-kopf {
+    max-width: 900px;
+    margin: 6px 0 30px
+}
+
+.akte-marken {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px
+}
+
+.akte-kopf h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(26px, 3.4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    text-wrap: balance
+}
+
+.akte-kopf p {
+    color: var(--ink-3)
+}
+
+.akte-raster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 348px;
+    align-items: start;
+    gap: 24px
+}
+
+.akte-haupt, .akte-leiste {
+    display: grid;
+    gap: 20px;
+    min-width: 0
+}
+
+.akte-teil {
+    padding: 26px 28px
+}
+
+.akte-teil h2 {
+    font-size: 19px;
+    letter-spacing: -.01em
+}
+
+.akte-teil h2 > span {
+    color: var(--ink-3);
+    font-weight: 500
+}
+
+.akte-text {
+    max-width: 68ch;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.7
+}
+
+.akte-text p + p {
+    margin-top: 12px
+}
+
+.akte-foto {
+    width: 100%;
+    max-height: 420px;
+    margin-top: 16px;
+    border-radius: var(--r-md);
+    object-fit: cover
+}
+
+/* ── Abstimmung ── */
+.abstimmung-offen {
+    border-color: #D8C8FA;
+    background: linear-gradient(180deg, #FAF8FF, var(--surface) 60%)
+}
+
+.abstimmung-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px
+}
+
+.abstimmung-kopf span {
+    color: var(--purple-text);
+    font-size: 14.5px;
+    font-weight: 600
+}
+
+.abstimmung-stand {
+    margin: 14px 0 12px;
+    color: var(--ink-2);
+    font-size: 16px
+}
+
+.abstimmung-stand strong {
+    color: var(--ink);
+    font-family: 'Sora Variable', sans-serif;
+    margin-right: 4px;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -.03em
+}
+
+.abstimmung-stand span {
+    color: var(--ink-3)
+}
+
+.stimmbalken {
+    display: block;
+    width: 100%;
+    height: 14px;
+    clip-path: inset(0 round 7px)
+}
+
+.stimmbalken rect {
+    stroke: var(--surface);
+    stroke-width: 2px
+}
+
+.stimmen-dafuer {
+    fill: #165D91;
+    background: #165D91
+}
+
+.stimmen-enthalten {
+    fill: #CDD6DF;
+    background: #CDD6DF
+}
+
+.stimmen-dagegen {
+    fill: #B4530F;
+    background: #B4530F
+}
+
+.stimmen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    list-style: none
+}
+
+.stimmen li {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.stimmen i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px
+}
+
+.stimmabgabe {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px
+}
+
+.stimmabgabe button {
+    padding: 13px 10px;
+    border: 1.5px solid var(--border-2);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15.5px;
+    font-weight: 600;
+    transition: background var(--ease), border-color var(--ease)
+}
+
+.stimmabgabe button:hover {
+    border-color: var(--brand);
+    background: var(--brand-bg)
+}
+
+.stimmabgabe button[aria-pressed=true] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff
+}
+
+.abstimmung-hinweis {
+    margin-top: 12px;
+    color: var(--ink-3);
+    font-size: 14px
+}
+
+.abstimmung-anmelden {
+    margin-top: 22px
+}
+
+/* ── Entscheidung ── */
+.entscheid {
+    border-left: 5px solid var(--border-2)
+}
+
+.entscheid.ergebnis-yes {
+    border-left-color: #165D91
+}
+
+.entscheid.ergebnis-partial {
+    border-left-color: #5AA2DC
+}
+
+.entscheid.ergebnis-no {
+    border-left-color: #B4530F
+}
+
+.entscheid > p {
+    color: var(--ink-3);
+    font-size: 14.5px
+}
+
+.entscheid h2 {
+    margin-top: 2px;
+    font-size: 24px
+}
+
+.entscheid dl {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 14.5px
+}
+
+.entscheid dt {
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.entscheid dd {
+    max-width: 68ch;
+    color: var(--ink-2)
+}
+
+/* ── Ablauf ── */
+.ablauf {
+    margin-top: 20px;
+    list-style: none
+}
+
+.ablauf li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 0 16px;
+    padding-bottom: 20px
+}
+
+.ablauf li:last-child {
+    padding-bottom: 0
+}
+
+.ablauf li:not(:last-child)::before {
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: 14px;
+    width: 2px;
+    background: var(--border);
+    content: ''
+}
+
+.ablauf .ablauf-abgeschlossen:not(:last-child)::before {
+    background: var(--brand)
+}
+
+.ablauf-punkt {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--border-2);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-3);
+    font-size: 13.5px;
+    font-weight: 600
+}
+
+.ablauf-abgeschlossen .ablauf-punkt {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff
+}
+
+.ablauf-aktiv .ablauf-punkt {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: 0 0 0 5px var(--brand-bg)
+}
+
+.ablauf-ueberfaellig .ablauf-punkt {
+    border-color: var(--red);
+    color: var(--red-text);
+    box-shadow: 0 0 0 5px var(--red-bg)
+}
+
+.ablauf h3 {
+    padding-top: 3px;
+    font-family: inherit;
+    font-size: 15.5px;
+    line-height: 1.5
+}
+
+.ablauf-ausstehend h3 {
+    color: var(--ink-3);
+    font-weight: 500
+}
+
+.ablauf p {
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: 14.5px
+}
+
+.ablauf .ablauf-notiz {
+    color: var(--ink-2)
+}
+
+.ablauf-frist {
+    padding-top: 4px;
+    color: var(--ink-3);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+}
+
+.ablauf-aktiv .ablauf-frist {
+    color: var(--brand);
+    font-weight: 600
+}
+
+.ablauf-ueberfaellig .ablauf-frist {
+    color: var(--red-text);
+    font-weight: 600
+}
+
+.ablauf .action-details {
+    margin-top: 12px
+}
+
+/* ── Diskussion ── */
+.beitraege {
+    margin-top: 6px
+}
+
+.beitrag {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border)
+}
+
+.beitrag .user-avatar {
+    flex: none
+}
+
+.beitrag-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    font-size: 14.5px
+}
+
+.beitrag-kopf time {
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.beitrag-rolle {
+    color: var(--brand);
+    font-size: 13.5px;
+    font-weight: 600
+}
+
+.beitrag div > p:not(.beitrag-kopf) {
+    margin-top: 3px;
+    color: var(--ink-2);
+    line-height: 1.6
+}
+
+.beitrag-amt {
+    margin: 0 -14px;
+    padding-inline: 14px;
+    border-radius: var(--r-md);
+    background: var(--brand-bg)
+}
+
+.beitrag-leer, .beitrag-anmelden {
+    margin-top: 16px;
+    color: var(--ink-3)
+}
+
+.akte-teil .comment-form {
+    margin-top: 20px
+}
+
+/* ── Seitenleiste ── */
+.akte-lage {
+    overflow: hidden
+}
+
+.akte-karte {
+    position: relative
+}
+
+.akte-karte > a {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--sh-md);
+    font-size: 13.5px;
+    font-weight: 600
+}
+
+.akte-karte > a:hover {
+    background: var(--brand-bg)
+}
+
+.kleine-karte {
+    position: relative;
+    display: block;
+    height: 230px;
+    background: #F4F6F8
+}
+
+.akte-lage > div:not(.akte-karte) {
+    padding: 16px 20px 18px
+}
+
+.akte-lage h2, .akte-naehe h2 {
+    font-size: 16px
+}
+
+.akte-lage p {
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: 14.5px
+}
+
+.akte-angaben {
+    padding: 8px 20px;
+    font-size: 14.5px
+}
+
+.akte-angaben > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0
+}
+
+.akte-angaben > div + div {
+    border-top: 1px solid var(--border)
+}
+
+.akte-angaben dt {
+    color: var(--ink-3)
+}
+
+.akte-angaben dd {
+    font-weight: 600;
+    text-align: right
+}
+
+.akte-naehe {
+    padding: 18px 20px 8px
+}
+
+.akte-naehe a {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.4
+}
+
+.akte-naehe a + a {
+    border-top: 1px solid var(--border)
+}
+
+.akte-naehe a:hover {
+    color: var(--brand)
+}
+
+.akte-naehe .stand-punkt {
+    margin-top: 5px
+}
+
+.akte-naehe small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-3);
+    font-size: 13.5px;
+    font-weight: 400
+}
+
+.akte-leiste .btn-full {
+    justify-content: center
+}
+
+@media (max-width: 960px) {
+    .akte-raster {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+@media (max-width: 640px) {
+    .akte-teil {
+        padding: 20px 16px
+    }
+
+    .ablauf li {
+        grid-template-columns: 30px minmax(0, 1fr)
+    }
+
+    .ablauf-frist {
+        grid-column: 2;
+        padding-top: 0
+    }
+
+    .beitrag-amt {
+        margin: 0 -8px;
+        padding-inline: 8px
+    }
+}

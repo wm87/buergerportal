@@ -1,0 +1,958 @@
+/* Startseite */
+.start-breite, .start-hero-inhalt, .start-zahlen {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px
+}
+
+/* ── Bühne: Leipzig bei Nacht bleibt stehen, der Text rollt darüber ── */
+.buehne {
+    --hoehe: 100svh;
+    position: relative;
+    margin-top: calc(var(--nav-h) * -1);
+    isolation: isolate;
+    background: #040A16;
+    color: #fff
+}
+
+.buehne-bild {
+    position: sticky;
+    z-index: -1;
+    top: 0;
+    height: var(--hoehe);
+    margin-bottom: calc(var(--hoehe) * -1);
+    overflow: hidden;
+    background: #040A16 url('../img/stadt.webp') 50% 50% / cover
+}
+
+.buehne-bild canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s
+}
+
+.bereit .buehne-bild canvas {
+    opacity: 1
+}
+
+/* Dunkelt die Stadt dort ab, wo Text steht. */
+.buehne-bild::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(3, 9, 20, .86) 0, rgba(3, 9, 20, .62) 26%, rgba(3, 9, 20, 0) 58%), linear-gradient(rgba(3, 9, 20, .5) 0, rgba(3, 9, 20, 0) 18%, rgba(3, 9, 20, 0) 62%, rgba(3, 9, 20, .84));
+    content: '';
+    pointer-events: none
+}
+
+.buehne-inhalt {
+    position: relative;
+    pointer-events: none
+}
+
+.buehne-inhalt :is(a, button, input, form, article) {
+    pointer-events: auto
+}
+
+.buehne-fuss {
+    display: flex;
+    position: absolute;
+    z-index: 3;
+    right: 24px;
+    bottom: 6px;
+    align-items: center;
+    gap: 22px
+}
+
+.buehne-quelle {
+    color: #8FA6BC;
+    font-size: 11.5px
+}
+
+.buehne-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #B9CADA;
+    font: 500 12.5px 'Instrument Sans Variable', sans-serif
+}
+
+.buehne-pause:hover {
+    color: #fff
+}
+
+.buehne-quelle a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px
+}
+
+.licht-schild {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 1px;
+    max-width: 280px;
+    padding: 9px 13px;
+    border-left: 3px solid var(--schein);
+    border-radius: 3px 8px 8px 3px;
+    background: rgba(5, 13, 27, .92);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.35;
+    transform: translate(16px, -50%)
+}
+
+.licht-schild:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px
+}
+
+.licht-schild span {
+    color: #B4C6D8;
+    font-size: 12.5px
+}
+
+.licht-abstimmung {
+    --schein: #A67BFF
+}
+
+.licht-laufend {
+    --schein: #4FB2FF
+}
+
+.licht-entschieden {
+    --schein: #FFB45E
+}
+
+/* Solange die Stadt zu sehen ist, liegt die Kopfzeile durchsichtig darüber. */
+body:has(.buehne) .navbar {
+    transition: background 300ms, border-color 300ms, box-shadow 300ms
+}
+
+body:has([data-kopf=frei]) .navbar:not(:has(.mob-menu.open)) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none
+}
+
+body:has([data-kopf=frei]) .navbar:not(:has(.mob-menu.open)) :is(.nav-logo-name, .nav-logo-name span, .nav-inner .nav-link, .mob-btn, .nav-suche) {
+    color: #fff
+}
+
+@media (min-width: 861px) {
+    body:has([data-kopf=frei]) .nav-suche {
+        border-color: rgba(255, 255, 255, .32);
+        background: rgba(8, 20, 38, .4)
+    }
+}
+
+body:has([data-kopf=frei]) .nav-suche kbd {
+    border-color: rgba(255, 255, 255, .3);
+    background: none;
+    color: #D5E1EC
+}
+
+body:has([data-kopf=frei]) .nav-link:hover {
+    background: rgba(255, 255, 255, .14)
+}
+
+body:has([data-kopf=frei]) .navbar :focus-visible {
+    outline-color: #fff
+}
+
+/* ── Zeitstrahl ── */
+.zeitstrahl {
+    position: absolute;
+    z-index: 2;
+    right: max(24px, calc(50% - 616px));
+    bottom: 44px;
+    left: max(24px, calc(50% - 616px));
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    opacity: 0;
+    transition: opacity 400ms
+}
+
+.zeitstrahl.sichtbar {
+    opacity: 1
+}
+
+.zeitstrahl p {
+    flex: none;
+    width: 142px;
+    color: #C9DAEA;
+    font-size: 17px;
+    line-height: 1
+}
+
+.zeitstrahl b {
+    color: #fff;
+    font: 600 54px/.8 'Sora Variable', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em
+}
+
+.zeitstrahl ol {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 3px;
+    list-style: none
+}
+
+.zeitstrahl ol::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: #FFB45E;
+    box-shadow: 0 0 14px rgba(255, 180, 94, .7);
+    content: '';
+    transform: scaleX(var(--tag, 0));
+    transform-origin: 0 50%
+}
+
+.zeitstrahl li {
+    flex-basis: 0;
+    min-width: 4px;
+    padding-bottom: 12px;
+    border-bottom: 4px solid rgba(255, 255, 255, .24);
+    color: #A9C1D6;
+    font-size: 12.5px;
+    white-space: nowrap
+}
+
+/* ── Kapitel ── */
+.flug ol {
+    list-style: none
+}
+
+.kapitel {
+    display: flex;
+    align-items: center;
+    max-width: 1280px;
+    min-height: 135svh;
+    margin: 0 auto;
+    padding: 0 24px
+}
+
+.kapitel > div {
+    max-width: 470px;
+    text-shadow: 0 1px 18px rgba(3, 9, 20, .8)
+}
+
+.kapitel h3 {
+    margin: 14px 0 16px;
+    color: #fff;
+    font-size: clamp(30px, 3.7vw, 48px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    text-wrap: balance
+}
+
+.kapitel p {
+    color: #DCE7F1;
+    font-size: 18px;
+    line-height: 1.6;
+    text-wrap: pretty
+}
+
+.kapitel .kapitel-schritt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFB45E;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1
+}
+
+.kapitel-schritt span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid currentcolor;
+    border-radius: 50%;
+    font: 600 14px/1 'Sora Variable', sans-serif
+}
+
+.kapitel .kapitel-datum {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+    color: #A9C1D6;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums
+}
+
+.kapitel-finale {
+    min-height: 110svh
+}
+
+.kapitel-finale > div {
+    max-width: 620px
+}
+
+.kapitel-wege {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 30px
+}
+
+.kapitel-wege a:not(.start-knopf), .buehne .buehne-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, .45);
+    text-underline-offset: 5px
+}
+
+.kapitel-wege a:hover, .buehne .buehne-link:hover {
+    text-decoration-color: currentcolor
+}
+
+.buehne :focus-visible {
+    outline-color: #fff
+}
+
+/* ── Einstieg ── */
+.start-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: var(--hoehe)
+}
+
+.start-hero-inhalt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 56px;
+    width: 100%;
+    padding-top: calc(var(--nav-h) + clamp(36px, 9svh, 104px));
+    padding-bottom: 36px
+}
+
+.start-hero-vorgang {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px
+}
+
+.buehne .buehne-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14.5px
+}
+
+.start-hero h1 {
+    max-width: 11em;
+    color: #fff;
+    font-size: clamp(36px, 5.4vw, 76px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.03;
+    text-shadow: 0 2px 30px rgba(3, 9, 20, .55);
+    text-wrap: balance
+}
+
+.start-hero-text > p {
+    max-width: 34em;
+    margin: 20px 0 28px;
+    color: #C9DAEA;
+    font-size: 17px;
+    line-height: 1.6;
+    text-wrap: pretty
+}
+
+.start-knopf {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: var(--r-md);
+    background: #fff;
+    color: var(--tiefblau);
+    font-size: 16px;
+    font-weight: 600;
+    text-shadow: none
+}
+
+.start-knopf:hover {
+    background: var(--brand-bg);
+    color: var(--tiefblau)
+}
+
+.start-suche {
+    max-width: 520px;
+    margin-top: 36px
+}
+
+.start-suche label {
+    display: block;
+    margin-bottom: 8px;
+    color: #C9DAEA;
+    font-size: 14px;
+    font-weight: 500
+}
+
+.start-suche > div {
+    display: flex;
+    align-items: center;
+    padding: 5px 5px 5px 14px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: var(--r-md);
+    background: rgba(8, 20, 38, .66)
+}
+
+.start-suche > div:focus-within {
+    border-color: #fff;
+    outline: 2px solid var(--brand-mid);
+    outline-offset: 2px
+}
+
+.start-suche .icon {
+    color: #C9DAEA
+}
+
+.start-suche input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    text-overflow: ellipsis
+}
+
+.start-suche input::placeholder {
+    color: #A9C1D6;
+    opacity: 1
+}
+
+.start-suche button {
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 600
+}
+
+.start-suche button .icon {
+    display: none
+}
+
+.start-suche button:hover {
+    background: rgba(255, 255, 255, .26)
+}
+
+/* ── Beispielvorgang ── */
+.fallkarte {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px 22px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: 0 24px 56px rgba(4, 20, 36, .38);
+    color: var(--ink)
+}
+
+.fallkarte header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.fallkarte-wechsel {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-3);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums
+}
+
+.fallkarte-wechsel span {
+    margin-right: 6px
+}
+
+.fallkarte-wechsel button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 15px
+}
+
+.fallkarte-wechsel button:hover {
+    border-color: var(--brand);
+    color: var(--brand)
+}
+
+.fallkarte :focus-visible {
+    outline-color: var(--brand)
+}
+
+.fallkarte h2 {
+    margin: 12px 0 8px;
+    font-size: 18.5px;
+    line-height: 1.35;
+    text-wrap: balance
+}
+
+.fallkarte h2 a {
+    color: inherit
+}
+
+.fallkarte h2 a:hover {
+    color: var(--brand)
+}
+
+.fallkarte-angaben {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: var(--ink-2);
+    font-size: 14px
+}
+
+.fallkarte-angaben span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+}
+
+.fallkarte-angaben .icon {
+    color: var(--brand)
+}
+
+.fallkarte-ablauf, .fallkarte-stimmen {
+    margin-top: 16px;
+    font-size: 14px
+}
+
+.fallkarte-ablauf p {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--ink-3)
+}
+
+.fallkarte-ablauf strong {
+    color: var(--ink)
+}
+
+.fallkarte-ablauf ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    list-style: none
+}
+
+.fallkarte-ablauf li {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--bg-2)
+}
+
+.fallkarte-ablauf .erledigt {
+    background: var(--brand)
+}
+
+.fallkarte-ablauf .aktiv {
+    background: linear-gradient(90deg, var(--brand) 50%, var(--brand-mid) 50%)
+}
+
+.fallkarte-stimmen p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-3)
+}
+
+.fallkarte-stimmen strong {
+    color: var(--ink)
+}
+
+.fallkarte-stimmen progress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--bg-2)
+}
+
+.fallkarte-stimmen progress::-webkit-progress-bar {
+    background: var(--bg-2)
+}
+
+.fallkarte-stimmen progress::-webkit-progress-value {
+    background: var(--stand-abstimmung, #7C3AED)
+}
+
+.fallkarte-stimmen progress::-moz-progress-bar {
+    background: var(--stand-abstimmung, #7C3AED)
+}
+
+/* ── Zahlen ── */
+.start-zahlen {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0 32px;
+    width: 100%;
+    padding-bottom: 40px
+}
+
+.start-zahlen > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, .22)
+}
+
+.start-zahlen dd {
+    font: 600 34px/1.15 'Sora Variable', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em
+}
+
+.start-zahl-abstimmung dd {
+    color: #B794FF
+}
+
+.start-zahl-entschieden dd {
+    color: #FFB45E
+}
+
+.start-zahlen dt {
+    margin-top: 2px;
+    color: #C9DAEA;
+    font-size: 14px
+}
+
+/* ── Abschnitte ── */
+.start-abschnitt {
+    padding: 80px 0
+}
+
+.start-abschnitt h2 {
+    font-size: clamp(25px, 2.8vw, 34px);
+    font-weight: 700;
+    letter-spacing: -.015em;
+    line-height: 1.2;
+    text-wrap: balance
+}
+
+.start-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 28px
+}
+
+.start-kopf a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600
+}
+
+/* ── Zeitplan ── */
+.start-ablauf {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface)
+}
+
+.start-ablauf-kopf {
+    max-width: 640px;
+    margin-bottom: 36px
+}
+
+.start-ablauf-kopf p {
+    margin-top: 12px;
+    color: var(--ink-3);
+    font-size: 16.5px;
+    line-height: 1.6
+}
+
+.zeitplan {
+    list-style: none
+}
+
+.zeitplan li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.1fr) 68px;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 15px 0;
+    border-top: 1px solid var(--border)
+}
+
+.zeitplan-nr {
+    align-self: start;
+    color: var(--brand);
+    font: 600 17px/1.4 'Sora Variable', sans-serif
+}
+
+.zeitplan h3 {
+    font-size: 16px;
+    line-height: 1.45
+}
+
+.zeitplan-text p {
+    color: var(--ink-3);
+    font-size: 14.5px
+}
+
+.zeitplan-achse {
+    position: relative;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--bg)
+}
+
+.zeitplan-achse span {
+    position: absolute;
+    inset-block: 0;
+    border-radius: 6px;
+    background: var(--brand)
+}
+
+.zeitplan-achse .zeitplan-start {
+    width: 12px
+}
+
+.zeitplan-dauer {
+    color: var(--ink-2);
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right
+}
+
+/* ── Mitmachen ── */
+.start-mitmachen {
+    border-top: 1px solid var(--border);
+    background: var(--brand-bg)
+}
+
+.start-mitmachen .start-breite {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px 64px
+}
+
+.start-mitmachen p {
+    max-width: 38em;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.6
+}
+
+.start-mitmachen-wahl {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    font-size: 14.5px
+}
+
+@media (max-width: 900px) {
+    .buehne-bild::after {
+        background: linear-gradient(rgba(3, 9, 20, .5), rgba(3, 9, 20, .1) 30%, rgba(3, 9, 20, .15) 42%, rgba(3, 9, 20, .88) 78%)
+    }
+
+    .start-hero-vorgang {
+        align-items: stretch
+    }
+
+    .fallkarte {
+        max-width: none
+    }
+
+    /* Der Text steht unten, darüber bleibt die Stadt frei. */
+    .kapitel {
+        align-items: flex-end;
+        min-height: 150svh;
+        padding-bottom: calc(25svh + 96px)
+    }
+
+    .kapitel > div {
+        max-width: 560px
+    }
+
+    .zeitstrahl {
+        right: 16px;
+        bottom: 48px;
+        left: 16px;
+        gap: 18px
+    }
+
+    .zeitstrahl p {
+        width: 96px;
+        font-size: 14px
+    }
+
+    .zeitstrahl b {
+        font-size: 38px
+    }
+
+    .zeitstrahl li span {
+        display: none
+    }
+
+    .buehne-fuss {
+        inset: 0 16px 14px;
+        align-items: flex-end;
+        pointer-events: none
+    }
+
+    .buehne-fuss :is(a, button) {
+        pointer-events: auto
+    }
+
+    .buehne-pause {
+        position: absolute;
+        top: calc(var(--nav-h) + 12px);
+        right: 0;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 50%;
+        background: rgba(8, 20, 38, .5);
+        color: #fff
+    }
+
+    .buehne-pause span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap
+    }
+
+    /* Im Einstieg liegt dort die Karte mit dem laufenden Vorgang. */
+    [data-kapitel-nr='0'] .buehne-quelle {
+        visibility: hidden
+    }
+
+    .start-hero-inhalt, .start-mitmachen .start-breite {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .start-hero-inhalt {
+        gap: 40px;
+        padding-top: calc(var(--nav-h) + 40px);
+        padding-bottom: 40px
+    }
+
+    .start-abschnitt {
+        padding: 56px 0
+    }
+}
+
+@media (max-width: 640px) {
+    .start-breite, .start-hero-inhalt, .start-zahlen, .kapitel {
+        padding-right: 16px;
+        padding-left: 16px
+    }
+
+    .kapitel p {
+        font-size: 16.5px
+    }
+
+    .fallkarte {
+        padding: 18px
+    }
+
+    .start-zahlen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 20px;
+        padding-bottom: 36px
+    }
+
+    .zeitplan li {
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 8px 12px
+    }
+
+    .zeitplan-achse {
+        grid-area: 2 / 2 / auto / -1
+    }
+
+    .zeitplan-dauer {
+        grid-area: 1 / 3;
+        align-self: start
+    }
+}
+
+/* Auf dem Smartphone trägt der Knopf nur die Lupe, damit der Hinweistext ganz hineinpasst. */
+@media (max-width: 540px) {
+    .start-suche > div {
+        padding-left: 6px
+    }
+
+    .start-suche > div > .icon {
+        display: none
+    }
+
+    .start-suche input {
+        padding-inline: 10px 6px
+    }
+
+    .start-suche button {
+        padding: 10px 13px;
+        font-size: 16px
+    }
+
+    .start-suche button .icon {
+        display: block;
+        color: #fff
+    }
+
+    .start-suche button span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap
+    }
+}

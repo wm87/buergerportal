@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Anliegen einreichen, mitdiskutieren und jeden Bearbeitungsschritt bis zur Entscheidung verfolgen.">
+    <meta name="theme-color" content="#165D91">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:title" content="Bürger Portal Leipzig – Live-Demo">
+    <meta property="og:description" content="Anliegen auf der Karte, Abstimmungen und Entscheidungen zum Nachverfolgen. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig.">
+    <meta property="og:url" content="https://wm87.github.io/buergerportal/">
+    <meta property="og:image" content="https://wm87.github.io/buergerportal/static/img/vorschau.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="module" crossorigin="" src="/buergerportal/static/dist/assets/main-BwYGA-v_.js"></script>
+
+    <title>Datenschutz – Bürger Portal Leipzig</title>
+    <link rel="icon" href="/buergerportal/static/img/signet.svg" type="image/svg+xml">
+    <link href="/buergerportal/static/css/main.css" rel="stylesheet">
+    
+    
+    
+    <link blocking="render" rel="stylesheet" href="/buergerportal/static/dist/assets/main-BgYBC7IF.css" />
+<script type="module" crossorigin="" blocking="render" src="/buergerportal/static/dist/assets/main-BWMW3hSu.js"></script>
+</head>
+<body data-konto="1">
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<aside class="demo-leiste" aria-label="Live-Demo">
+    <div class="demo-leiste-inhalt">
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Kein Angebot der Stadt, Daten erfunden</span></p>
+        <nav class="demo-ansichten" aria-label="Ansicht wechseln">
+            <a href="/buergerportal/">Gast</a><a href="/buergerportal/buerger/portal/" aria-current="true">Bürger</a><a href="/buergerportal/verwaltung/portal/behoerden/">Verwaltung</a>
+        </nav>
+        <a class="demo-quelle" href="https://github.com/wm87/buergerportal" aria-label="Quellcode auf GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+            <span>Quellcode</span>
+        </a>
+    </div>
+</aside>
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-titel" data-start="/buergerportal/">
+    <h2 id="demo-dialog-titel">In der Demo nicht verfügbar</h2>
+    <p>Diese Demo besteht aus statischen Seiten ohne Server. Anmelden, Abstimmen und Speichern funktionieren nur in der vollständigen Anwendung.</p>
+    <p>Sie können sich die Bereiche trotzdem ansehen:</p>
+    <div class="demo-dialog-aktionen">
+        <a class="btn btn-primary" href="/buergerportal/buerger/portal/">Als Bürger ansehen</a><a class="btn btn-primary" href="/buergerportal/verwaltung/portal/behoerden/">Als Verwaltung ansehen</a>
+        <a class="btn btn-secondary" href="https://github.com/wm87/buergerportal#schnellstart">Selbst starten</a>
+    </div>
+    <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">Schließen</button></form>
+</dialog>
+
+
+
+
+
+
+
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="nav-logo" href="/buergerportal/buerger/">
+            <img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+
+            <span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span>
+        </a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+            <a class="nav-link" href="/buergerportal/buerger/portal/antraege/">Anliegen</a>
+            <a class="nav-link" href="/buergerportal/buerger/portal/karte/">Karte</a>
+            <a class="nav-link" href="/buergerportal/buerger/portal/statistiken/">Statistik</a>
+            
+            <a class="nav-link" href="/buergerportal/buerger/portal/">Mein Bereich</a>
+            
+        </nav>
+        <a class="nav-suche" href="/buergerportal/buerger/portal/antraege/" data-schnellsuche aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+<span>Suchen</span><kbd aria-hidden="true">Strg K</kbd></a>
+        <div class="nav-right">
+            
+            <a class="nav-cta" href="/buergerportal/buerger/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen</a>
+            <div class="nav-user">
+                <button class="nav-user-btn" type="button" data-menue="user-dd" aria-expanded="false" aria-controls="user-dd">
+                    <span class="user-avatar">MM</span>
+                    <span>Max</span>
+                    <span class="nav-badge" id="notif-badge" data-url="/buergerportal/buerger/portal/notifs/count/" hidden></span>
+                </button>
+                <div class="dropdown" id="user-dd">
+                    <div class="dropdown-header">
+                        <div class="dropdown-name">Max Müller</div>
+                        <div class="dropdown-role">Bürger/in</div>
+                    </div>
+                    <a href="/buergerportal/buerger/portal/nachrichten/">Nachrichten</a>
+                    <a href="/buergerportal/buerger/accounts/profil/">Profil</a>
+                    <a href="/buergerportal/buerger/portal/antraege/">Alle Anliegen</a>
+                    
+                    
+                    <div class="dropdown-sep"></div>
+                    <form action="/buergerportal/buerger/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+                </div>
+            </div>
+            
+        </div>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#menue"/></svg>
+</button>
+    </div>
+    <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
+        <a href="/buergerportal/buerger/portal/antraege/">Alle Anliegen</a>
+        <a href="/buergerportal/buerger/portal/karte/">Karte</a>
+        <a href="/buergerportal/buerger/portal/statistiken/">Statistik</a>
+        
+        <a href="/buergerportal/buerger/portal/antraege/neu/">Anliegen einreichen</a>
+        <a href="/buergerportal/buerger/portal/">Mein Bereich</a>
+        <a href="/buergerportal/buerger/portal/nachrichten/">Nachrichten</a>
+        <a href="/buergerportal/buerger/accounts/profil/">Profil</a>
+        <form action="/buergerportal/buerger/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+        
+    </nav>
+</header>
+
+<dialog class="schnell" id="schnellsuche" closedby="any" aria-label="Schnellsuche" data-quelle="/buergerportal/buerger/portal/suche.json" data-liste="/buergerportal/buerger/portal/antraege/" data-fallakte="/buergerportal/buerger/portal/antraege/0/">
+    <div class="schnell-kopf">
+        <svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+
+        <input type="search" autofocus aria-label="Seiten und Anliegen suchen" placeholder="Wonach suchen Sie?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <form method="dialog"><button class="schnell-zu" type="submit" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#schliessen"/></svg>
+</button></form>
+    </div>
+    <div class="schnell-inhalt">
+        <p class="schnell-stand" role="status"></p>
+        <h2 class="schnell-titel">Hier können Sie gerade abstimmen</h2>
+        <ul class="schnell-treffer"></ul>
+        <a class="schnell-alle" href="/buergerportal/buerger/portal/antraege/" hidden></a>
+        <section class="schnell-seiten" aria-label="Seiten">
+            <h2>Seiten</h2>
+            <ul>
+                <li><a href="/buergerportal/buerger/portal/antraege/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Alle Anliegen</a></li>
+                <li><a href="/buergerportal/buerger/portal/karte/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Karte von Leipzig</a></li>
+                <li><a href="/buergerportal/buerger/portal/statistiken/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#frist"/></svg>
+Statistik und Quoten</a></li>
+                <li><a href="/buergerportal/buerger/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen einreichen</a></li>
+                
+                <li><a href="/buergerportal/buerger/portal/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#person"/></svg>
+Mein Bereich</a></li>
+                <li><a href="/buergerportal/buerger/portal/nachrichten/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#glocke"/></svg>
+Nachrichten</a></li>
+                
+            </ul>
+        </section>
+    </div>
+    <p class="schnell-tasten" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></p>
+</dialog>
+
+
+
+
+<main id="inhalt" tabindex="-1">
+<div class="page page-narrow">
+    <div class="page-head"><div class="page-head-text"><h1>Datenschutzhinweise</h1></div></div>
+    <div class="hinweis-box" role="note"><strong>Demo:</strong> Diese Seite gehört zu einem privaten Softwareprojekt und ist kein Angebot einer Behörde. Ausgeliefert wird sie über GitHub Pages; dabei verarbeitet GitHub technisch notwendige Zugriffsdaten wie die IP-Adresse.</div>
+    <div class="hinweis-box" role="note"><strong>Vorlage:</strong> Diese Seite muss der Betreiber vor einer Veröffentlichung ausfüllen und rechtlich prüfen lassen.</div>
+    <div class="card card-body textseite">
+<h2>Verantwortliche Stelle</h2>
+<p>[Name, Anschrift und Kontakt der verantwortlichen Stelle sowie der Datenschutzbeauftragten]</p>
+<h2>Welche Daten die Anwendung speichert</h2>
+<ul>
+    <li>Kontodaten: Benutzername, Name, E-Mail und ein nicht umkehrbarer Passwort-Hash; freiwillig Anschrift, Telefon, Kurztext und Profilbild. Registrierungen ohne bestätigte E-Mail-Adresse werden nach sieben Tagen gelöscht</li>
+    <li>Bei Amtsträgern zusätzlich Behörde, Abteilung, Dienstbezeichnung und Dienstausweis-Nummer zur Prüfung des Kontos</li>
+    <li>Anliegen mit Text, Standort und Foto, dazu Kommentare, Stimmen und Benachrichtigungen</li>
+    <li>Anmeldeversuche mit Zeitpunkt, IP-Adresse und Browserkennung zum Schutz vor Missbrauch</li>
+</ul>
+<h2>Was öffentlich sichtbar ist</h2>
+<p>Bei öffentlichen Anliegen sind Text, Foto, Standort und Ihr Name für alle sichtbar, ebenso Ihr Name bei Kommentaren. Wie Sie abgestimmt haben, wird nicht veröffentlicht. Metadaten in Fotos, etwa GPS-Koordinaten, werden beim Hochladen entfernt.</p>
+<h2>Cookies und Dritte</h2>
+<p>Die Anwendung setzt nur technisch notwendige Cookies für Anmeldung und Formularschutz. Schriften, Skripte und Karten kommen vom eigenen Server; es werden keine Daten an Dritte übertragen. E-Mails verschickt die Anwendung nur zu Ihrem Konto, etwa um Ihre Adresse zu bestätigen oder ein neues Passwort zu ermöglichen. Läuft Ihre Anmeldung beim Absenden eines Formulars ab, merkt sich Ihr Browser die Eingabe bis zum Schließen des Tabs.</p>
+<h2>Karte und Standort</h2>
+<p>„Mein Standort“ auf der Karte fragt Ihren Browser nach der Position, und zwar erst, wenn Sie darauf klicken. Die Angabe bleibt in Ihrem Browser und wird nicht gespeichert. Markieren Sie beim Einreichen einen Ort, wird er mit dem Anliegen veröffentlicht. Kartendaten: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>.</p>
+<h2>Rechtsgrundlage, Speicherdauer und Ihre Rechte</h2>
+<p>[Rechtsgrundlagen, Löschfristen, Betroffenenrechte und zuständige Aufsichtsbehörde]</p>
+</div>
+</div>
+</main>
+
+<footer class="fuss">
+    <div class="fuss-inhalt">
+        <div class="fuss-marke">
+            <a class="nav-logo" href="/buergerportal/buerger/"><img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+<span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span></a>
+            <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
+        </div>
+        <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
+            <h2 id="fuss-mitmachen">Mitmachen</h2>
+            <a href="/buergerportal/buerger/portal/antraege/neu/">Anliegen einreichen</a>
+            <a href="/buergerportal/buerger/portal/antraege/?status=abstimmung">Laufende Abstimmungen</a>
+            <a href="/buergerportal/buerger/portal/antraege/">Alle Anliegen</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
+            <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="/buergerportal/buerger/portal/karte/">Karte von Leipzig</a>
+            <a href="/buergerportal/buerger/#ablauf">Ablauf und Fristen</a>
+            <a href="/buergerportal/buerger/portal/statistiken/">Statistik und Quoten</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-konto">
+            <h2 id="fuss-konto">Konto</h2>
+            
+            <a href="/buergerportal/buerger/accounts/profil/">Mein Profil</a>
+            <form action="/buergerportal/buerger/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+            
+        </nav>
+    </div>
+    <div class="fuss-leiste">
+        <p>© 2026 Bürger Portal Leipzig. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig</p>
+        <nav aria-label="Rechtliches">
+            <a href="/buergerportal/buerger/datenschutz/">Datenschutz</a>
+            <a href="/buergerportal/buerger/impressum/">Impressum</a>
+            <a href="/buergerportal/buerger/barrierefreiheit/">Barrierefreiheit</a>
+        </nav>
+    </div>
+</footer>
+
+</body>
+</html>

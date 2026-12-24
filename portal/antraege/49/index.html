@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Die Wochenmärkte schließen, bevor die meisten Berufstätigen Feierabend haben. Ein Markt am Wiedebachplatz einmal pro Woche von 16 bis 20 Uhr würde regiona…">
+    <meta name="theme-color" content="#165D91">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:title" content="Bürger Portal Leipzig – Live-Demo">
+    <meta property="og:description" content="Anliegen auf der Karte, Abstimmungen und Entscheidungen zum Nachverfolgen. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig.">
+    <meta property="og:url" content="https://wm87.github.io/buergerportal/">
+    <meta property="og:image" content="https://wm87.github.io/buergerportal/static/img/vorschau.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="module" crossorigin="" src="/buergerportal/static/dist/assets/main-BwYGA-v_.js"></script>
+
+    <title>Feierabendmarkt am Wiedebachplatz – Bürger Portal Leipzig</title>
+    <link rel="icon" href="/buergerportal/static/img/signet.svg" type="image/svg+xml">
+    <link href="/buergerportal/static/css/main.css" rel="stylesheet">
+    
+<link href="/buergerportal/static/css/karte.css" rel="stylesheet">
+<link href="/buergerportal/static/css/fallakte.css" rel="stylesheet">
+
+    
+    
+    <link blocking="render" rel="stylesheet" href="/buergerportal/static/dist/assets/main-BgYBC7IF.css" />
+<script type="module" crossorigin="" blocking="render" src="/buergerportal/static/dist/assets/main-BWMW3hSu.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<aside class="demo-leiste" aria-label="Live-Demo">
+    <div class="demo-leiste-inhalt">
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Kein Angebot der Stadt, Daten erfunden</span></p>
+        <nav class="demo-ansichten" aria-label="Ansicht wechseln">
+            <a href="/buergerportal/" aria-current="true">Gast</a><a href="/buergerportal/buerger/portal/">Bürger</a><a href="/buergerportal/verwaltung/portal/behoerden/">Verwaltung</a>
+        </nav>
+        <a class="demo-quelle" href="https://github.com/wm87/buergerportal" aria-label="Quellcode auf GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+            <span>Quellcode</span>
+        </a>
+    </div>
+</aside>
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-titel" data-start="/buergerportal/">
+    <h2 id="demo-dialog-titel">In der Demo nicht verfügbar</h2>
+    <p>Diese Demo besteht aus statischen Seiten ohne Server. Anmelden, Abstimmen und Speichern funktionieren nur in der vollständigen Anwendung.</p>
+    <p>Sie können sich die Bereiche trotzdem ansehen:</p>
+    <div class="demo-dialog-aktionen">
+        <a class="btn btn-primary" href="/buergerportal/buerger/portal/">Als Bürger ansehen</a><a class="btn btn-primary" href="/buergerportal/verwaltung/portal/behoerden/">Als Verwaltung ansehen</a>
+        <a class="btn btn-secondary" href="https://github.com/wm87/buergerportal#schnellstart">Selbst starten</a>
+    </div>
+    <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">Schließen</button></form>
+</dialog>
+
+
+
+
+
+
+
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="nav-logo" href="/buergerportal/">
+            <img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+
+            <span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span>
+        </a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+            <a class="nav-link" href="/buergerportal/portal/antraege/">Anliegen</a>
+            <a class="nav-link" href="/buergerportal/portal/karte/">Karte</a>
+            <a class="nav-link" href="/buergerportal/portal/statistiken/">Statistik</a>
+            
+        </nav>
+        <a class="nav-suche" href="/buergerportal/portal/antraege/" data-schnellsuche aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+<span>Suchen</span><kbd aria-hidden="true">Strg K</kbd></a>
+        <div class="nav-right">
+            
+            <a class="nav-link" href="/buergerportal/accounts/login/">Anmelden</a>
+            <a class="nav-cta" href="/buergerportal/accounts/registrieren/buerger/">Registrieren</a>
+            
+        </div>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#menue"/></svg>
+</button>
+    </div>
+    <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
+        <a href="/buergerportal/portal/antraege/">Alle Anliegen</a>
+        <a href="/buergerportal/portal/karte/">Karte</a>
+        <a href="/buergerportal/portal/statistiken/">Statistik</a>
+        
+        <a href="/buergerportal/accounts/login/">Anmelden</a>
+        <a href="/buergerportal/accounts/registrieren/buerger/">Registrieren</a>
+        
+    </nav>
+</header>
+
+<dialog class="schnell" id="schnellsuche" closedby="any" aria-label="Schnellsuche" data-quelle="/buergerportal/portal/suche.json" data-liste="/buergerportal/portal/antraege/" data-fallakte="/buergerportal/portal/antraege/0/">
+    <div class="schnell-kopf">
+        <svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+
+        <input type="search" autofocus aria-label="Seiten und Anliegen suchen" placeholder="Wonach suchen Sie?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <form method="dialog"><button class="schnell-zu" type="submit" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#schliessen"/></svg>
+</button></form>
+    </div>
+    <div class="schnell-inhalt">
+        <p class="schnell-stand" role="status"></p>
+        <h2 class="schnell-titel">Hier können Sie gerade abstimmen</h2>
+        <ul class="schnell-treffer"></ul>
+        <a class="schnell-alle" href="/buergerportal/portal/antraege/" hidden></a>
+        <section class="schnell-seiten" aria-label="Seiten">
+            <h2>Seiten</h2>
+            <ul>
+                <li><a href="/buergerportal/portal/antraege/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Alle Anliegen</a></li>
+                <li><a href="/buergerportal/portal/karte/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Karte von Leipzig</a></li>
+                <li><a href="/buergerportal/portal/statistiken/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#frist"/></svg>
+Statistik und Quoten</a></li>
+                <li><a href="/buergerportal/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen einreichen</a></li>
+                
+                <li><a href="/buergerportal/accounts/login/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#person"/></svg>
+Anmelden</a></li>
+                
+            </ul>
+        </section>
+    </div>
+    <p class="schnell-tasten" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></p>
+</dialog>
+
+
+
+
+<main id="inhalt" tabindex="-1">
+<div class="page akte">
+    <nav class="breadcrumb" aria-label="Brotkrumen">
+        <a href="/buergerportal/portal/antraege/">Anliegen</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <a href="/buergerportal/portal/antraege/?kat=vorschlag">Verbesserungsvorschlag</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <span aria-current="page">BP-2021-50501</span>
+    </nav>
+
+    <header class="akte-kopf">
+        <div class="akte-marken">
+            <span class="status-badge status-rejected">Abgelehnt</span>
+            <span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#vorschlag"/></svg>
+Verbesserungsvorschlag</span>
+            
+            
+        </div>
+        <h1>Feierabendmarkt am Wiedebachplatz</h1>
+        <p>Eingereicht von Ruth Wagner am 2. Juni 2021</p>
+    </header>
+
+    <div class="akte-raster">
+        <div class="akte-haupt">
+            <section class="card akte-teil entscheid ergebnis-no" aria-labelledby="entscheid-titel">
+    <p>Entscheidung vom 20. Juli 2021</p>
+    <h2 id="entscheid-titel">Abgelehnt</h2>
+    <div class="akte-text"><p>Der Antrag muss leider abgelehnt werden. Die geplante Maßnahme steht im Widerspruch zu übergeordneten Planungszielen und ist im aktuellen Haushaltsjahr nicht finanzierbar.</p></div>
+    <dl>
+        
+        
+        <div><dt>Entschieden durch</dt><dd>Leyla Aydin, Bürgerservice</dd></div>
+        <div><dt>Rechtsmittel</dt><dd>Gegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Widerspruch bei der erlassenden Behörde eingelegt werden.</dd></div>
+    </dl>
+</section>
+
+            
+
+            <section class="card akte-teil">
+                <h2>Worum es geht</h2>
+                
+                <div class="akte-text"><p>Die Wochenmärkte schließen, bevor die meisten Berufstätigen Feierabend haben. Ein Markt am Wiedebachplatz einmal pro Woche von 16 bis 20 Uhr würde regionale Erzeuger stärken und den Platz beleben.</p></div>
+            </section>
+
+            <section class="card akte-teil" aria-labelledby="ablauf-titel">
+    <h2 id="ablauf-titel">Bearbeitungsablauf</h2>
+    <ol class="ablauf">
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Einreichung &amp; Dokumentation<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                02.06.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Eingangsbestätigung &amp; Vorprüfung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                04.06.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Fachliche Prüfung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Rechtliche Voraussetzungen geklärt, Abstimmung freigegeben.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                09.06.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Bürgerbeteiligung &amp; Abstimmung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Ergebnis der Abstimmung an die Fachabteilung übergeben.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                26.06.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Entscheidungsvorbereitung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                13.07.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Finale Entscheidung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                20.07.2021
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Bekanntmachung &amp; Umsetzung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                20.07.2021
+                
+            </span>
+        </li>
+        
+    </ol>
+</section>
+
+            <section class="card akte-teil abstimmung" aria-labelledby="abstimmung-titel">
+    <div class="abstimmung-kopf">
+        <h2 id="abstimmung-titel">So wurde abgestimmt</h2>
+        
+    </div>
+    <p class="abstimmung-stand"><strong>50&nbsp;%</strong> dafür <span>bei 58 Stimmen</span></p>
+    <svg class="stimmbalken" aria-hidden="true">
+        <rect class="stimmen-dagegen" width="100%" height="100%"/>
+        <rect class="stimmen-enthalten" width="59%" height="100%"/>
+        <rect class="stimmen-dafuer" width="50%" height="100%"/>
+    </svg>
+    <ul class="stimmen">
+        <li><i class="stimmen-dafuer"></i>Dafür <b>29</b></li>
+        <li><i class="stimmen-enthalten"></i>Enthalten <b>5</b></li>
+        <li><i class="stimmen-dagegen"></i>Dagegen <b>24</b></li>
+    </ul>
+    
+</section>
+
+            
+<section class="card akte-teil" id="diskussion" aria-labelledby="diskussion-titel">
+    <h2 id="diskussion-titel">Diskussion <span>6</span></h2>
+    <div class="beitraege">
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">AS</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Aylin Schulz</strong> <time datetime="2021-06-07T11:11:00+02:00">7. Juni 2021</time></p>
+                <p>Unsere Hausgemeinschaft macht gern mit, wenn Hilfe gebraucht wird.</p>
+            </div>
+        </article>
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">SH</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Sofia Hoffmann</strong> <time datetime="2021-06-13T18:29:00+02:00">13. Juni 2021</time></p>
+                <p>Das kann ich nur bestätigen, ich gehe hier jeden Tag vorbei.</p>
+            </div>
+        </article>
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">SW</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Sofia Wagner</strong> <time datetime="2021-06-14T12:48:00+02:00">14. Juni 2021</time></p>
+                <p>Gibt es schon einen Zeitplan? Hier warten viele darauf.</p>
+            </div>
+        </article>
+        
+        <article class="beitrag beitrag-amt">
+            <span class="user-avatar" aria-hidden="true">LA</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Leyla Aydin</strong> <span class="beitrag-rolle">Behörde, Bürgerservice</span> <time datetime="2021-06-18T11:31:00+02:00">18. Juni 2021</time></p>
+                <p>Danke für die vielen Rückmeldungen. Sie fließen in die Vorbereitung der Entscheidung ein.</p>
+            </div>
+        </article>
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">EN</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Emine Nowak</strong> <time datetime="2021-06-18T17:03:00+02:00">18. Juni 2021</time></p>
+                <p>Ich sehe das anders: Es gibt in der Gegend dringendere Probleme.</p>
+            </div>
+        </article>
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">JH</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Jonas Hoffmann</strong> <time datetime="2021-06-22T17:29:00+02:00">22. Juni 2021</time></p>
+                <p>Mit zwei kleinen Kindern kann ich nur sagen: höchste Zeit!</p>
+            </div>
+        </article>
+        
+    </div>
+    
+
+    
+    <p class="beitrag-anmelden"><a href="/buergerportal/accounts/login/?next=/buergerportal/portal/antraege/49/">Anmelden</a>, um mitzureden.</p>
+    
+</section>
+
+        </div>
+        
+<aside class="akte-leiste" aria-label="Angaben zum Vorgang">
+    
+
+    
+
+    <section class="card akte-lage" aria-labelledby="lage-titel">
+        
+        <div class="akte-karte">
+            <div class="kleine-karte" data-kleine-karte data-kacheln="/buergerportal/static/karte/leipzig.pmtiles" data-symbole="/buergerportal/static/img/icons.svg" data-symbol="vorschlag" data-stand="entschieden" data-punkt="12.37768 51.30972"></div>
+            <a href="/buergerportal/portal/karte/?fall=49"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Große Karte</a>
+        </div>
+        
+        <div>
+            <h2 id="lage-titel">Wiedebachplatz</h2>
+            <p>Stadtbezirk Süd</p>
+        </div>
+    </section>
+
+    <dl class="card akte-angaben">
+        <div><dt>Aktenzeichen</dt><dd>BP-2021-50501</dd></div>
+        <div><dt>Zuständig</dt><dd>Bürgerservice</dd></div>
+        
+        <div><dt>Abschluss geplant</dt><dd>3. August 2021</dd></div>
+    </dl>
+
+    
+    <nav class="card akte-naehe" aria-labelledby="naehe-titel">
+        <h2 id="naehe-titel">In der Nähe</h2>
+        
+        <a href="/buergerportal/portal/antraege/115/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Wann wird die Haltestelle am Wiedebachplatz barrierefrei?<small>Abgeschlossen, 107 m entfernt</small></span>
+        </a>
+        
+        <a href="/buergerportal/portal/antraege/48/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Fußgängerampel schaltet zu kurz am Connewitzer Kreuz<small>Abgeschlossen, 355 m entfernt</small></span>
+        </a>
+        
+        <a href="/buergerportal/portal/antraege/78/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Gehweg durch Wurzeln angehoben in der Kantstraße<small>Abgeschlossen, 761 m entfernt</small></span>
+        </a>
+        
+    </nav>
+    
+
+    <button class="btn btn-secondary btn-full" type="button" data-link-kopieren><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#teilen"/></svg>
+Link kopieren</button>
+</aside>
+
+    </div>
+</div>
+</main>
+
+<footer class="fuss">
+    <div class="fuss-inhalt">
+        <div class="fuss-marke">
+            <a class="nav-logo" href="/buergerportal/"><img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+<span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span></a>
+            <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
+        </div>
+        <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
+            <h2 id="fuss-mitmachen">Mitmachen</h2>
+            <a href="/buergerportal/portal/antraege/neu/">Anliegen einreichen</a>
+            <a href="/buergerportal/portal/antraege/?status=abstimmung">Laufende Abstimmungen</a>
+            <a href="/buergerportal/portal/antraege/">Alle Anliegen</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
+            <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="/buergerportal/portal/karte/">Karte von Leipzig</a>
+            <a href="/buergerportal/#ablauf">Ablauf und Fristen</a>
+            <a href="/buergerportal/portal/statistiken/">Statistik und Quoten</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-konto">
+            <h2 id="fuss-konto">Konto</h2>
+            
+            <a href="/buergerportal/accounts/login/">Anmelden</a>
+            <a href="/buergerportal/accounts/registrieren/buerger/">Registrieren</a>
+            <a href="/buergerportal/accounts/registrieren/amtstraeger/">Zugang für die Verwaltung</a>
+            
+        </nav>
+    </div>
+    <div class="fuss-leiste">
+        <p>© 2026 Bürger Portal Leipzig. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig</p>
+        <nav aria-label="Rechtliches">
+            <a href="/buergerportal/datenschutz/">Datenschutz</a>
+            <a href="/buergerportal/impressum/">Impressum</a>
+            <a href="/buergerportal/barrierefreiheit/">Barrierefreiheit</a>
+        </nav>
+    </div>
+</footer>
+<link  rel="stylesheet" href="/buergerportal/static/dist/assets/marker-c_1sG1-7.css" />
+<script type="module" crossorigin="" src="/buergerportal/static/dist/assets/klein-CCY51iRt.js"></script>
+<link href="/buergerportal/static/dist/assets/marker-CLBJaQaF.js" type="text/javascript" crossorigin="anonymous" rel="modulepreload" as="script" />
+</body>
+</html>

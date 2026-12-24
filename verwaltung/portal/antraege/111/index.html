@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="In der Georg-Schwarz-Straße hat sich der Belag auf rund 30 Metern gelöst. Die Löcher sind bis zu acht Zentimeter tief. Wer mit dem Rad unterwegs ist, weic…">
+    <meta name="theme-color" content="#165D91">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:title" content="Bürger Portal Leipzig – Live-Demo">
+    <meta property="og:description" content="Anliegen auf der Karte, Abstimmungen und Entscheidungen zum Nachverfolgen. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig.">
+    <meta property="og:url" content="https://wm87.github.io/buergerportal/">
+    <meta property="og:image" content="https://wm87.github.io/buergerportal/static/img/vorschau.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="module" crossorigin="" src="/buergerportal/static/dist/assets/main-BwYGA-v_.js"></script>
+
+    <title>Tiefe Schlaglöcher in der Georg-Schwarz-Straße – Bürger Portal Leipzig</title>
+    <link rel="icon" href="/buergerportal/static/img/signet.svg" type="image/svg+xml">
+    <link href="/buergerportal/static/css/main.css" rel="stylesheet">
+    
+<link href="/buergerportal/static/css/karte.css" rel="stylesheet">
+<link href="/buergerportal/static/css/fallakte.css" rel="stylesheet">
+
+    
+    
+    <link blocking="render" rel="stylesheet" href="/buergerportal/static/dist/assets/main-BgYBC7IF.css" />
+<script type="module" crossorigin="" blocking="render" src="/buergerportal/static/dist/assets/main-BWMW3hSu.js"></script>
+</head>
+<body data-konto="85">
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<aside class="demo-leiste" aria-label="Live-Demo">
+    <div class="demo-leiste-inhalt">
+        <p class="demo-hinweis"><strong class="demo-marke"><i><span>Live-</span>Demo</i></strong> <span class="demo-text">Kein Angebot der Stadt, Daten erfunden</span></p>
+        <nav class="demo-ansichten" aria-label="Ansicht wechseln">
+            <a href="/buergerportal/">Gast</a><a href="/buergerportal/buerger/portal/">Bürger</a><a href="/buergerportal/verwaltung/portal/behoerden/" aria-current="true">Verwaltung</a>
+        </nav>
+        <a class="demo-quelle" href="https://github.com/wm87/buergerportal" aria-label="Quellcode auf GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0c4.420 0 8 3.580 8 8a8.013 8.013 0 0 1-5.450 7.590c-.4.080-.550-.170-.550-.380 0-.270.010-1.130.010-2.200 0-.750-.250-1.230-.540-1.480 1.780-.2 3.650-.880 3.650-3.950 0-.880-.310-1.590-.820-2.150.080-.2.360-1.020-.080-2.120 0 0-.670-.220-2.200.820-.640-.180-1.320-.270-2-.270-.680 0-1.360.090-2 .270-1.530-1.030-2.200-.820-2.200-.820-.440 1.100-.160 1.920-.080 2.120-.510.560-.820 1.280-.820 2.150 0 3.060 1.860 3.750 3.640 3.950-.230.2-.440.550-.510 1.070-.460.210-1.610.550-2.330-.660-.150-.240-.6-.830-1.230-.820-.670.010-.270.380.010.530.340.190.730.9.820 1.130.160.450.680 1.310 2.690.940 0 .670.010 1.300.010 1.490 0 .210-.150.450-.550.380A7.995 7.995 0 0 1 0 8c0-4.420 3.580-8 8-8Z"/></svg>
+            <span>Quellcode</span>
+        </a>
+    </div>
+</aside>
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-titel" data-start="/buergerportal/">
+    <h2 id="demo-dialog-titel">In der Demo nicht verfügbar</h2>
+    <p>Diese Demo besteht aus statischen Seiten ohne Server. Anmelden, Abstimmen und Speichern funktionieren nur in der vollständigen Anwendung.</p>
+    <p>Sie können sich die Bereiche trotzdem ansehen:</p>
+    <div class="demo-dialog-aktionen">
+        <a class="btn btn-primary" href="/buergerportal/buerger/portal/">Als Bürger ansehen</a><a class="btn btn-primary" href="/buergerportal/verwaltung/portal/behoerden/">Als Verwaltung ansehen</a>
+        <a class="btn btn-secondary" href="https://github.com/wm87/buergerportal#schnellstart">Selbst starten</a>
+    </div>
+    <form method="dialog"><button class="btn btn-ghost btn-sm" type="submit">Schließen</button></form>
+</dialog>
+
+
+
+
+
+
+
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="nav-logo" href="/buergerportal/verwaltung/">
+            <img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+
+            <span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span>
+        </a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/antraege/">Anliegen</a>
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/karte/">Karte</a>
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/statistiken/">Statistik</a>
+            
+            <a class="nav-link" href="/buergerportal/verwaltung/portal/behoerden/">Behörden-Dashboard</a>
+            
+        </nav>
+        <a class="nav-suche" href="/buergerportal/verwaltung/portal/antraege/" data-schnellsuche aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+<span>Suchen</span><kbd aria-hidden="true">Strg K</kbd></a>
+        <div class="nav-right">
+            
+            <a class="nav-cta" href="/buergerportal/verwaltung/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen</a>
+            <div class="nav-user">
+                <button class="nav-user-btn" type="button" data-menue="user-dd" aria-expanded="false" aria-controls="user-dd">
+                    <span class="user-avatar">DF</span>
+                    <span>Dr. Hans</span>
+                    <span class="nav-badge" id="notif-badge" data-url="/buergerportal/verwaltung/portal/notifs/count/" hidden></span>
+                </button>
+                <div class="dropdown" id="user-dd">
+                    <div class="dropdown-header">
+                        <div class="dropdown-name">Dr. Hans Fischer</div>
+                        <div class="dropdown-role">Amtsträger/in · Baurechtsamt</div>
+                    </div>
+                    <a href="/buergerportal/verwaltung/portal/nachrichten/">Nachrichten</a>
+                    <a href="/buergerportal/verwaltung/accounts/profil/">Profil</a>
+                    <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+                    <a href="/buergerportal/verwaltung/portal/behoerden/">Dashboard</a>
+                    
+                    <div class="dropdown-sep"></div>
+                    <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+                </div>
+            </div>
+            
+        </div>
+        <button class="mob-btn" type="button" data-menue="mob-menu" aria-expanded="false" aria-controls="mob-menu" aria-label="Menü"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#menue"/></svg>
+</button>
+    </div>
+    <nav class="mob-menu" id="mob-menu" aria-label="Mobile Navigation">
+        <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+        <a href="/buergerportal/verwaltung/portal/karte/">Karte</a>
+        <a href="/buergerportal/verwaltung/portal/statistiken/">Statistik</a>
+        
+        <a href="/buergerportal/verwaltung/portal/antraege/neu/">Anliegen einreichen</a>
+        <a href="/buergerportal/verwaltung/portal/behoerden/">Behörden-Dashboard</a>
+        <a href="/buergerportal/verwaltung/portal/nachrichten/">Nachrichten</a>
+        <a href="/buergerportal/verwaltung/accounts/profil/">Profil</a>
+        <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+        
+    </nav>
+</header>
+
+<dialog class="schnell" id="schnellsuche" closedby="any" aria-label="Schnellsuche" data-quelle="/buergerportal/verwaltung/portal/suche.json" data-liste="/buergerportal/verwaltung/portal/antraege/" data-fallakte="/buergerportal/verwaltung/portal/antraege/0/">
+    <div class="schnell-kopf">
+        <svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#suche"/></svg>
+
+        <input type="search" autofocus aria-label="Seiten und Anliegen suchen" placeholder="Wonach suchen Sie?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <form method="dialog"><button class="schnell-zu" type="submit" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#schliessen"/></svg>
+</button></form>
+    </div>
+    <div class="schnell-inhalt">
+        <p class="schnell-stand" role="status"></p>
+        <h2 class="schnell-titel">Hier können Sie gerade abstimmen</h2>
+        <ul class="schnell-treffer"></ul>
+        <a class="schnell-alle" href="/buergerportal/verwaltung/portal/antraege/" hidden></a>
+        <section class="schnell-seiten" aria-label="Seiten">
+            <h2>Seiten</h2>
+            <ul>
+                <li><a href="/buergerportal/verwaltung/portal/antraege/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#anfrage"/></svg>
+Alle Anliegen</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/karte/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Karte von Leipzig</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/statistiken/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#frist"/></svg>
+Statistik und Quoten</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/antraege/neu/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#plus"/></svg>
+Anliegen einreichen</a></li>
+                
+                <li><a href="/buergerportal/verwaltung/portal/behoerden/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#person"/></svg>
+Behörden-Dashboard</a></li>
+                <li><a href="/buergerportal/verwaltung/portal/nachrichten/"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#glocke"/></svg>
+Nachrichten</a></li>
+                
+            </ul>
+        </section>
+    </div>
+    <p class="schnell-tasten" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></p>
+</dialog>
+
+
+
+
+<main id="inhalt" tabindex="-1">
+<div class="page akte">
+    <nav class="breadcrumb" aria-label="Brotkrumen">
+        <a href="/buergerportal/verwaltung/portal/antraege/">Anliegen</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <a href="/buergerportal/verwaltung/portal/antraege/?kat=mangel">Mangel / Infrastruktur</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <span aria-current="page">BP-2025-88285</span>
+    </nav>
+
+    <header class="akte-kopf">
+        <div class="akte-marken">
+            <span class="status-badge status-closed">Abgeschlossen</span>
+            <span class="card-kategorie"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#mangel"/></svg>
+Mangel / Infrastruktur</span>
+            <span class="prio prio-kritisch">Priorität kritisch</span>
+            
+        </div>
+        <h1>Tiefe Schlaglöcher in der Georg-Schwarz-Straße</h1>
+        <p>Eingereicht von Ruth Wagner am 15. August 2025</p>
+    </header>
+
+    <div class="akte-raster">
+        <div class="akte-haupt">
+            <section class="card akte-teil entscheid ergebnis-yes" aria-labelledby="entscheid-titel">
+    <p>Entscheidung vom 22. September 2025</p>
+    <h2 id="entscheid-titel">Genehmigt</h2>
+    <div class="akte-text"><p>Nach eingehender Prüfung und unter Berücksichtigung der Bürgerbeteiligung wird dem Antrag vollumfänglich stattgegeben. Die Maßnahme entspricht dem öffentlichen Interesse und ist haushaltstechnisch umsetzbar.</p></div>
+    <dl>
+        <div><dt>Geplante Maßnahmen</dt><dd>Die Umsetzung erfolgt im Rahmen des nächsten Haushaltsplans. Die zuständige Fachabteilung wird unverzüglich beauftragt.</dd></div>
+        <div><dt>Umsetzung bis</dt><dd>24. April 2026</dd></div>
+        <div><dt>Entschieden durch</dt><dd>Sabine Klein, Tiefbauamt</dd></div>
+        <div><dt>Rechtsmittel</dt><dd>Gegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Widerspruch bei der erlassenden Behörde eingelegt werden.</dd></div>
+    </dl>
+</section>
+
+            
+
+            <section class="card akte-teil">
+                <h2>Worum es geht</h2>
+                
+                <div class="akte-text"><p>In der Georg-Schwarz-Straße hat sich der Belag auf rund 30 Metern gelöst. Die Löcher sind bis zu acht Zentimeter tief. Wer mit dem Rad unterwegs ist, weicht in den fließenden Verkehr aus. Bei Regen sind die Stellen nicht mehr zu erkennen.</p></div>
+            </section>
+
+            <section class="card akte-teil" aria-labelledby="ablauf-titel">
+    <h2 id="ablauf-titel">Bearbeitungsablauf</h2>
+    <ol class="ablauf">
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Einreichung &amp; Dokumentation<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                15.08.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Eingangsbestätigung &amp; Vorprüfung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                16.08.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Fachliche Prüfung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Angaben geprüft und bestätigt.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                21.08.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Bürgerbeteiligung &amp; Abstimmung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                
+                
+            </div>
+            <span class="ablauf-frist">
+                25.08.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Entscheidungsvorbereitung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Beschlussvorlage mit dem Ergebnis der Abstimmung erstellt.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                14.09.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Finale Entscheidung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Entscheidung getroffen und begründet.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                22.09.2025
+                
+            </span>
+        </li>
+        
+        <li class="ablauf-abgeschlossen">
+            <span class="ablauf-punkt" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#haken"/></svg>
+</span>
+            <div>
+                <h3>Bekanntmachung &amp; Umsetzung<span class="sr-only"> (Abgeschlossen)</span></h3>
+                
+                <p class="ablauf-notiz">Alle Beteiligten informiert.</p>
+                
+            </div>
+            <span class="ablauf-frist">
+                23.09.2025
+                
+            </span>
+        </li>
+        
+    </ol>
+</section>
+
+            <section class="card akte-teil abstimmung" aria-labelledby="abstimmung-titel">
+    <div class="abstimmung-kopf">
+        <h2 id="abstimmung-titel">So wurde abgestimmt</h2>
+        
+    </div>
+    <p class="abstimmung-stand"><strong>51&nbsp;%</strong> dafür <span>bei 71 Stimmen</span></p>
+    <svg class="stimmbalken" aria-hidden="true">
+        <rect class="stimmen-dagegen" width="100%" height="100%"/>
+        <rect class="stimmen-enthalten" width="58%" height="100%"/>
+        <rect class="stimmen-dafuer" width="51%" height="100%"/>
+    </svg>
+    <ul class="stimmen">
+        <li><i class="stimmen-dafuer"></i>Dafür <b>36</b></li>
+        <li><i class="stimmen-enthalten"></i>Enthalten <b>5</b></li>
+        <li><i class="stimmen-dagegen"></i>Dagegen <b>30</b></li>
+    </ul>
+    
+</section>
+
+            
+<section class="card akte-teil" id="diskussion" aria-labelledby="diskussion-titel">
+    <h2 id="diskussion-titel">Diskussion <span>1</span></h2>
+    <div class="beitraege">
+        
+        <article class="beitrag">
+            <span class="user-avatar" aria-hidden="true">LK</span>
+            <div>
+                <p class="beitrag-kopf"><strong>Lena Kaya</strong> <time datetime="2025-09-03T14:39:00+02:00">3. September 2025</time></p>
+                <p>Danke fürs Aufschreiben. Ich habe das Thema schon vor einem Jahr angesprochen.</p>
+            </div>
+        </article>
+        
+    </div>
+    
+
+    
+    <form class="comment-form" action="/buergerportal/verwaltung/portal/antraege/111/kommentare/" method="post">
+        
+        <p class="form-hint">Ihr Beitrag erscheint als offizielle Stellungnahme der Behörde.</p>
+        <div class="form-group">
+    <label class="form-label" for="id_text">Kommentar hinzufügen <span class="pflicht" aria-hidden="true">*</span></label>
+    <textarea name="text" cols="40" rows="3" maxlength="5000" class="input" required id="id_text">
+</textarea>
+    
+    
+</div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Absenden</button></div>
+    </form>
+    
+</section>
+
+        </div>
+        
+<aside class="akte-leiste" aria-label="Angaben zum Vorgang">
+    
+
+    
+    <div class="card karte-verwaltung">
+        <div class="card-header"><h2>Behörden-Aktionen</h2></div>
+        <div class="card-body">
+            <details class="action-details">
+                <summary>Zuweisung und Frist</summary>
+                <form class="action-form" action="/buergerportal/verwaltung/portal/antraege/111/vorgang/" method="post">
+                    
+                    
+                    <input type="hidden" name="stand" value="2026-12-24T20:34:29.749430+00:00" class="input input-sm" id="id_stand">
+                    <div class="form-group">
+    <label class="form-label" for="id_prioritaet">Priorität <span class="pflicht" aria-hidden="true">*</span></label>
+    <select name="prioritaet" class="input input-sm" id="id_prioritaet">
+  <option value="niedrig">Niedrig</option>
+
+  <option value="mittel">Mittel</option>
+
+  <option value="hoch">Hoch</option>
+
+  <option value="kritisch" selected>Kritisch</option>
+
+</select>
+    
+    
+</div><div class="form-group">
+    <label class="form-label" for="id_zugewiesen_an">Zugewiesen an</label>
+    <select name="zugewiesen_an" class="input input-sm" id="id_zugewiesen_an">
+  <option value="">- Wählen Sie eine Option aus -</option>
+
+  <option value="89">Portal Administrator</option>
+
+  <option value="88">Leyla Aydin · Bürgerservice</option>
+
+  <option value="85">Dr. Hans Fischer · Baurechtsamt</option>
+
+  <option value="86" selected>Sabine Klein · Tiefbauamt</option>
+
+  <option value="87">Michael Vogel · Umweltamt</option>
+
+</select>
+    
+    
+</div>
+                    <button class="btn btn-primary btn-sm" type="submit">Speichern</button>
+                </form>
+            </details>
+            
+        </div>
+    </div>
+    
+
+    <section class="card akte-lage" aria-labelledby="lage-titel">
+        
+        <div class="akte-karte">
+            <div class="kleine-karte" data-kleine-karte data-kacheln="/buergerportal/static/karte/leipzig.pmtiles" data-symbole="/buergerportal/static/img/icons.svg" data-symbol="mangel" data-stand="entschieden" data-punkt="12.31538 51.34697"></div>
+            <a href="/buergerportal/verwaltung/portal/karte/?fall=111"><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#karte"/></svg>
+Große Karte</a>
+        </div>
+        
+        <div>
+            <h2 id="lage-titel">Georg-Schwarz-Straße</h2>
+            <p>Stadtbezirk Alt-West</p>
+        </div>
+    </section>
+
+    <dl class="card akte-angaben">
+        <div><dt>Aktenzeichen</dt><dd>BP-2025-88285</dd></div>
+        <div><dt>Zuständig</dt><dd>Tiefbauamt</dd></div>
+        
+        <div><dt>Abschluss geplant</dt><dd>16. Oktober 2025</dd></div>
+    </dl>
+
+    
+    <nav class="card akte-naehe" aria-labelledby="naehe-titel">
+        <h2 id="naehe-titel">In der Nähe</h2>
+        
+        <a href="/buergerportal/verwaltung/portal/antraege/50/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Autofreier Sonntag in der Georg-Schwarz-Straße<small>Abgeschlossen, 630 m entfernt</small></span>
+        </a>
+        
+        <a href="/buergerportal/verwaltung/portal/antraege/33/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Wann wird die Fahrbahn in der Rückmarsdorfer Straße saniert?<small>Abgeschlossen, 645 m entfernt</small></span>
+        </a>
+        
+        <a href="/buergerportal/verwaltung/portal/antraege/84/">
+            <i class="stand-punkt stand-entschieden" aria-hidden="true"></i>
+            <span>Bezahlbare Seniorenwohnungen in der Merseburger Straße<small>Abgeschlossen, 707 m entfernt</small></span>
+        </a>
+        
+    </nav>
+    
+
+    <button class="btn btn-secondary btn-full" type="button" data-link-kopieren><svg class="icon" aria-hidden="true"><use href="/buergerportal/static/img/icons.svg#teilen"/></svg>
+Link kopieren</button>
+</aside>
+
+    </div>
+</div>
+</main>
+
+<footer class="fuss">
+    <div class="fuss-inhalt">
+        <div class="fuss-marke">
+            <a class="nav-logo" href="/buergerportal/verwaltung/"><img class="nav-logo-mark" src="/buergerportal/static/img/signet.svg" alt="" width="32" height="32">
+<span class="nav-logo-name">Bürger Portal <span>Leipzig</span>
+</span></a>
+            <p>Anliegen einreichen, mitentscheiden und jeden Schritt bis zur Entscheidung verfolgen.</p>
+        </div>
+        <nav class="fuss-spalte" aria-labelledby="fuss-mitmachen">
+            <h2 id="fuss-mitmachen">Mitmachen</h2>
+            <a href="/buergerportal/verwaltung/portal/antraege/neu/">Anliegen einreichen</a>
+            <a href="/buergerportal/verwaltung/portal/antraege/?status=abstimmung">Laufende Abstimmungen</a>
+            <a href="/buergerportal/verwaltung/portal/antraege/">Alle Anliegen</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-einblick">
+            <h2 id="fuss-einblick">Nachvollziehen</h2>
+            <a href="/buergerportal/verwaltung/portal/karte/">Karte von Leipzig</a>
+            <a href="/buergerportal/verwaltung/#ablauf">Ablauf und Fristen</a>
+            <a href="/buergerportal/verwaltung/portal/statistiken/">Statistik und Quoten</a>
+        </nav>
+        <nav class="fuss-spalte" aria-labelledby="fuss-konto">
+            <h2 id="fuss-konto">Konto</h2>
+            
+            <a href="/buergerportal/verwaltung/accounts/profil/">Mein Profil</a>
+            <form action="/buergerportal/verwaltung/accounts/logout/" method="post"><button class="logout" type="submit">Abmelden</button></form>
+
+            
+        </nav>
+    </div>
+    <div class="fuss-leiste">
+        <p>© 2026 Bürger Portal Leipzig. Demo mit erfundenen Daten, kein Angebot der Stadt Leipzig</p>
+        <nav aria-label="Rechtliches">
+            <a href="/buergerportal/verwaltung/datenschutz/">Datenschutz</a>
+            <a href="/buergerportal/verwaltung/impressum/">Impressum</a>
+            <a href="/buergerportal/verwaltung/barrierefreiheit/">Barrierefreiheit</a>
+        </nav>
+    </div>
+</footer>
+<link  rel="stylesheet" href="/buergerportal/static/dist/assets/marker-c_1sG1-7.css" />
+<script type="module" crossorigin="" src="/buergerportal/static/dist/assets/klein-CCY51iRt.js"></script>
+<link href="/buergerportal/static/dist/assets/marker-CLBJaQaF.js" type="text/javascript" crossorigin="anonymous" rel="modulepreload" as="script" />
+</body>
+</html>
