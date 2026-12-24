@@ -37,7 +37,7 @@ class Ansicht:
 
 ANSICHTEN = (Ansicht(''), Ansicht('buerger/', 'max.mueller'), Ansicht('verwaltung/', 'dr.fischer'))
 # Nicht verlinkt, aber von Skripten abgerufen: in jeder Ansicht und nur für Angemeldete.
-FUER_ALLE = ('portal/karte/texte.json',)
+FUER_ALLE = ('portal/karte/texte.json', 'portal/karte/lichter.json', 'portal/suche.json')
 FUER_ANGEMELDETE = ('portal/notifs/count/',)
 NIE = ('admin/', 'static/', 'media/')
 

@@ -51,7 +51,7 @@ test('Diagramme zeigen ihre Werte mit Maus und Pfeiltasten', async ({ page }) =>
   await expect(page.locator('.tipp')).toContainText('Entscheidung');
   await page.locator('.dauer-bild [data-diagramm]').focus();
   await page.keyboard.press('End');
-  await expect(page.locator('p[role=status]')).toContainText('Tage:');
+  await expect(page.locator('p.sr-only[role=status]')).toContainText('Tage:');
   await page.locator('.bezirk').first().hover();
   await expect(page.locator('.tipp')).toContainText('Stadtbezirk');
 });

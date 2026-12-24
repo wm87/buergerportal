@@ -18,10 +18,97 @@ test('Startseite: Vorgänge durchblättern und auf der Karte wählen', async ({ 
   const erster = await titel.innerText();
   await karte.getByRole('button', { name: 'Nächster Vorgang' }).click();
   await expect(titel).not.toHaveText(erster);
-  await expect(page.locator('.start-punkt')).not.toHaveCount(0);
-  await expect(page.locator('.start-karte canvas')).toBeVisible();
-  await page.locator('.start-punkt').first().press('Enter');
+  await karte.getByRole('button', { name: 'Vorheriger Vorgang' }).click();
   await expect(titel).toHaveText(erster);
+});
+
+test('Startseite: Der Weg eines Anliegens führt durch alle Schritte zur Akte', async ({ page }) => {
+  await page.goto('');
+  const kapitel = page.locator('.kapitel');
+  await expect(kapitel).toHaveCount(8);
+  await kapitel.nth(3).scrollIntoViewIfNeeded();
+  await expect(kapitel.nth(3)).toContainText('Bürgerbeteiligung');
+  const titel = await kapitel.first().getByRole('heading').innerText();
+  await page.getByRole('link', { name: 'Die ganze Akte' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
+  await expect(page.locator('.ablauf-abgeschlossen')).toHaveCount(7);
+});
+
+test('Startseite: Die 3D-Stadt zeichnet jedes Kapitel', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Nur Chromium zeichnet hier ohne Grafikkarte.');
+  // Ohne Grafikkarte zeigt die Seite sonst das Standbild; hier soll die Software zeichnen.
+  await page.addInitScript(() => {
+    const { prototype } = HTMLCanvasElement;
+    const original = Reflect.get(prototype, 'getContext') as () => unknown;
+    Reflect.set(prototype, 'getContext', function (this: HTMLCanvasElement, art: string) {
+      const angaben = { antialias: false, preserveDrawingBuffer: true };
+      return Reflect.apply(original, this, [art, angaben]) as unknown;
+    });
+    const auskunft = Reflect.get(WebGL2RenderingContext.prototype, 'getParameter') as () => unknown;
+    Reflect.set(
+      WebGL2RenderingContext.prototype,
+      'getParameter',
+      function (this: unknown, nr: number) {
+        const istName = [0x9246, WebGL2RenderingContext.RENDERER].includes(nr);
+        return istName ? 'Prüfkarte' : (Reflect.apply(auskunft, this, [nr]) as unknown);
+      },
+    );
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 480, height: 640 });
+  await page.goto('');
+  await expect(page.locator('.buehne.bereit')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('button', { name: 'Animation abspielen' })).toBeVisible();
+  const helligkeit = () =>
+    page.locator('.buehne-bild canvas').evaluate((leinwand: HTMLCanvasElement) => {
+      const flaeche = new OffscreenCanvas(32, 32).getContext('2d');
+      flaeche?.drawImage(leinwand, 0, 0, 32, 32);
+      const punkte = [...(flaeche?.getImageData(0, 0, 32, 32).data ?? [])];
+      const farben = punkte.filter((_, i) => i % 4 !== 3);
+      return farben.reduce((summe, wert) => summe + wert, 0) / farben.length;
+    });
+  for (const kapitel of [0, 1, 4, 8]) {
+    await page.locator(`[data-kapitel="${kapitel}"]`).evaluate((e) => {
+      e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    // Weder schwarz noch überstrahlt
+    await expect.poll(helligkeit, { timeout: 20_000 }).toBeGreaterThan(8);
+    expect(await helligkeit()).toBeLessThan(150);
+  }
+});
+
+test('Seitenwechsel: Der Titel wandert in die Fallakte', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Andere Browser wechseln teils noch ohne Übergang.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    window.addEventListener('pagereveal', ({ viewTransition }) => {
+      void viewTransition?.ready.then(() => {
+        const teile = document.getAnimations().map(({ effect }) => effect as KeyframeEffect);
+        document.documentElement.dataset.wandert = String(
+          teile.some(({ pseudoElement }) => pseudoElement === '::view-transition-group(titel)'),
+        );
+      });
+    });
+  });
+  await page.goto('portal/antraege/');
+  await page.locator('.antrag-card:visible').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-wandert', 'true');
+});
+
+test('Schnellsuche: per Tastatur von jeder Seite zum Anliegen', async ({ page }) => {
+  await page.goto('portal/statistiken/');
+  await page.keyboard.press('Control+k');
+  const feld = page.getByRole('searchbox', { name: 'Seiten und Anliegen suchen' });
+  await expect(feld).toBeFocused();
+  await expect(page.getByText('Hier können Sie gerade abstimmen')).toBeVisible();
+  await feld.fill('radweg');
+  const erster = page.locator('.schnell-treffer a').first();
+  await expect(erster).toContainText(/radweg/i);
+  const titel = await erster.locator('strong').innerText();
+  await page.keyboard.press('ArrowDown');
+  await expect(erster).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
 });
 
 test('Liste: blättern, filtern, zurücksetzen', async ({ page }) => {

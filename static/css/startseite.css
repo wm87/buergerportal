@@ -5,143 +5,370 @@
     padding: 0 24px
 }
 
-/* ── Einstieg ── */
-.start-hero {
+/* ── Bühne: Leipzig bei Nacht bleibt stehen, der Text rollt darüber ── */
+.buehne {
+    --hoehe: 100svh;
     position: relative;
+    margin-top: calc(var(--nav-h) * -1);
     isolation: isolate;
-    overflow: clip;
-    background: var(--tiefblau);
+    background: #040A16;
     color: #fff
 }
 
-/* Die Karte läuft zu Text und Zahlen hin aus, damit nichts hinter der Schrift liegt. */
-.start-karte {
-    position: absolute;
+.buehne-bild {
+    position: sticky;
     z-index: -1;
-    inset: 0 0 0 40%;
-    opacity: 0;
-    mask-image: linear-gradient(90deg, transparent 4%, #000 30%), linear-gradient(#000 74%, rgba(0, 0, 0, .3) 92%);
-    mask-composite: intersect;
-    pointer-events: auto;
-    transition: opacity 900ms
+    top: 0;
+    height: var(--hoehe);
+    margin-bottom: calc(var(--hoehe) * -1);
+    overflow: hidden;
+    background: #040A16 url('../img/stadt.webp') 50% 50% / cover
 }
 
-.start-karte.bereit {
+.buehne-bild canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s
+}
+
+.bereit .buehne-bild canvas {
     opacity: 1
 }
 
-.start-punkt {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: 2px solid rgba(255, 255, 255, .85);
-    border-radius: 50%;
-    background: var(--brand);
-    color: #fff;
-    font-size: 15px;
-    transition: transform var(--ease), background var(--ease)
-}
-
-.start-punkt-abstimmung {
-    background: #7C3AED
-}
-
-.start-punkt:hover {
-    transform: scale(1.15)
-}
-
-.start-punkt[aria-pressed=true] {
-    background: #fff;
-    color: var(--tiefblau);
-    transform: scale(1.35)
-}
-
-.start-punkt::before {
+/* Dunkelt die Stadt dort ab, wo Text steht. */
+.buehne-bild::after {
     position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    content: ''
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .start-punkt[aria-pressed=true]::before {
-        animation: start-puls 2.4s ease-out infinite
-    }
-}
-
-@keyframes start-puls {
-    from {
-        box-shadow: 0 0 0 0 rgba(255, 255, 255, .55)
-    }
-
-    to {
-        box-shadow: 0 0 0 22px rgba(255, 255, 255, 0)
-    }
-}
-
-.start-hero-inhalt {
-    /* Klicks neben Text und Vorgang gehen an die Marker dahinter. */
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 56px;
-    padding-top: 72px;
-    padding-bottom: 52px;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(3, 9, 20, .86) 0, rgba(3, 9, 20, .62) 26%, rgba(3, 9, 20, 0) 58%), linear-gradient(rgba(3, 9, 20, .5) 0, rgba(3, 9, 20, 0) 18%, rgba(3, 9, 20, 0) 62%, rgba(3, 9, 20, .84));
+    content: '';
     pointer-events: none
 }
 
-.start-hero-text > *, .start-hero-vorgang > * {
+.buehne-inhalt {
+    position: relative;
+    pointer-events: none
+}
+
+.buehne-inhalt :is(a, button, input, form, article) {
     pointer-events: auto
+}
+
+.buehne-fuss {
+    display: flex;
+    position: absolute;
+    z-index: 3;
+    right: 24px;
+    bottom: 6px;
+    align-items: center;
+    gap: 22px
+}
+
+.buehne-quelle {
+    color: #8FA6BC;
+    font-size: 11.5px
+}
+
+.buehne-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #B9CADA;
+    font: 500 12.5px 'Instrument Sans Variable', sans-serif
+}
+
+.buehne-pause:hover {
+    color: #fff
+}
+
+.buehne-quelle a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px
+}
+
+.licht-schild {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 1px;
+    max-width: 280px;
+    padding: 9px 13px;
+    border-left: 3px solid var(--schein);
+    border-radius: 3px 8px 8px 3px;
+    background: rgba(5, 13, 27, .92);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.35;
+    transform: translate(16px, -50%)
+}
+
+.licht-schild:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px
+}
+
+.licht-schild span {
+    color: #B4C6D8;
+    font-size: 12.5px
+}
+
+.licht-abstimmung {
+    --schein: #A67BFF
+}
+
+.licht-laufend {
+    --schein: #4FB2FF
+}
+
+.licht-entschieden {
+    --schein: #FFB45E
+}
+
+/* Solange die Stadt zu sehen ist, liegt die Kopfzeile durchsichtig darüber. */
+body:has(.buehne) .navbar {
+    transition: background 300ms, border-color 300ms, box-shadow 300ms
+}
+
+body:has([data-kopf=frei]) .navbar:not(:has(.mob-menu.open)) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none
+}
+
+body:has([data-kopf=frei]) .navbar:not(:has(.mob-menu.open)) :is(.nav-logo-name, .nav-logo-name span, .nav-inner .nav-link, .mob-btn, .nav-suche) {
+    color: #fff
+}
+
+@media (min-width: 861px) {
+    body:has([data-kopf=frei]) .nav-suche {
+        border-color: rgba(255, 255, 255, .32);
+        background: rgba(8, 20, 38, .4)
+    }
+}
+
+body:has([data-kopf=frei]) .nav-suche kbd {
+    border-color: rgba(255, 255, 255, .3);
+    background: none;
+    color: #D5E1EC
+}
+
+body:has([data-kopf=frei]) .nav-link:hover {
+    background: rgba(255, 255, 255, .14)
+}
+
+body:has([data-kopf=frei]) .navbar :focus-visible {
+    outline-color: #fff
+}
+
+/* ── Zeitstrahl ── */
+.zeitstrahl {
+    position: absolute;
+    z-index: 2;
+    right: max(24px, calc(50% - 616px));
+    bottom: 44px;
+    left: max(24px, calc(50% - 616px));
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    opacity: 0;
+    transition: opacity 400ms
+}
+
+.zeitstrahl.sichtbar {
+    opacity: 1
+}
+
+.zeitstrahl p {
+    flex: none;
+    width: 142px;
+    color: #C9DAEA;
+    font-size: 17px;
+    line-height: 1
+}
+
+.zeitstrahl b {
+    color: #fff;
+    font: 600 54px/.8 'Sora Variable', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em
+}
+
+.zeitstrahl ol {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 3px;
+    list-style: none
+}
+
+.zeitstrahl ol::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: #FFB45E;
+    box-shadow: 0 0 14px rgba(255, 180, 94, .7);
+    content: '';
+    transform: scaleX(var(--tag, 0));
+    transform-origin: 0 50%
+}
+
+.zeitstrahl li {
+    flex-basis: 0;
+    min-width: 4px;
+    padding-bottom: 12px;
+    border-bottom: 4px solid rgba(255, 255, 255, .24);
+    color: #A9C1D6;
+    font-size: 12.5px;
+    white-space: nowrap
+}
+
+/* ── Kapitel ── */
+.flug ol {
+    list-style: none
+}
+
+.kapitel {
+    display: flex;
+    align-items: center;
+    max-width: 1280px;
+    min-height: 135svh;
+    margin: 0 auto;
+    padding: 0 24px
+}
+
+.kapitel > div {
+    max-width: 470px;
+    text-shadow: 0 1px 18px rgba(3, 9, 20, .8)
+}
+
+.kapitel h3 {
+    margin: 14px 0 16px;
+    color: #fff;
+    font-size: clamp(30px, 3.7vw, 48px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    text-wrap: balance
+}
+
+.kapitel p {
+    color: #DCE7F1;
+    font-size: 18px;
+    line-height: 1.6;
+    text-wrap: pretty
+}
+
+.kapitel .kapitel-schritt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFB45E;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1
+}
+
+.kapitel-schritt span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid currentcolor;
+    border-radius: 50%;
+    font: 600 14px/1 'Sora Variable', sans-serif
+}
+
+.kapitel .kapitel-datum {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+    color: #A9C1D6;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums
+}
+
+.kapitel-finale {
+    min-height: 110svh
+}
+
+.kapitel-finale > div {
+    max-width: 620px
+}
+
+.kapitel-wege {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 30px
+}
+
+.kapitel-wege a:not(.start-knopf), .buehne .buehne-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, .45);
+    text-underline-offset: 5px
+}
+
+.kapitel-wege a:hover, .buehne .buehne-link:hover {
+    text-decoration-color: currentcolor
+}
+
+.buehne :focus-visible {
+    outline-color: #fff
+}
+
+/* ── Einstieg ── */
+.start-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: var(--hoehe)
+}
+
+.start-hero-inhalt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 56px;
+    width: 100%;
+    padding-top: calc(var(--nav-h) + clamp(36px, 9svh, 104px));
+    padding-bottom: 36px
 }
 
 .start-hero-vorgang {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    justify-content: flex-end;
-    gap: 14px;
-    min-height: 500px
+    gap: 14px
 }
 
-.start-karte-fuss {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 20px;
-    width: 100%;
-    max-width: 440px;
-    color: #A9C1D6;
-    font-size: 12.5px
-}
-
-.start-karte-fuss a {
-    color: #A9C1D6
-}
-
-.start-karte-fuss .start-karte-link {
+.buehne .buehne-link {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: #fff;
-    font-size: 14.5px;
-    font-weight: 600
-}
-
-.start-karte-link:hover {
-    color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 4px
+    font-size: 14.5px
 }
 
 .start-hero h1 {
-    max-width: 13em;
+    max-width: 11em;
     color: #fff;
-    font-size: clamp(34px, 4.6vw, 56px);
+    font-size: clamp(36px, 5.4vw, 76px);
     font-weight: 700;
     letter-spacing: -.02em;
-    line-height: 1.08;
+    line-height: 1.03;
+    text-shadow: 0 2px 30px rgba(3, 9, 20, .55);
     text-wrap: balance
 }
 
@@ -163,7 +390,8 @@
     background: #fff;
     color: var(--tiefblau);
     font-size: 16px;
-    font-weight: 600
+    font-weight: 600;
+    text-shadow: none
 }
 
 .start-knopf:hover {
@@ -190,7 +418,7 @@
     padding: 5px 5px 5px 14px;
     border: 1px solid rgba(255, 255, 255, .28);
     border-radius: var(--r-md);
-    background: rgba(255, 255, 255, .08)
+    background: rgba(8, 20, 38, .66)
 }
 
 .start-suche > div:focus-within {
@@ -239,14 +467,10 @@
     background: rgba(255, 255, 255, .26)
 }
 
-.start-hero :focus-visible {
-    outline-color: #fff
-}
-
 /* ── Beispielvorgang ── */
 .fallkarte {
     width: 100%;
-    max-width: 440px;
+    max-width: 400px;
     padding: 20px 22px;
     border-radius: var(--r-lg);
     background: var(--surface);
@@ -406,7 +630,8 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 0 32px;
-    padding-bottom: 44px
+    width: 100%;
+    padding-bottom: 40px
 }
 
 .start-zahlen > div {
@@ -418,7 +643,17 @@
 }
 
 .start-zahlen dd {
-    font: 600 30px/1.2 'Sora Variable', sans-serif
+    font: 600 34px/1.15 'Sora Variable', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em
+}
+
+.start-zahl-abstimmung dd {
+    color: #B794FF
+}
+
+.start-zahl-entschieden dd {
+    color: #FFB45E
 }
 
 .start-zahlen dt {
@@ -558,20 +793,84 @@
 }
 
 @media (max-width: 900px) {
-    .start-hero-vorgang {
-        position: relative;
-        align-items: stretch;
-        min-height: 520px
+    .buehne-bild::after {
+        background: linear-gradient(rgba(3, 9, 20, .5), rgba(3, 9, 20, .1) 30%, rgba(3, 9, 20, .15) 42%, rgba(3, 9, 20, .88) 78%)
     }
 
-    .start-karte {
-        inset: -20px -24px -40px;
-        mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
-        mask-composite: add
+    .start-hero-vorgang {
+        align-items: stretch
     }
 
     .fallkarte {
         max-width: none
+    }
+
+    /* Der Text steht unten, darüber bleibt die Stadt frei. */
+    .kapitel {
+        align-items: flex-end;
+        min-height: 150svh;
+        padding-bottom: calc(25svh + 96px)
+    }
+
+    .kapitel > div {
+        max-width: 560px
+    }
+
+    .zeitstrahl {
+        right: 16px;
+        bottom: 48px;
+        left: 16px;
+        gap: 18px
+    }
+
+    .zeitstrahl p {
+        width: 96px;
+        font-size: 14px
+    }
+
+    .zeitstrahl b {
+        font-size: 38px
+    }
+
+    .zeitstrahl li span {
+        display: none
+    }
+
+    .buehne-fuss {
+        inset: 0 16px 14px;
+        align-items: flex-end;
+        pointer-events: none
+    }
+
+    .buehne-fuss :is(a, button) {
+        pointer-events: auto
+    }
+
+    .buehne-pause {
+        position: absolute;
+        top: calc(var(--nav-h) + 12px);
+        right: 0;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 50%;
+        background: rgba(8, 20, 38, .5);
+        color: #fff
+    }
+
+    .buehne-pause span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap
+    }
+
+    /* Im Einstieg liegt dort die Karte mit dem laufenden Vorgang. */
+    [data-kapitel-nr='0'] .buehne-quelle {
+        visibility: hidden
     }
 
     .start-hero-inhalt, .start-mitmachen .start-breite {
@@ -580,7 +879,7 @@
 
     .start-hero-inhalt {
         gap: 40px;
-        padding-top: 44px;
+        padding-top: calc(var(--nav-h) + 40px);
         padding-bottom: 40px
     }
 
@@ -590,9 +889,13 @@
 }
 
 @media (max-width: 640px) {
-    .start-breite, .start-hero-inhalt, .start-zahlen {
+    .start-breite, .start-hero-inhalt, .start-zahlen, .kapitel {
         padding-right: 16px;
         padding-left: 16px
+    }
+
+    .kapitel p {
+        font-size: 16.5px
     }
 
     .fallkarte {

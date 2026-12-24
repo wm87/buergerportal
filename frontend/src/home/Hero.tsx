@@ -1,40 +1,36 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
+import type { RefObject } from 'react';
 import { CaseCard } from './CaseCard';
-import { HeroMap } from './HeroMap';
 import { Icon } from './Icon';
-import type { HomePageData } from './types';
+import type { HomePageData, RunningCase } from './types';
 
-type Props = Pick<
-  HomePageData,
-  'stats' | 'daysToDecision' | 'cases' | 'process' | 'links' | 'mapTiles'
->;
+type Props = Pick<HomePageData, 'stats' | 'daysToDecision' | 'cases' | 'process' | 'links'> & {
+  /** Zählt mit, während die Lichter der Stadt aufgehen. */
+  zaehler: RefObject<HTMLElement | null>;
+  onSelect: (item: RunningCase) => void;
+};
 
-export function Hero({ stats, daysToDecision, cases, process, links, mapTiles }: Props) {
+export function Hero(props: Props) {
+  const { stats, daysToDecision, cases, process, links, zaehler, onSelect } = props;
   const [position, setPosition] = useState(0);
   const current = cases[position];
-  const select = useCallback(
-    (id: number) => {
-      setPosition(cases.findIndex((item) => item.id === id));
-    },
-    [cases],
-  );
   const zahlen = [
-    { wert: stats.gesamt, label: 'Anliegen eingereicht' },
-    { wert: stats.abgeschlossen, label: 'davon abgeschlossen' },
-    { wert: stats.abstimmung, label: 'in der Abstimmung' },
+    { wert: stats.gesamt, label: 'Anliegen eingereicht', ref: zaehler },
+    { wert: stats.abstimmung, label: 'werden gerade abgestimmt', stand: 'abstimmung' },
+    { wert: stats.entschieden, label: 'sind entschieden', stand: 'entschieden' },
     ...(daysToDecision === null
       ? []
       : [{ wert: daysToDecision, label: 'Tage im Mittel bis zur Entscheidung' }]),
   ];
 
   return (
-    <section className="start-hero">
+    <section className="start-hero" data-kapitel="0">
       <div className="start-hero-inhalt">
         <div className="start-hero-text">
           <h1>Sagen Sie Leipzig, was sich ändern soll.</h1>
           <p>
-            Melden Sie ein Schlagloch, schlagen Sie einen Radweg vor oder stimmen Sie mit ab. Sie
-            sehen jederzeit, wer zuständig ist und bis wann entschieden wird.
+            Jedes Licht über der Stadt ist ein Anliegen. Melden Sie ein Schlagloch, schlagen Sie
+            einen Radweg vor oder stimmen Sie mit ab.
           </p>
           <a className="start-knopf" href={links.createRequest}>
             Anliegen einreichen
@@ -61,31 +57,30 @@ export function Hero({ stats, daysToDecision, cases, process, links, mapTiles }:
         </div>
         {current && (
           <div className="start-hero-vorgang">
-            <HeroMap cases={cases} selected={current.id} tiles={mapTiles} onSelect={select} />
             <CaseCard
               item={current}
               process={process}
               position={position}
               total={cases.length}
               onStep={(offset) => {
-                setPosition((position + offset + cases.length) % cases.length);
+                const naechste = (position + offset + cases.length) % cases.length;
+                setPosition(naechste);
+                const item = cases[naechste];
+                if (item) onSelect(item);
               }}
             />
-            <p className="start-karte-fuss">
-              <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende</a>
-              <a className="start-karte-link" href={links.map}>
-                <Icon name="karte" />
-                Alle Anliegen auf der Karte
-              </a>
-            </p>
+            <a className="buehne-link" href={links.map}>
+              <Icon name="karte" />
+              Alle Anliegen auf der Karte
+            </a>
           </div>
         )}
       </div>
       <dl className="start-zahlen">
-        {zahlen.map(({ wert, label }) => (
-          <div key={label}>
+        {zahlen.map(({ wert, label, stand, ref }) => (
+          <div key={label} className={stand && `start-zahl-${stand}`}>
             <dt>{label}</dt>
-            <dd>{wert.toLocaleString('de-DE')}</dd>
+            <dd ref={ref}>{wert.toLocaleString('de-DE')}</dd>
           </div>
         ))}
       </dl>

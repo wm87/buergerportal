@@ -30,10 +30,11 @@ def test_leere_startseite(client):
         'in_bearbeitung': 0,
         'abgeschlossen': 0,
         'abstimmung': 0,
+        'entschieden': 0,
     }
     assert daten['requests'] == []
     assert daten['authenticated'] is False
-    assert (daten['cases'], daten['daysToDecision']) == ([], None)
+    assert (daten['cases'], daten['story'], daten['daysToDecision']) == ([], None, None)
     assert [schritt['days'] for schritt in daten['process']] == [0, 3, 14, 30, 7, 5, 3]
 
 
@@ -70,6 +71,77 @@ def test_startseite_zeigt_laufende_vorgaenge_mit_ort(client, antrag_neu, amt, na
     assert radweg['deadline'] == f'{ende:%d.%m.%Y}'
     assert radweg['currentStep'] == 2
     assert (pruefung['voting'], pruefung['point']) == (None, None)
+
+
+@pytest.fixture
+def erledigt(antrag_neu, amt, django_user_model):
+    """Ein Anliegen in der Innenstadt, das alle Schritte durchlaufen hat."""
+
+    def erzeuge(*, dafuer=8, dagegen=2, ergebnis='genehmigt', **angaben):
+        ort = {'breitengrad': 51.3278, 'laengengrad': 12.3963}
+        antrag = antrag_neu(**{**ort, 'status': 'abgeschlossen', 'zugewiesen_an': amt, **angaben})
+        for nummer in range(dafuer + dagegen):
+            name = f'{antrag.pk}-{nummer}'
+            Abstimmung.objects.create(
+                antrag=antrag,
+                buerger=django_user_model.objects.create_user(name),
+                stimme='dafuer' if nummer < dafuer else 'dagegen',
+            )
+        beginn = timezone.now() - timedelta(days=60)
+        Antrag.objects.filter(pk=antrag.pk).update(erstellt_am=beginn)
+        for schritt in antrag.workflow_schritte.all():
+            schritt.status = 'abgeschlossen'
+            schritt.abgeschlossen_am = beginn + timedelta(days=schritt.schritt_nr * 5)
+            schritt.save()
+        Entscheidung.objects.create(
+            antrag=antrag, amtstraeger=amt, ergebnis=ergebnis, begruendung='x', massnahmen='y'
+        )
+        return antrag
+
+    return erzeuge
+
+
+def test_startseite_erzaehlt_den_weg_eines_echten_anliegens(client, erledigt):
+    antrag = erledigt(titel='Bänke im Park')
+    geschichte = startseitendaten(client)['story']
+    assert (geschichte['id'], geschichte['title']) == (antrag.pk, 'Bänke im Park')
+    assert (geschichte['votes'], geschichte['approval']) == (10, 80)
+    assert (geschichte['result'], geschichte['department']) == ('Genehmigt', 'Bauamt')
+    assert [schritt['day'] for schritt in geschichte['steps']] == [0, 10, 15, 20, 25, 30, 35]
+    assert geschichte['daysToDecision'] == 60
+
+
+@pytest.mark.parametrize(
+    'angaben',
+    [
+        {'oeffentlich': False},
+        {'ergebnis': 'abgelehnt'},
+        {'dafuer': 5, 'dagegen': 5},
+        {'dafuer': 3, 'dagegen': 0},
+        {'breitengrad': 51.40, 'laengengrad': 12.37},
+        {'status': 'entschieden'},
+    ],
+    ids=['intern', 'abgelehnt', 'Patt', 'kaum Stimmen', 'am Stadtrand', 'nicht abgeschlossen'],
+)
+def test_ungeeignete_anliegen_werden_nicht_erzaehlt(client, erledigt, angaben):
+    erledigt(**angaben)
+    assert startseitendaten(client)['story'] is None
+
+
+def test_lichter_und_suchverzeichnis_nur_oeffentlich(client, antrag_neu):
+    ort = {'breitengrad': 51.3265, 'laengengrad': 12.3330}
+    erstes = antrag_neu(titel='Mit Ort', standort='Kanal', **ort)
+    zweites = antrag_neu(titel='Ohne Ort', abstimmung_aktiv=True)
+    antrag_neu(titel='Intern', oeffentlich=False, **ort)
+    jahr = timezone.localdate().year
+    lichter = client.get(reverse('portal:lichter')).json()['lichter']
+    assert lichter == [[erstes.pk, 'Mit Ort', 12.333, 51.3265, 'laufend', jahr]]
+    zeilen = client.get(reverse('portal:suchverzeichnis')).json()['anliegen']
+    assert [(z[0], z[1], z[5]) for z in zeilen] == [
+        (zweites.pk, 'Ohne Ort', 'abstimmung'),
+        (erstes.pk, 'Mit Ort', 'laufend'),
+    ]
+    assert zeilen[1][2:5] == ['Kanal', 'Südwest', erstes.aktenzeichen]
 
 
 def test_startseite_nennt_mittlere_dauer_bis_zur_entscheidung(client, antrag_neu, amt):

@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 
 from . import geo, statistik
-from .models import Antrag, Benachrichtigung, WorkflowSchritt
+from .models import Antrag, Benachrichtigung, Entscheidung, WorkflowSchritt
 from .workflow import WORKFLOW_TEMPLATE
 
 if TYPE_CHECKING:
@@ -75,6 +75,12 @@ def zwischengespeichert[T](name: str, berechne: Callable[[], T], sekunden: int) 
     return cast('T', cache.get_or_set(schluessel, berechne, sekunden))
 
 
+# Ausschnitt um die Innenstadt, in dem das 3D-Modell der Startseite am dichtesten ist
+INNENSTADT = {'breitengrad__range': (51.322, 51.358), 'laengengrad__range': (12.342, 12.408)}
+LICHTER = 2000
+SUCHVORSCHLAEGE = 3000
+
+
 # ── Startseite ───────────────────────────────────────────────────────────────
 def startseite(*, angemeldet: bool) -> dict[str, Any]:
     """Daten der React-Startseite. Vertrag: ``frontend/src/home/types.ts``."""
@@ -86,11 +92,13 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
             in_bearbeitung=Count('pk', filter=Q(status=Status.IN_BEARBEITUNG)),
             abgeschlossen=Count('pk', filter=Q(status=Status.ABGESCHLOSSEN)),
             abstimmung=Count('pk', filter=_abstimmung_offen()),
+            entschieden=Count('pk', filter=~Q(status__in=Antrag.OFFEN)),
         ),
         'daysToDecision': zwischengespeichert(
             'dauer', lambda: statistik.mittlere_dauer(statistik.entschiedene()), 3600
         ),
         'cases': _laufende_faelle(),
+        'story': zwischengespeichert('geschichte', _geschichte, 3600),
         'process': [
             {
                 'number': schritt['nr'],
@@ -103,10 +111,12 @@ def startseite(*, angemeldet: bool) -> dict[str, Any]:
         'requests': [_karte(antrag) for antrag in neueste],
         'authenticated': angemeldet,
         'iconSprite': static('img/icons.svg'),
-        'mapTiles': static('karte/leipzig.pmtiles'),
+        'cityModel': static('karte/stadt.bin'),
         'links': {
+            'lights': reverse('portal:lichter'),
             'createRequest': reverse('portal:antrag_erstellen'),
             'requestList': reverse('portal:antraege_liste'),
+            'request': reverse('portal:antrag_detail', args=[0]),
             'map': reverse('portal:karte'),
             'registerCitizen': reverse('register_buerger'),
             'registerOfficial': reverse('register_amtstraeger'),
@@ -128,6 +138,62 @@ def _laufende_faelle() -> list[dict[str, Any]]:
             :anzahl
         ]
     return [fall for antrag in antraege if (fall := _fall(antrag))]
+
+
+def _geschichte() -> dict[str, Any] | None:
+    """Ein echtes Anliegen, an dem die Startseite den Ablauf erzählt.
+
+    Gesucht ist das jüngste, das alle Schritte durchlaufen hat und dem die Mehrheit
+    zugestimmt hat. Es muss in der Innenstadt liegen, wo das Stadtmodell viel zeigt.
+    """
+    ergebnis = Entscheidung.Ergebnis
+    mehrheit = Q(stimmen_count__gte=10, stimmen_count__lt=F('dafuer_count') * 2)
+    antraege = (
+        Antrag.objects.veroeffentlicht()
+        .filter(
+            status=Status.ABGESCHLOSSEN,
+            entscheidung__ergebnis__in=(ergebnis.GENEHMIGT, ergebnis.TEILGENEHMIGT),
+            **INNENSTADT,
+        )
+        .mit_zaehlern()
+        .filter(mehrheit)
+        .select_related('entscheidung', 'zugewiesen_an')
+        .prefetch_related('workflow_schritte')
+        .order_by('-entscheidung__erstellt_am')
+    )
+    fertig = WorkflowSchritt.Status.ABGESCHLOSSEN
+    for antrag in antraege[:10]:
+        schritte = list(antrag.workflow_schritte.all())
+        if schritte and all(s.status == fertig and s.abgeschlossen_am for s in schritte):
+            return _erzaehle(antrag, schritte)
+    return None
+
+
+def _erzaehle(antrag: Any, schritte: list[WorkflowSchritt]) -> dict[str, Any]:
+    beginn = timezone.localdate(antrag.erstellt_am)
+    tage = [timezone.localdate(s.abgeschlossen_am) for s in schritte]
+    tage[0] = beginn
+    entscheidung = antrag.entscheidung
+    return {
+        'id': antrag.pk,
+        'title': antrag.titel,
+        'description': antrag.beschreibung,
+        'reference': antrag.aktenzeichen,
+        'location': antrag.standort,
+        'district': antrag.stadtbezirk,
+        'point': [antrag.laengengrad, antrag.breitengrad],
+        'department': antrag.zugewiesen_an.abteilung if antrag.zugewiesen_an else '',
+        'votes': antrag.stimmen_count,
+        'approval': statistik.anteil(antrag.dafuer_count, antrag.stimmen_count),
+        'result': entscheidung.get_ergebnis_display(),
+        'reason': entscheidung.begruendung,
+        'measures': entscheidung.massnahmen,
+        'daysToDecision': (timezone.localdate(entscheidung.erstellt_am) - beginn).days,
+        'steps': [
+            {'date': date_format(tag, 'j. F Y'), 'day': max(0, (tag - beginn).days)} for tag in tage
+        ],
+        'detailPath': reverse('portal:antrag_detail', args=[antrag.pk]),
+    }
 
 
 def _fall(antrag: Any) -> dict[str, Any] | None:
@@ -191,6 +257,46 @@ def kartendaten() -> list[dict[str, Any]]:
 @lru_cache(maxsize=4096)
 def _langes_datum(tag: date) -> str:
     return date_format(tag, 'j. F Y')
+
+
+def lichter() -> list[list[Any]]:
+    """Die jüngsten Anliegen als Lichter der Startseite, das älteste zuerst.
+
+    Je Anliegen Nummer, Titel, Länge, Breite, Stand und Jahr. Vertrag:
+    ``frontend/src/stadt/lichter.ts``.
+    """
+    antraege = Antrag.objects.veroeffentlicht().auf_der_karte().order_by('-erstellt_am')[:LICHTER]
+    return [
+        [
+            antrag.pk,
+            antrag.titel,
+            antrag.laengengrad,
+            antrag.breitengrad,
+            antrag.karten_stand,
+            timezone.localdate(antrag.erstellt_am).year,
+        ]
+        for antrag in reversed(antraege)
+    ]
+
+
+def suchverzeichnis() -> list[list[Any]]:
+    """Die jüngsten Anliegen für die Schnellsuche. Vertrag: ``frontend/src/site/schnellsuche.ts``.
+
+    Vollständig sucht die Liste; hier zählt, dass Vorschläge ohne Wartezeit erscheinen.
+    """
+    antraege = Antrag.objects.veroeffentlicht().order_by('-erstellt_am')[:SUCHVORSCHLAEGE]
+    return [
+        [
+            antrag.pk,
+            antrag.titel,
+            antrag.standort,
+            antrag.stadtbezirk,
+            antrag.aktenzeichen,
+            antrag.karten_stand,
+            antrag.get_status_display(),
+        ]
+        for antrag in antraege
+    ]
 
 
 def kartentexte() -> dict[int, str]:

@@ -30,7 +30,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Liste zeigt auf Wunsch nur Anliegen, deren Abstimmung gerade läuft
 - Statistikseite von Grund auf neu: Dauer bis zur Entscheidung mit Verteilung, Ergebnisse nach Thema, Eingang und Entscheidung je Jahr, offene Anliegen und Vergleich mit dem Bürgervotum
 - Alle öffentlichen Anliegen als CSV zum Nachrechnen, ohne Namen und Freitext
-- Startseite neu gestaltet: Suche, laufender Vorgang mit Frist und Abstimmungsstand, mittlere Dauer bis zur Entscheidung und maßstäblicher Zeitplan der sieben Schritte
+- Startseite als 3D-Modell von Leipzig bei Nacht: 24.000 Gebäude aus amtlichen Daten, jedes öffentliche Anliegen ist ein Licht an seinem echten Ort. Beim Scrollen fliegt die Kamera zu einem entschiedenen Anliegen und erzählt seinen Weg durch die sieben Schritte. Die Animation lässt sich anhalten; ohne WebGL oder im Datensparmodus erscheint ein Standbild, bei reduzierter Bewegung wechseln die Bilder ohne Flug
+- Schnellsuche auf jeder Seite mit Strg+K oder /: findet Anliegen und Seiten beim Tippen, auch ohne Umlaute und ganz mit der Tastatur
+- Fließende Seitenwechsel: Beim Öffnen eines Anliegens wandert sein Titel aus der Liste an die neue Stelle
+- Startseite mit Suche, laufendem Vorgang samt Frist und Abstimmungsstand und mittlerer Dauer bis zur Entscheidung
 - Einheitliche Symbole statt Emojis, neuer Fußbereich, gemeinsames Gerüst für Anmelden und Registrieren
 - Verwaltungsübersicht zeigt ungelesene Benachrichtigungen; bisher war dort nur ihre Anzahl zu sehen
 - Demo-Daten enthalten Benachrichtigungen, die zu Kommentaren, Schritten und Abstimmungen der Vorgänge passen

@@ -15,7 +15,7 @@
 
 [Karte ansehen](https://wm87.github.io/buergerportal/portal/karte/) · [Als Bürger ansehen](https://wm87.github.io/buergerportal/buerger/portal/) · [Als Verwaltung ansehen](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik ansehen](https://wm87.github.io/buergerportal/portal/statistiken/)
 
-[![Startseite des Bürger Portals Leipzig: Stadtkarte mit laufenden Vorgängen, Suche und Kennzahlen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
+[![Startseite des Bürger Portals Leipzig: 3D-Modell der Stadt bei Nacht, jedes Licht ist ein Anliegen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
 
 </div>
 
@@ -41,6 +41,12 @@ Die Demo zeigt rund 130 erfundene Anliegen an echten Leipziger Orten. Personen, 
 GitHub Pages liefert nur statische Dateien aus. Karte, Suche und Filter funktionieren, Anmelden und Speichern nicht. Die vollständige Anwendung läuft lokal mit [einem Befehl](#schnellstart).
 
 ## Funktionen
+
+**Leipzig bei Nacht**
+
+Die Startseite zeigt die Innenstadt als 3D-Modell mit 24.000 Gebäuden aus amtlichen Vermessungsdaten. Jedes Licht ist ein Anliegen an seinem echten Ort. Beim Scrollen fliegt die Kamera zu einem entschiedenen Anliegen und erzählt seinen Weg von der Einreichung bis zur Bekanntmachung. Der Renderer nutzt WebGL 2 ohne 3D-Bibliothek; ohne Grafikkarte erscheint ein Standbild.
+
+[![Eine Lichtsäule steht über dem Friedenspark, daneben die Beschreibung des Anliegens](docs/showcase/flug.webp)](https://wm87.github.io/buergerportal/)
 
 **Karte von Leipzig**
 
@@ -150,6 +156,7 @@ Views prüfen Rechte und Eingaben und rufen dann `services` auf. Fachregeln steh
 | Datenbank | PostgreSQL 19                                                       |
 | Frontend  | Django-Templates, React 19, TypeScript 6, Vite 8                    |
 | Karte     | OpenLayers 10, eigene Vektorkacheln (PMTiles) aus OpenStreetMap     |
+| 3D-Stadt  | WebGL 2, LoD2-Gebäudemodell des GeoSN                               |
 | Betrieb   | Docker, Gunicorn, WhiteNoise                                        |
 | Qualität  | pytest, Vitest, Playwright, axe, Ruff, mypy (strict), ESLint        |
 | Pakete    | uv (`uv.lock`) und npm (`package-lock.json`), beide mit Prüfsummen  |
@@ -171,15 +178,16 @@ portal/
   views/        HTTP-Schicht: öffentlich, Vorgang, Übersichten, Medien
   demo/         Demo-Daten und statischer Export
 frontend/src/
-  site/         Verhalten aller Seiten (Menüs, Filter, Benachrichtigungen)
+  site/         Verhalten aller Seiten (Menüs, Schnellsuche, Benachrichtigungen)
   home/         React-Startseite
+  stadt/        3D-Modell von Leipzig: Lesen, Zeichnen und Kameraflug (WebGL 2)
   karte/        Kartenseite, Lagekarte, Ortswahl und Kartenstil
   statistik/    Anzeige der Werte in den Diagrammen
   demo/         Ersatz für Serverfunktionen in der Live-Demo
 templates/    Seiten und Bausteine
 tests/        Backend-Tests
 e2e/          Browsertests gegen die exportierte Demo
-werkzeuge/    Skript für die Kartendaten
+werkzeuge/    Skripte für Karte und Stadtmodell
 ```
 
 </details>
@@ -272,3 +280,5 @@ Vor einem echten Einsatz fehlen mindestens:
 ## Lizenz
 
 Eigene, nicht standardisierte Lizenz: Erlaubt ist nur das **private, nicht kommerzielle Testen**. Produktivbetrieb, öffentliche Bereitstellung und Weitergabe sind ohne Zustimmung des Rechteinhabers untersagt. Maßgeblich ist der Text in [LICENSE](LICENSE).
+
+Für die mitgelieferten Geodaten gelten eigene Bedingungen: Karte © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL), Gebäude der 3D-Stadt [GeoSN](https://www.geodaten.sachsen.de), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), bearbeitet.

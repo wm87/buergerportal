@@ -1,20 +1,43 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { starteStartkarte } from '../karte/start';
+import { starteRegie } from '../stadt/regie';
+import type { Vorgabe } from '../stadt/regie';
+import type { StadtLicht } from '../stadt/lichter';
 import { HomePage } from './HomePage';
-import type { HomePageData, PublicRequest, RunningCase } from './types';
+import type { HomePageData, PublicRequest, RunningCase, Story } from './types';
 
-vi.mock('../karte/start', () => ({ starteStartkarte: vi.fn() }));
-const waehle = vi.fn();
-const beende = vi.fn();
+vi.mock('../stadt/regie', () => ({ starteRegie: vi.fn() }));
+const regie = {
+  setzeStelle: vi.fn(),
+  waehle: vi.fn(),
+  zeigeAuf: vi.fn(),
+  setzeSichtbar: vi.fn(),
+  setzeRuhe: vi.fn(),
+  beende: vi.fn(),
+};
+const vorgabe = (): Vorgabe => {
+  const [erste] = vi.mocked(starteRegie).mock.lastCall ?? [];
+  if (!erste) throw new Error('Die Regie wurde nicht gestartet.');
+  return erste;
+};
 beforeEach(() => {
-  vi.mocked(starteStartkarte).mockReturnValue({ waehle, beende });
+  vi.clearAllMocks();
+  vi.mocked(starteRegie).mockResolvedValue(regie);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
 });
 
 const pageData: HomePageData = {
-  stats: { gesamt: 1200, in_bearbeitung: 4, abstimmung: 2, abgeschlossen: 6 },
+  stats: { gesamt: 1200, in_bearbeitung: 4, abstimmung: 2, abgeschlossen: 6, entschieden: 900 },
   daysToDecision: 54,
   cases: [],
+  story: null,
   process: [
     { number: 1, name: 'Einreichung', text: 'Sie beschreiben Ihr Anliegen.', days: 0 },
     { number: 2, name: 'Prüfung', text: 'Die Behörde prüft.', days: 10 },
@@ -23,8 +46,10 @@ const pageData: HomePageData = {
   requests: [],
   authenticated: false,
   iconSprite: '/static/img/icons.svg',
-  mapTiles: '/static/karte/leipzig.pmtiles',
+  cityModel: '/static/karte/stadt.bin',
   links: {
+    lights: '/portal/karte/lichter.json',
+    request: '/portal/antraege/0/',
     createRequest: '/portal/antraege/neu/',
     requestList: '/portal/antraege/',
     map: '/portal/karte/',
@@ -108,42 +133,117 @@ describe('Laufende Vorgänge', () => {
     );
   });
 
-  it('blättert im Kreis und führt die Karte mit', async () => {
-    zeige({ cases: [item, zweiter] });
+  it('blättert im Kreis und fliegt erst dann zum Anliegen', async () => {
+    const { container } = zeige({ cases: [item, zweiter] });
     await waitFor(() => {
-      expect(waehle).toHaveBeenLastCalledWith(9);
+      expect(container.querySelector('.buehne')).toHaveClass('bereit');
     });
+    expect(regie.waehle).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Vorheriger Vorgang' }));
     expect(screen.getByText('Kita im Norden')).toBeInTheDocument();
     expect(screen.getByText('Frist 28.12.2026')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(waehle).toHaveBeenLastCalledWith(10);
+    expect(regie.waehle).toHaveBeenLastCalledWith([12.37, 51.32], 10);
     fireEvent.click(screen.getByRole('button', { name: 'Nächster Vorgang' }));
     expect(screen.getByText('Radweg am Fluss')).toBeInTheDocument();
-  });
-
-  it('übernimmt die Wahl eines Markers und räumt die Karte wieder ab', async () => {
-    const { unmount } = zeige({
-      cases: [item, { ...zweiter, point: null }, { ...zweiter, id: 11 }],
-    });
-    await waitFor(() => {
-      expect(starteStartkarte).toHaveBeenCalled();
-    });
-    const [, , punkte, beiWahl] = vi.mocked(starteStartkarte).mock.calls[0] ?? [];
-    expect(punkte?.map(({ id, voting }) => [id, voting])).toEqual([
-      [9, true],
-      [11, false],
-    ]);
-    act(() => beiWahl?.(11));
-    expect(screen.getByText('3 von 3')).toBeInTheDocument();
-    unmount();
-    expect(beende).toHaveBeenCalled();
   });
 
   it('entfällt, wenn gerade kein Vorgang läuft', () => {
     zeige();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
-    expect(starteStartkarte).not.toHaveBeenCalled();
+  });
+});
+
+describe('Stadt bei Nacht', () => {
+  it('zählt die Lichter mit und benennt das unter dem Zeiger', async () => {
+    const { container, unmount } = zeige();
+    await waitFor(() => {
+      expect(container.querySelector('.buehne')).toHaveClass('bereit');
+    });
+    act(() => {
+      vorgabe().beiJahr(2019, 0.25);
+    });
+    expect(screen.getByText('300')).toHaveAttribute('data-jahr', '2019');
+    const licht = { id: 7, titel: 'Bank im Park', stand: 'laufend', jahr: 2026 } as StadtLicht;
+    act(() => {
+      vorgabe().beiZeigen(licht, 100, 50);
+    });
+    const schild = screen.getByRole('link', { name: /Bank im Park/ });
+    expect(schild).toHaveAttribute('href', '/portal/antraege/7/');
+    expect(schild).toHaveTextContent('2026, in Arbeit');
+    act(() => {
+      vorgabe().beiZeigen(null, 0, 0);
+    });
+    expect(screen.queryByRole('link', { name: /Bank im Park/ })).not.toBeInTheDocument();
+    unmount();
+    expect(regie.beende).toHaveBeenCalled();
+  });
+
+  it('lässt sich anhalten und fortsetzen', async () => {
+    zeige();
+    fireEvent.click(await screen.findByRole('button', { name: 'Animation anhalten' }));
+    expect(regie.setzeRuhe).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Animation abspielen' }));
+    expect(regie.setzeRuhe).toHaveBeenLastCalledWith(false);
+    act(() => {
+      vorgabe().beiUeberlastung();
+    });
+    expect(regie.setzeRuhe).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Animation abspielen' })).toBeInTheDocument();
+  });
+
+  it('bleibt ohne Grafikkarte beim Standbild und vollständig lesbar', async () => {
+    const hinweis = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    vi.mocked(starteRegie).mockRejectedValue(new Error('WebGL 2 steht nicht zur Verfügung.'));
+    const { container } = zeige({ story });
+    await waitFor(() => {
+      expect(hinweis).toHaveBeenCalled();
+    });
+    expect(container.querySelector('.buehne')).not.toHaveClass('bereit');
+    expect(screen.getByRole('heading', { name: 'Genehmigt' })).toBeInTheDocument();
+  });
+});
+
+const story: Story = {
+  id: 5,
+  title: 'Bänke im Friedenspark',
+  description: 'Es fehlen Bänke mit Lehne.',
+  reference: 'BP-2026-1',
+  location: 'Friedenspark',
+  district: 'Mitte',
+  point: [12.39, 51.33],
+  department: 'Grünflächenamt',
+  votes: 39,
+  approval: 64,
+  result: 'Genehmigt',
+  reason: 'Im öffentlichen Interesse.',
+  measures: 'Vier Bänke werden aufgestellt. Die Kosten trägt die Stadt.',
+  daysToDecision: 52,
+  steps: [
+    { date: '3. Juli 2026', day: 0 },
+    { date: '6. Juli 2026', day: 3 },
+    { date: '24. August 2026', day: 52 },
+  ],
+  detailPath: '/portal/antraege/5/',
+};
+
+describe('Weg eines Anliegens', () => {
+  it('ersetzt den Zeitplan, wenn es ein passendes Anliegen gibt', () => {
+    const { container, rerender } = zeige({ story });
+    expect(screen.getByRole('heading', { name: 'Bänke im Friedenspark' })).toBeInTheDocument();
+    expect(screen.getByText('24. August 2026')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^900 Anliegen sind entschieden/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /ganze Akte/ })).toHaveAttribute(
+      'href',
+      story.detailPath,
+    );
+    expect(container.querySelector('.zeitplan')).toBeNull();
+    // Fehlt ein Schritt, passen Bilder und Text nicht zusammen.
+    rerender(
+      <HomePage data={{ ...pageData, story: { ...story, steps: story.steps.slice(0, 2) } }} />,
+    );
+    expect(container.querySelector('.zeitplan')).not.toBeNull();
+    expect(container.querySelector('.flug')).toBeNull();
   });
 });
 

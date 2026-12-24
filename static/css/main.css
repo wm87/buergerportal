@@ -2015,7 +2015,7 @@ button.card-link {
 }
 
 /* ── Kontrastmodus und Druck: Farben, die eine Bedeutung tragen, bleiben erhalten ── */
-.farbe, .stand-punkt, .stimmen i, .notif-dot, .stimmbalken, .anteile, .diagramm svg {
+.farbe, .stand-punkt, .schnell-punkt, .stimmen i, .notif-dot, .stimmbalken, .anteile, .diagramm svg {
     forced-color-adjust: none;
     print-color-adjust: exact
 }
@@ -2253,6 +2253,309 @@ button.card-link {
     flex-wrap: wrap;
     gap: 8px;
     margin: 18px 0 10px
+}
+
+/* ── Übergang zwischen Seiten ── */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto
+    }
+
+    .navbar {
+        view-transition-name: navigation
+    }
+
+    .akte-kopf h1 {
+        view-transition-name: titel
+    }
+
+    ::view-transition-group(*) {
+        animation-duration: 260ms;
+        animation-timing-function: cubic-bezier(.3, .7, .2, 1)
+    }
+
+    ::view-transition-old(root), ::view-transition-new(root) {
+        animation-duration: 180ms
+    }
+
+    /* Der Titel wächst mit, statt sich zu verzerren. */
+    ::view-transition-old(titel), ::view-transition-new(titel) {
+        height: 100%;
+        object-fit: contain;
+        object-position: left top
+    }
+}
+
+/* ── Schnellsuche ── */
+.nav-suche {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-left: auto;
+    padding: 6px 8px 6px 12px;
+    border: 1px solid var(--border-2);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--ink-3);
+    font-size: 13.5px;
+    transition: border-color var(--ease), color var(--ease)
+}
+
+.nav-suche:hover {
+    border-color: var(--brand-mid);
+    color: var(--ink)
+}
+
+.nav-suche + .nav-right {
+    margin-left: 14px
+}
+
+.nav-suche kbd, .schnell-tasten kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--border-2);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink-3);
+    font: 500 11.5px/1.35 'Instrument Sans Variable', sans-serif
+}
+
+.schnell {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(680px, calc(100dvh - 24px));
+    margin: clamp(12px, 11dvh, 120px) auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 30px 90px rgba(3, 12, 26, .5);
+    color: var(--ink)
+}
+
+.schnell[open] {
+    display: flex;
+    flex-direction: column
+}
+
+.schnell::backdrop {
+    /* Die Seite dahinter soll nicht mitrollen. */
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(5, 14, 29, .62)
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .schnell[open] {
+        animation: schnell-auf 190ms cubic-bezier(.2, .9, .3, 1)
+    }
+
+    @keyframes schnell-auf {
+        from {
+            opacity: 0;
+            transform: translateY(-14px) scale(.985)
+        }
+    }
+}
+
+.schnell-kopf {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px 6px 22px;
+    border-bottom: 1px solid var(--border);
+    color: var(--brand);
+    font-size: 19px
+}
+
+.schnell-kopf input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 19px 'Instrument Sans Variable', sans-serif
+}
+
+.schnell-kopf:focus-within {
+    box-shadow: inset 0 -2px 0 var(--brand)
+}
+
+.schnell-kopf input::placeholder {
+    color: var(--ink-3);
+    opacity: 1
+}
+
+.schnell-kopf input::-webkit-search-cancel-button {
+    display: none
+}
+
+.schnell-zu {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-3);
+    font-size: 16px
+}
+
+.schnell-zu:hover {
+    background: var(--bg);
+    color: var(--ink)
+}
+
+.schnell-inhalt {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain
+}
+
+.schnell ul {
+    list-style: none
+}
+
+.schnell h2, .schnell-stand {
+    padding: 8px 12px 6px;
+    color: var(--ink-3);
+    font: 500 13px/1.5 'Instrument Sans Variable', sans-serif
+}
+
+.schnell-stand:empty, .sucht .schnell-titel, .schnell:not(.sucht) .schnell-titel:has(+ ul:empty) {
+    display: none
+}
+
+.schnell li a, .schnell-alle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 15.5px
+}
+
+.schnell-alle[hidden] {
+    display: none
+}
+
+.schnell-alle {
+    color: var(--brand);
+    font-weight: 600
+}
+
+.schnell-treffer li a {
+    align-items: flex-start
+}
+
+.schnell-seiten .icon {
+    color: var(--brand)
+}
+
+.schnell :is(li a, .schnell-alle):is(:hover, :focus-visible) {
+    outline: 0;
+    background: var(--brand-bg);
+    box-shadow: inset 3px 0 0 var(--brand)
+}
+
+/* Enter öffnet den ersten Treffer, solange das Suchfeld den Fokus hat. */
+.schnell.sucht:has(input:focus) .schnell-treffer li:first-child a {
+    background: var(--brand-bg)
+}
+
+.schnell strong {
+    display: block;
+    font-weight: 600;
+    line-height: 1.4
+}
+
+.schnell small {
+    color: var(--ink-3);
+    font-size: 13.5px
+}
+
+.schnell mark {
+    border-radius: 3px;
+    background: #FFE3B3;
+    color: inherit
+}
+
+.schnell-punkt {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #E8912A
+}
+
+.schnell-abstimmung {
+    background: #7C3AED
+}
+
+.schnell-laufend {
+    background: #165D91
+}
+
+.schnell-tasten {
+    display: flex;
+    gap: 20px;
+    padding: 11px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-3);
+    font-size: 13px
+}
+
+.schnell-tasten kbd {
+    margin-right: 4px
+}
+
+@media (max-width: 1100px), (hover: none) {
+    .nav-suche {
+        padding: 9px
+    }
+
+    .nav-suche kbd, .schnell-tasten {
+        display: none
+    }
+
+    /* Nur das Symbol ist zu sehen, der Name bleibt für Vorleseprogramme. */
+    .nav-suche span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%)
+    }
+}
+
+/* Die Verwaltung hat einen Menüpunkt mehr, hier wird es sonst zu eng. */
+@media (min-width: 861px) and (max-width: 960px) {
+    .nav-link {
+        padding-inline: 7px
+    }
+
+    .nav-suche + .nav-right {
+        margin-left: 6px
+    }
+}
+
+@media (max-width: 860px) {
+    .nav-suche {
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font-size: 18px
+    }
+
+    .nav-suche ~ .mob-btn {
+        margin-left: 0
+    }
 }
 
 /* ── Symbole ── */

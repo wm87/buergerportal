@@ -4,6 +4,7 @@ export interface HomeStats {
   in_bearbeitung: number;
   abstimmung: number;
   abgeschlossen: number;
+  entschieden: number;
 }
 
 export interface PublicRequest {
@@ -41,6 +42,27 @@ export interface RunningCase {
   detailPath: string;
 }
 
+/** Abgeschlossenes Anliegen, an dem die Startseite den Ablauf erzählt. */
+export interface Story {
+  id: number;
+  title: string;
+  description: string;
+  reference: string;
+  location: string;
+  district: string;
+  point: [longitude: number, latitude: number];
+  department: string;
+  votes: number;
+  approval: number;
+  result: string;
+  reason: string;
+  measures: string;
+  daysToDecision: number;
+  /** Je Schritt, wann er abgeschlossen war. */
+  steps: { date: string; day: number }[];
+  detailPath: string;
+}
+
 export interface ProcessStep {
   number: number;
   name: string;
@@ -52,14 +74,18 @@ export interface HomePageData {
   stats: HomeStats;
   daysToDecision: number | null;
   cases: RunningCase[];
+  story: Story | null;
   process: ProcessStep[];
   requests: PublicRequest[];
   authenticated: boolean;
   iconSprite: string;
-  mapTiles: string;
+  cityModel: string;
   links: {
+    lights: string;
     createRequest: string;
     requestList: string;
+    /** Fallakte mit `0` anstelle der Nummer. */
+    request: string;
     map: string;
     registerCitizen: string;
     registerOfficial: string;

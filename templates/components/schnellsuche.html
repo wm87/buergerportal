@@ -1,0 +1,29 @@
+<dialog class="schnell" id="schnellsuche" closedby="any" aria-label="Schnellsuche" data-quelle="{% url 'portal:suchverzeichnis' %}" data-liste="{{ url_liste }}" data-fallakte="{% url 'portal:antrag_detail' 0 %}">
+    <div class="schnell-kopf">
+        {% include 'components/icon.html' with name='suche' %}
+        <input type="search" autofocus aria-label="Seiten und Anliegen suchen" placeholder="Wonach suchen Sie?" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <form method="dialog"><button class="schnell-zu" type="submit" aria-label="Schließen">{% include 'components/icon.html' with name='schliessen' %}</button></form>
+    </div>
+    <div class="schnell-inhalt">
+        <p class="schnell-stand" role="status"></p>
+        <h2 class="schnell-titel">Hier können Sie gerade abstimmen</h2>
+        <ul class="schnell-treffer"></ul>
+        <a class="schnell-alle" href="{{ url_liste }}" hidden></a>
+        <section class="schnell-seiten" aria-label="Seiten">
+            <h2>Seiten</h2>
+            <ul>
+                <li><a href="{{ url_liste }}">{% include 'components/icon.html' with name='anfrage' %}Alle Anliegen</a></li>
+                <li><a href="{{ url_karte }}">{% include 'components/icon.html' with name='karte' %}Karte von Leipzig</a></li>
+                <li><a href="{{ url_statistik }}">{% include 'components/icon.html' with name='frist' %}Statistik und Quoten</a></li>
+                <li><a href="{% url 'portal:antrag_erstellen' %}">{% include 'components/icon.html' with name='plus' %}Anliegen einreichen</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% if user.kann_verwalten %}{{ url_behoerden }}{% else %}{{ url_dashboard }}{% endif %}">{% include 'components/icon.html' with name='person' %}{% if user.kann_verwalten %}Behörden-Dashboard{% else %}Mein Bereich{% endif %}</a></li>
+                <li><a href="{% url 'portal:benachrichtigungen' %}">{% include 'components/icon.html' with name='glocke' %}Nachrichten</a></li>
+                {% else %}
+                <li><a href="{% url 'login' %}">{% include 'components/icon.html' with name='person' %}Anmelden</a></li>
+                {% endif %}
+            </ul>
+        </section>
+    </div>
+    <p class="schnell-tasten" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>Esc</kbd> schließen</span></p>
+</dialog>

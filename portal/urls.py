@@ -11,7 +11,9 @@ urlpatterns = [
     path('statistiken/anliegen.csv', oeffentlich.statistik_csv, name='statistik_csv'),
     path('karte/', oeffentlich.karte, name='karte'),
     path('karte/anliegen.json', oeffentlich.kartendaten, name='kartendaten'),
+    path('karte/lichter.json', oeffentlich.lichter, name='lichter'),
     path('karte/texte.json', oeffentlich.kartentexte, name='kartentexte'),
+    path('suche.json', oeffentlich.suchverzeichnis, name='suchverzeichnis'),
     # Anliegen
     path('antraege/', oeffentlich.antraege_liste, name='antraege_liste'),
     path('antraege/neu/', vorgang.antrag_erstellen, name='antrag_erstellen'),

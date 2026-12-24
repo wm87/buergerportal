@@ -1,13 +1,16 @@
+import { useRef, useState } from 'react';
+import { Buehne } from './Buehne';
+import { Flug } from './Flug';
 import { Hero } from './Hero';
 import { Icon } from './Icon';
 import { IconSprite } from './iconSprite';
 import { Process } from './Process';
 import { RequestCard } from './RequestCard';
-import type { HomePageData } from './types';
+import type { HomePageData, RunningCase } from './types';
 
 function Aktuelles({ requests, links }: Pick<HomePageData, 'requests' | 'links'>) {
   return (
-    <section className="start-abschnitt">
+    <section className="start-abschnitt" id="aktuelles">
       <div className="start-breite">
         <div className="start-kopf">
           <h2>Das bewegt die Stadt gerade</h2>
@@ -61,11 +64,36 @@ function Mitmachen({ links }: Pick<HomePageData, 'links'>) {
 }
 
 export function HomePage({ data }: { data: HomePageData }) {
-  const { requests, authenticated, links, process, iconSprite, ...rest } = data;
+  const { requests, authenticated, links, process, iconSprite, cityModel, stats, ...rest } = data;
+  const zaehler = useRef<HTMLElement>(null);
+  const [ziel, setZiel] = useState<RunningCase | null>(null);
+  // Die Erzählung hat genau ein Kapitel je Schritt.
+  const story = rest.story?.steps.length === process.length ? rest.story : null;
   return (
     <IconSprite value={iconSprite}>
-      <Hero {...rest} process={process} links={links} />
-      <Process process={process} />
+      <Buehne
+        modell={cityModel}
+        lichter={links.lights}
+        story={story}
+        process={process}
+        ziel={ziel}
+        fallakte={links.request}
+        zaehler={zaehler}
+        gesamt={stats.gesamt}
+      >
+        <Hero
+          {...rest}
+          stats={stats}
+          process={process}
+          links={links}
+          zaehler={zaehler}
+          onSelect={setZiel}
+        />
+        {story && (
+          <Flug story={story} process={process} entschieden={stats.entschieden} links={links} />
+        )}
+      </Buehne>
+      {!story && <Process process={process} />}
       <Aktuelles requests={requests} links={links} />
       {!authenticated && <Mitmachen links={links} />}
     </IconSprite>

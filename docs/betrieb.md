@@ -121,6 +121,15 @@ Die Daten stehen unter der [ODbL](https://www.openstreetmap.org/copyright). Die 
 
 Für eine andere Stadt ändern Sie im Skript Gemeindeschlüssel und Kartenrand, in `portal/models.py` die Stadtbezirke und in `frontend/src/karte/grundkarte.ts` den Ausschnitt.
 
+### Stadtmodell
+
+Die Startseite lädt `static/karte/stadt.bin` (1,4 MB): Gebäude, Straßen, Gewässer und Grünflächen im Umkreis der Innenstadt. Ein neuer Stand entsteht so:
+
+1. Beim [Landesamt für Geobasisinformation Sachsen (GeoSN)](https://www.landesvermessung.sachsen.de/download-offene-geodaten-und-testdaten-8647.html) die Kacheln `lod2_33…_2_sn_citygml.zip` für Leipzig in einen Ordner laden.
+2. `uv run werkzeuge/stadt_bauen.py <ordner>`
+
+Die Gebäudedaten stehen unter der [Datenlizenz Deutschland – Namensnennung – Version 2.0](https://www.govdata.de/dl-de/by-2-0). Der Hinweis „GeoSN, bearbeitet“ am unteren Rand der Startseite ist deshalb Pflicht. Straßen und Flächen stammen aus `leipzig.pmtiles`.
+
 ## Umstieg von Version 1 (PostgreSQL 17)
 
 PostgreSQL 19 kann die Dateien von Version 17 nicht lesen. Version 2 verwendet deshalb ein neues Volume, `postgres19_data`. Das alte Volume `postgres_data` bleibt unverändert liegen und dient als Rückweg.

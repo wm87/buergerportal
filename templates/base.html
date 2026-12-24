@@ -11,7 +11,8 @@
     <link href="{% static 'css/main.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
     {% vite_hmr_client %}
-    {% vite_asset 'src/site/main.ts' %}
+    {# „blocking“: Der Seitenwechsel muss vor dem ersten Bild vorbereitet sein, siehe seitenwechsel.ts. #}
+    {% vite_asset 'src/site/main.ts' blocking='render' %}
 </head>
 <body{% if user.is_authenticated %} data-konto="{{ user.pk }}"{% endif %}>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -38,6 +39,7 @@
             <a class="nav-link" href="{{ url_dashboard }}"{% if request.path == url_dashboard %} aria-current="page"{% endif %}>Mein Bereich</a>
             {% endif %}
         </nav>
+        <a class="nav-suche" href="{{ url_liste }}" data-schnellsuche aria-haspopup="dialog" aria-keyshortcuts="Control+K">{% include 'components/icon.html' with name='suche' %}<span>Suchen</span><kbd aria-hidden="true">Strg K</kbd></a>
         <div class="nav-right">
             {% if user.is_authenticated %}
             <a class="nav-cta" href="{% url 'portal:antrag_erstellen' %}">{% include 'components/icon.html' with name='plus' %}Anliegen</a>
@@ -84,6 +86,8 @@
         {% endif %}
     </nav>
 </header>
+
+{% include 'components/schnellsuche.html' %}
 
 {% if messages %}
 <div class="toasts" role="status">

@@ -79,6 +79,24 @@ def kartendaten(_request: HttpRequest) -> HttpResponse:
 
 @require_safe
 @conditional_page
+def lichter(_request: HttpRequest) -> HttpResponse:
+    daten = abfragen.zwischengespeichert(
+        'lichter', lambda: JsonResponse({'lichter': abfragen.lichter()}).content, sekunden=60
+    )
+    return HttpResponse(daten, content_type='application/json')
+
+
+@require_safe
+@conditional_page
+def suchverzeichnis(_request: HttpRequest) -> HttpResponse:
+    daten = abfragen.zwischengespeichert(
+        'suche', lambda: JsonResponse({'anliegen': abfragen.suchverzeichnis()}).content, sekunden=60
+    )
+    return HttpResponse(daten, content_type='application/json')
+
+
+@require_safe
+@conditional_page
 def kartentexte(_request: HttpRequest) -> HttpResponse:
     daten = abfragen.zwischengespeichert(
         'kartentexte', lambda: JsonResponse({'texte': abfragen.kartentexte()}).content, sekunden=60
