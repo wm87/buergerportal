@@ -34,6 +34,36 @@ test('Startseite: Der Weg eines Anliegens führt durch alle Schritte zur Akte', 
   await expect(page.locator('.ablauf-abgeschlossen')).toHaveCount(7);
 });
 
+for (const [breite, hoehe] of [
+  [390, 844],
+  [1100, 875],
+  [1660, 848],
+] as const) {
+  test(`Startseite: Die Stadt verdeckt bei ${breite} px nichts darunter`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    await page.goto('');
+    const bild = page.locator('.buehne-bild');
+    const unterkante = (e: Element) => e.getBoundingClientRect().bottom;
+    // Solange die Bühne läuft, füllt die Stadt das Fenster.
+    await page
+      .locator('.kapitel')
+      .nth(3)
+      .evaluate((e) => {
+        e.scrollIntoView({ block: 'center', behavior: 'instant' });
+      });
+    expect(await bild.evaluate(unterkante)).toBeCloseTo(hoehe, 0);
+    for (const abschnitt of ['#aktuelles', '.start-mitmachen']) {
+      await page.locator(abschnitt).evaluate((e) => {
+        e.scrollIntoView({ block: 'end', behavior: 'instant' });
+      });
+      const ende = await page.locator('.buehne').evaluate(unterkante);
+      expect(await bild.evaluate(unterkante)).toBeLessThanOrEqual(ende + 1);
+    }
+    await page.getByRole('link', { name: 'Als Bürger/in registrieren' }).click();
+    await expect(page).toHaveURL(/registrieren\/buerger/);
+  });
+}
+
 test('Startseite: Die 3D-Stadt zeichnet jedes Kapitel', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Nur Chromium zeichnet hier ohne Grafikkarte.');
   // Ohne Grafikkarte zeigt die Seite sonst das Standbild; hier soll die Software zeichnen.

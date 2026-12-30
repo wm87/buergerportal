@@ -8,19 +8,26 @@
 /* ── Bühne: Leipzig bei Nacht bleibt stehen, der Text rollt darüber ── */
 .buehne {
     --hoehe: 100svh;
+    display: grid;
     position: relative;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: calc(var(--nav-h) * -1);
     isolation: isolate;
     background: #040A16;
     color: #fff
 }
 
+/* Bild und Text teilen sich eine Zelle; ein negativer Rand ließe das Bild unter der Bühne weiterkleben. */
+.buehne-bild, .buehne-inhalt {
+    grid-area: 1 / 1
+}
+
 .buehne-bild {
     position: sticky;
     z-index: -1;
     top: 0;
+    align-self: start;
     height: var(--hoehe);
-    margin-bottom: calc(var(--hoehe) * -1);
     overflow: hidden;
     background: #040A16 url('../img/stadt.webp') 50% 50% / cover
 }
