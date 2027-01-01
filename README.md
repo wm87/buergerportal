@@ -1,32 +1,42 @@
 <div align="center">
 
-<img src="static/img/signet.svg" width="72" height="72" alt="">
+<img src="static/img/signet.svg" width="88" height="88" alt="Signet des Bürger Portals Leipzig">
 
 # Bürger Portal Leipzig
 
-**Was soll sich in Leipzig ändern? Anliegen auf der Karte einreichen, mitentscheiden und bis zum Ergebnis verfolgen.**
+**Digitale Bürgerbeteiligung für Leipzig – vom ersten Anliegen bis zur nachvollziehbaren Entscheidung.**
+
+Interaktive Stadtkarte · Bürgerdialog und Abstimmungen · Verwaltungsworkflows · Transparenzberichte
 
 [![CI](https://github.com/wm87/buergerportal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/buergerportal/actions/workflows/ci.yml)
+[![Demo-Deployment](https://github.com/wm87/buergerportal/actions/workflows/demo.yml/badge.svg?branch=main)](https://github.com/wm87/buergerportal/actions/workflows/demo.yml)
+[![Release](https://img.shields.io/github/v/release/wm87/buergerportal?label=Release&color=2563eb)](https://github.com/wm87/buergerportal/releases/latest)
+[![Lizenz: nur privates Testen](https://img.shields.io/badge/Lizenz-nur_privates_Testen-64748B)](#lizenz)
+
 [![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Django 6.1](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)](https://docs.djangoproject.com/en/6.1/)
 [![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Lizenz: nur privates Testen](https://img.shields.io/badge/Lizenz-nur_privates_Testen-64748B)](#lizenz)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](compose.yaml)
 
 ### [▶ Live-Demo öffnen](https://wm87.github.io/buergerportal/)
 
-[Karte ansehen](https://wm87.github.io/buergerportal/portal/karte/) · [Als Bürger ansehen](https://wm87.github.io/buergerportal/buerger/portal/) · [Als Verwaltung ansehen](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik ansehen](https://wm87.github.io/buergerportal/portal/statistiken/)
+[Stadtkarte](https://wm87.github.io/buergerportal/portal/karte/) · [Bürgeransicht](https://wm87.github.io/buergerportal/buerger/portal/) · [Verwaltungsansicht](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/) · [Statistik](https://wm87.github.io/buergerportal/portal/statistiken/)
+
+[Lokaler Schnellstart](#schnellstart) · [Aktuelles Release](https://github.com/wm87/buergerportal/releases/latest) · [Betriebsdokumentation](docs/betrieb.md)
 
 [![Startseite des Bürger Portals Leipzig: 3D-Modell der Stadt bei Nacht, jedes Licht ist ein Anliegen](docs/showcase/startseite.webp)](https://wm87.github.io/buergerportal/)
 
 </div>
 
-Bürgerinnen und Bürger markieren Anliegen auf der Karte, diskutieren und stimmen ab. Die Verwaltung bearbeitet sie in sieben festen Schritten mit Fristen und Zuständigkeiten. Eine öffentliche Statistik zeigt, wie lange Entscheidungen dauern, wie sie ausfallen und ob sie dem Bürgervotum folgen. Die Daten dahinter stehen als CSV bereit.
+**Bürger Portal Leipzig** ist eine unabhängige Civic-Tech- und E-Participation-Referenzanwendung. Bürgerinnen und Bürger können Anliegen auf einer Stadtkarte erfassen, diskutieren, abstimmen und ihren Bearbeitungsstand verfolgen. Die Verwaltung arbeitet mit einem fest modellierten Ablauf aus sieben Schritten inklusive Fristen und Zuständigkeiten. Eine öffentliche Statistik macht Dauer, Ergebnisse und den Bezug zum Bürgervotum nachvollziehbar; die zugrunde liegenden Daten sind als CSV verfügbar.
 
-> [!NOTE]
-> Dies ist eine unabhängige Referenzanwendung und **kein Angebot der Stadt Leipzig**. Sie ist kein rechtsverbindliches Verfahren und keine zertifizierte Behördensoftware. Was vor einem echten Einsatz fehlt, steht unter [Grenzen](#grenzen).
+> [!IMPORTANT]
+> Dieses Projekt ist **kein offizielles Angebot der Stadt Leipzig**, kein rechtsverbindliches Beteiligungsverfahren und keine zertifizierte Behördensoftware. Die öffentliche [Live-Demo](#live-demo) verwendet ausschließlich fiktive Vorgänge und Personen. Der veröffentlichte Quellcode steht unter einer [Lizenz ausschließlich für privates, nicht kommerzielles Testen](#lizenz). Anforderungen vor einem realen Einsatz sind unter [Grenzen](#grenzen) dokumentiert.
 
-**Inhalt:** [Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Betrieb](#betrieb) · [Sicherheit](#sicherheit) · [Grenzen](#grenzen) · [Lizenz](#lizenz)
+## Inhalt
+
+[Live-Demo](#live-demo) · [Funktionen](#funktionen) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Betrieb](#betrieb) · [Sicherheit](#sicherheit) · [Projektressourcen](#projektressourcen) · [Grenzen](#grenzen) · [Lizenz](#lizenz)
 
 ## Live-Demo
 
@@ -40,13 +50,13 @@ Die Demo zeigt rund 130 erfundene Anliegen an echten Leipziger Orten. Personen, 
 | [Bürger](https://wm87.github.io/buergerportal/buerger/portal/)                       | eigene Anliegen, Benachrichtigungen, laufende Abstimmungen        |
 | [Verwaltung](https://wm87.github.io/buergerportal/verwaltung/portal/behoerden/)      | Arbeitsliste, überfällige Fristen, Formulare zur Bearbeitung      |
 
-GitHub Pages liefert nur statische Dateien aus. Karte, Suche und Filter funktionieren, Anmelden und Speichern nicht. Die vollständige Anwendung läuft lokal mit [einem Befehl](#schnellstart).
+Die Live-Demo ist ein statischer, automatisch aus dem aktuellen Quellcode erzeugter Export auf GitHub Pages. Karte, Suche und Filter funktionieren ohne Backend; Anmeldung, das Erstellen eigener Anliegen und dauerhaftes Speichern sind dagegen nicht verfügbar. Für den vollständigen Funktionsumfang einschließlich der Datenbank steht der [lokale Schnellstart](#schnellstart) bereit. Der [Demo-Workflow](https://github.com/wm87/buergerportal/actions/workflows/demo.yml) baut und prüft den Export vor der Veröffentlichung.
 
 ## Funktionen
 
 **Leipzig bei Nacht**
 
-Die Startseite zeigt die Innenstadt als 3D-Modell mit 24.000 Gebäuden aus amtlichen Vermessungsdaten. Jedes Licht ist ein Anliegen an seinem echten Ort. Beim Scrollen fliegt die Kamera zu einem entschiedenen Anliegen und erzählt seinen Weg von der Einreichung bis zur Bekanntmachung. Der Renderer nutzt WebGL 2 ohne 3D-Bibliothek; ohne Grafikkarte erscheint ein Standbild.
+Die Startseite zeigt die Innenstadt als 3D-Modell mit 24.000 Gebäuden aus amtlichen Vermessungsdaten. Jedes Licht ist ein Anliegen an seinem echten Ort. Beim Scrollen fliegt die Kamera zu einem entschiedenen Anliegen und erzählt seinen Weg von der Einreichung bis zur Bekanntmachung. Der Renderer nutzt WebGL 2 ohne 3D-Bibliothek. Die Animation lässt sich anhalten; ohne geeignete Grafikunterstützung oder im Datensparmodus erscheint ein Standbild, bei reduzierter Bewegung entfällt der Kameraflug.
 
 [![Eine Lichtsäule steht über dem Friedenspark, daneben die Beschreibung des Anliegens](docs/showcase/flug.webp)](https://wm87.github.io/buergerportal/)
 
@@ -103,10 +113,11 @@ Dauer, Ergebnisse und offene Anliegen, mit allen Daten zum Herunterladen.
 - **Entscheidung** mit Begründung, Maßnahmen, Frist und Rechtsmittelbelehrung
 - **Benachrichtigungen** bei Kommentaren, Statuswechsel, Zuweisung und Entscheidung, auch gelesene bleiben nachlesbar
 - **Freischaltung** von Amtsträger-Konten durch die Administration
+- **Schnellsuche** über Anliegen und Seiten per `Strg+K` oder `/`, mit Tastaturbedienung und Suche ohne Umlaute
 
 ## Schnellstart
 
-Voraussetzung ist Docker mit Compose v2.
+Voraussetzungen: Git und Docker mit Compose v2. Für den Einstieg ist weder eine eigene Domain noch ein externer Dienst erforderlich.
 
 ```bash
 git clone https://github.com/wm87/buergerportal.git
@@ -122,7 +133,8 @@ Danach ist das Portal unter <http://localhost:8000> erreichbar. E-Mails verlasse
 | Amtsträger/in | `dr.fischer`  | `demo1234`  |
 | Administrator | `admin`       | `admin1234` |
 
-Die Demo-Konten lassen sich nur mit den Entwicklungseinstellungen anlegen.
+> [!WARNING]
+> Die Zugangsdaten sind ausschließlich für die lokale Entwicklungs- und Testumgebung bestimmt. Demo-Konten lassen sich nur mit den Entwicklungseinstellungen anlegen. Niemals diese Passwörter oder Entwicklungsdaten auf einem öffentlich erreichbaren Server verwenden.
 
 > [!TIP]
 > Ist ein Port belegt, kopieren Sie `.env.example` nach `.env` und ändern `WEB_PORT`, `VITE_PORT` oder `MAILPIT_PORT`.
@@ -237,7 +249,7 @@ Der Quelltext ist in die Container eingebunden: Änderungen an Python, Templates
 | Migration erstellen              | `docker compose exec web python manage.py makemigrations`    |
 | Demo-Daten neu, **löscht alles** | `docker compose exec web python manage.py demo_data --clear` |
 
-Die Browsertests öffnen jede Seitenart der exportierten Demo in Chrome, in der CI auch in Firefox und WebKit, der Engine von Safari. Sie prüfen Karte, Filter und Statistik, zehn Bildschirmbreiten und die Barrierefreiheit nach WCAG 2.2 AA mit axe. In der CI laufen sie vor jeder Veröffentlichung der Demo:
+Die Browsertests öffnen jede Seitenart der exportierten Demo in Chrome, in der CI auch in Firefox und WebKit, der Engine von Safari. Sie prüfen Karte, Filter und Statistik, zehn Bildschirmbreiten sowie automatisiert ausgewählte Barrierefreiheitskriterien nach WCAG 2.2 AA mit axe. Diese automatisierten Prüfungen ersetzen keine vollständige Barrierefreiheitsprüfung. In der CI laufen sie vor jeder Veröffentlichung der Demo:
 
 ```bash
 DEMO_URL=https://wm87.github.io/buergerportal/ npm run build
@@ -250,6 +262,8 @@ Die Backend-Befehle setzen eine laufende Umgebung voraus. Mit `make` geht es kü
 Die Live-Demo erzeugt [ein Workflow](.github/workflows/demo.yml) bei jeder Änderung an `main` und einmal pro Woche neu. Regeln für Beiträge stehen in [CONTRIBUTING.md](CONTRIBUTING.md), Änderungen im [CHANGELOG.md](CHANGELOG.md).
 
 ## Betrieb
+
+Für einen privaten Test des Produktions-Stacks zunächst die verpflichtenden Umgebungsvariablen gemäß der [Betriebsanleitung](docs/betrieb.md#konfiguration) setzen. Echte Zugangsdaten und Geheimnisse niemals in Git speichern.
 
 ```bash
 docker compose -f compose.prod.yaml up --build --wait
@@ -269,6 +283,17 @@ Mit fehlendem oder unsicherem `SECRET_KEY`, `ALLOWED_HOSTS` oder `DB_PASSWORD` s
 
 Schwachstellen bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
+## Projektressourcen
+
+| Ressource | Inhalt |
+| --- | --- |
+| [Releases](https://github.com/wm87/buergerportal/releases) | Versionierte Veröffentlichungen und Hinweise für den Umstieg |
+| [CHANGELOG.md](CHANGELOG.md) | Änderungen, Korrekturen und technische Weiterentwicklung |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Arbeitsweise für Beiträge und Qualitätsprüfungen |
+| [SECURITY.md](SECURITY.md) | Verantwortungsvolle Meldung von Schwachstellen |
+| [Betriebsanleitung](docs/betrieb.md) | Konfiguration, HTTPS, E-Mail, Überwachung und Datensicherung |
+| [GitHub Actions](https://github.com/wm87/buergerportal/actions) | Status automatisierter Tests und Veröffentlichungen |
+
 ## Grenzen
 
 Vor einem echten Einsatz fehlen mindestens:
@@ -281,6 +306,6 @@ Vor einem echten Einsatz fehlen mindestens:
 
 ## Lizenz
 
-Eigene, nicht standardisierte Lizenz: Erlaubt ist nur das **private, nicht kommerzielle Testen**. Produktivbetrieb, öffentliche Bereitstellung und Weitergabe sind ohne Zustimmung des Rechteinhabers untersagt. Maßgeblich ist der Text in [LICENSE](LICENSE).
+Eigene, nicht standardisierte **Private Testing License**: Das Projekt ist öffentlich einsehbar, aber keine Open-Source-Software im lizenzrechtlichen Sinne. Erlaubt ist nur das **private, nicht kommerzielle Testen**. Produktivbetrieb, öffentliche Bereitstellung und Weitergabe sind ohne Zustimmung des Rechteinhabers untersagt. Maßgeblich ist der Text in [LICENSE](LICENSE).
 
 Für die mitgelieferten Geodaten gelten eigene Bedingungen: Karte © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL), Gebäude der 3D-Stadt [GeoSN](https://www.geodaten.sachsen.de), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), bearbeitet.
