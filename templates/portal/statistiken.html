@@ -127,7 +127,7 @@
                 <svg class="achse-y" aria-hidden="true">{% for s in jahresbild.skala %}<text x="100%" y="{{ s.y }}">{{ s.wert }}</text>{% endfor %}</svg>
                 <svg class="flaeche" aria-hidden="true">
                     {% for s in jahresbild.skala %}<line class="raster" x2="100%" y1="{{ s.y }}" y2="{{ s.y }}"/>{% endfor %}
-                    {% for g in jahresbild.gruppen %}<g class="marke" data-tipp="{{ g.tipp }}"><rect class="treffer" x="{{ g.x }}" width="{{ g.breite }}" height="100%"/>{% for s in g.saeulen %}<rect class="saeule saeule-{% cycle 'links' 'rechts' %} teil-{{ s.art }}" x="{{ g.mitte }}" y="{{ s.y }}" height="{{ s.hoehe }}"/>{% endfor %}</g>{% endfor %}
+                    {% for g in jahresbild.gruppen %}<g class="marke" data-tipp="{{ g.tipp }}"><rect class="treffer" x="{{ g.x }}" width="{{ g.breite }}" height="100%"/>{% for s in g.saeulen %}<rect class="saeule saeule-{% cycle 'links' 'rechts' %} teil-{{ s.art }}" x="{% if forloop.first %}{{ g.x_links }}{% else %}{{ g.x_rechts }}{% endif %}" width="{{ g.saeulenbreite }}" y="{{ s.y }}" height="{{ s.hoehe }}"/>{% endfor %}</g>{% endfor %}
                 </svg>
                 <svg class="achse-x" aria-hidden="true">{% for g in jahresbild.gruppen %}<text class="{% cycle 'gerade' 'ungerade' %}" x="{{ g.mitte }}" y="14">{{ g.name }}</text>{% endfor %}</svg>
             </div>

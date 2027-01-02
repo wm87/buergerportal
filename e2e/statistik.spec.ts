@@ -58,7 +58,23 @@ test('Diagramme zeigen ihre Werte mit Maus und Pfeiltasten', async ({ page }) =>
 
 test('Säulen eines Jahres stehen nebeneinander', async ({ page }) => {
   await page.goto('portal/statistiken/');
-  const jahr = page.locator('.marke', { has: page.locator('.saeule-rechts') }).last();
+  const gruppen = page.locator('.marke', { has: page.locator('.saeule-rechts') });
+  // Auch am Jahresanfang müssen die SVG-Positionen leerer Säulen eindeutig sein.
+  for (const gruppe of await gruppen.all()) {
+    const links = gruppe.locator('.saeule-links');
+    const rechts = gruppe.locator('.saeule-rechts');
+    const x = parseFloat((await links.getAttribute('x')) ?? '');
+    const breite = parseFloat((await links.getAttribute('width')) ?? '');
+    const xRechts = parseFloat((await rechts.getAttribute('x')) ?? '');
+    expect(breite).toBeGreaterThan(0);
+    expect(x + breite).toBeLessThan(xRechts);
+  }
+  // Ein SVG-Rechteck mit Höhe null wird nicht gerendert. Die visuelle Prüfung
+  // verwendet ein Jahr mit zwei tatsächlich sichtbaren Säulen.
+  const jahr = gruppen
+    .filter({ has: page.locator('.saeule-links:not([height="0.00%"])') })
+    .filter({ has: page.locator('.saeule-rechts:not([height="0.00%"])') })
+    .last();
   const links = await jahr.locator('.saeule-links').boundingBox();
   const rechts = await jahr.locator('.saeule-rechts').boundingBox();
   if (!links || !rechts) throw new Error('Säulen fehlen');

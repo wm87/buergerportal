@@ -152,19 +152,9 @@
     stroke-width: 2px
 }
 
-/* Zwei Säulen nebeneinander mit 2 px Abstand */
+/* Zwei Säulen nebeneinander; Position und Breite sind explizite SVG-Attribute. */
 .saeule {
-    width: min(18px, 3.6%);
-    rx: 4px;
-    transform-box: fill-box
-}
-
-.saeule-links {
-    transform: translateX(calc(-100% - 1px))
-}
-
-.saeule-rechts {
-    transform: translateX(1px)
+    rx: 4px
 }
 
 .treffer {
