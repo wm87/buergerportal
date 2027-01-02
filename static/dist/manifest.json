@@ -1,0 +1,161 @@
+{
+  "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-italic.woff2": {
+    "file": "assets/instrument-sans-latin-ext-wght-italic-CTF9u33F.woff2",
+    "src": "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-italic.woff2"
+  },
+  "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2": {
+    "file": "assets/instrument-sans-latin-ext-wght-normal-B5bTHO_g.woff2",
+    "src": "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-italic.woff2": {
+    "file": "assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
+    "src": "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-italic.woff2"
+  },
+  "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2": {
+    "file": "assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
+    "src": "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-ext-wght-normal-EocZY2iu.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2",
+    "src": "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/sora/files/sora-latin-ext-wght-normal.woff2": {
+    "file": "assets/sora-latin-ext-wght-normal-CawQDOvP.woff2",
+    "src": "../node_modules/@fontsource-variable/sora/files/sora-latin-ext-wght-normal.woff2"
+  },
+  "../node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2": {
+    "file": "assets/sora-latin-wght-normal-DdqRvwsR.woff2",
+    "src": "../node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2"
+  },
+  "_ebenen-BGCyPh09.js": {
+    "file": "assets/ebenen-BGCyPh09.js",
+    "name": "ebenen",
+    "imports": [
+      "_marker-CLBJaQaF.js"
+    ]
+  },
+  "_marker-CLBJaQaF.js": {
+    "file": "assets/marker-CLBJaQaF.js",
+    "name": "marker",
+    "css": [
+      "assets/marker-c_1sG1-7.css"
+    ]
+  },
+  "_marker-c_1sG1-7.css": {
+    "file": "assets/marker-c_1sG1-7.css",
+    "src": "_marker-c_1sG1-7.css"
+  },
+  "src/demo/main.ts": {
+    "file": "assets/main-BwYGA-v_.js",
+    "name": "main",
+    "src": "src/demo/main.ts",
+    "isEntry": true
+  },
+  "src/home/main.tsx": {
+    "file": "assets/main-B10XhZCX.js",
+    "name": "main",
+    "src": "src/home/main.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/stadt/regie.ts"
+    ]
+  },
+  "src/karte/klein.ts": {
+    "file": "assets/klein-CCY51iRt.js",
+    "name": "klein",
+    "src": "src/karte/klein.ts",
+    "isEntry": true,
+    "imports": [
+      "_marker-CLBJaQaF.js"
+    ]
+  },
+  "src/karte/main.ts": {
+    "file": "assets/main-Cze0tKRt.js",
+    "name": "main",
+    "src": "src/karte/main.ts",
+    "isEntry": true,
+    "imports": [
+      "_marker-CLBJaQaF.js",
+      "_ebenen-BGCyPh09.js"
+    ]
+  },
+  "src/karte/wahl.ts": {
+    "file": "assets/wahl-D3160ERT.js",
+    "name": "wahl",
+    "src": "src/karte/wahl.ts",
+    "isEntry": true,
+    "imports": [
+      "_marker-CLBJaQaF.js",
+      "_ebenen-BGCyPh09.js"
+    ]
+  },
+  "src/site/main.ts": {
+    "file": "assets/main-BWMW3hSu.js",
+    "name": "main",
+    "src": "src/site/main.ts",
+    "isEntry": true,
+    "css": [
+      "assets/main-BgYBC7IF.css"
+    ],
+    "assets": [
+      "assets/instrument-sans-latin-ext-wght-normal-B5bTHO_g.woff2",
+      "assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
+      "assets/instrument-sans-latin-ext-wght-italic-CTF9u33F.woff2",
+      "assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
+      "assets/jetbrains-mono-cyrillic-ext-wght-normal-EocZY2iu.woff2",
+      "assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2",
+      "assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2",
+      "assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2",
+      "assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2",
+      "assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2",
+      "assets/sora-latin-ext-wght-normal-CawQDOvP.woff2",
+      "assets/sora-latin-wght-normal-DdqRvwsR.woff2"
+    ]
+  },
+  "src/stadt/regie.ts": {
+    "file": "assets/regie-elDxklRG.js",
+    "name": "regie",
+    "src": "src/stadt/regie.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/home/main.tsx"
+    ],
+    "assets": [
+      "assets/arbeiter-Dpeu9fba.js"
+    ]
+  },
+  "src/statistik/main.ts": {
+    "file": "assets/main-DO8aFraE.js",
+    "name": "main",
+    "src": "src/statistik/main.ts",
+    "isEntry": true
+  },
+  "_worker_assets/arbeiter-Dpeu9fba.js": {
+    "src": "src/stadt/arbeiter.ts",
+    "file": "assets/arbeiter-Dpeu9fba.js",
+    "isWorkerEntry": true,
+    "name": "arbeiter",
+    "isDynamicEntry": false,
+    "isWorker": true
+  }
+}
