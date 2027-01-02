@@ -117,6 +117,9 @@ class Gruppe:
     saeulen: list[Saeule]
     tipp: str
     anzahl: int = 0
+    x_links: str = ''
+    x_rechts: str = ''
+    saeulenbreite: str = ''
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,6 +373,10 @@ def _jahresbild(jahre: list[dict[str, Any]]) -> dict[str, Any]:
                 x=_prozent(stelle * breite),
                 breite=_prozent(breite),
                 mitte=_prozent((stelle + 0.5) * breite),
+                # SVG-Attribute statt CSS-Transformation: auch Nullwerte behalten ihre Lage.
+                x_links=_prozent((stelle + 0.16) * breite),
+                x_rechts=_prozent((stelle + 0.52) * breite),
+                saeulenbreite=_prozent(0.32 * breite),
                 saeulen=[_saeule(reihe, jahr[reihe], skala[-1]) for reihe in reihen],
                 tipp=_tipp(
                     f'{jahr["jahr"]} (bis heute)' if jahr['laufend'] else str(jahr['jahr']),

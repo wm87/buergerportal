@@ -120,6 +120,25 @@ def test_entscheidungen_zaehlen_im_jahr_der_entscheidung(entschieden):
     assert [jahr for jahr in jahre if jahre[jahr]['laufend']] == [2026]
 
 
+def test_jahresbild_positioniert_auch_leere_saeulen_getrennt():
+    jahre = [
+        {'jahr': 2026, 'laufend': False, 'eingegangen': 2, 'entschieden': 1},
+        {'jahr': 2027, 'laufend': True, 'eingegangen': 0, 'entschieden': 0},
+    ]
+    vorher, leer = statistik._jahresbild(jahre)['gruppen']
+    assert (vorher.x_links, vorher.x_rechts, vorher.saeulenbreite) == (
+        '8.00%',
+        '26.00%',
+        '16.00%',
+    )
+    assert (leer.x_links, leer.x_rechts, leer.saeulenbreite) == (
+        '58.00%',
+        '76.00%',
+        '16.00%',
+    )
+    assert [s.hoehe for s in leer.saeulen] == ['0.00%', '0.00%']
+
+
 def test_themen_nach_haeufigkeit_mit_ergebnis(entschieden, antrag_neu):
     antrag_neu(kategorie='neubau')
     entschieden('genehmigt', kategorie='umwelt', tage=40)
